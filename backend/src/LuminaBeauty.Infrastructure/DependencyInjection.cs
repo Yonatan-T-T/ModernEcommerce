@@ -22,6 +22,7 @@ public static class DependencyInjection
             provider.GetRequiredService<ApplicationDbContext>());
 
         services.AddHttpContextAccessor();
+        services.AddHttpClient();
         services.AddMemoryCache();
 
         // Infrastructure Services
@@ -29,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IFileStorageService, FileStorageService>();
+        services.AddScoped<ILlmRecommendationClient, GeminiRecommendationClient>();
         services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
 
         // Application Services
@@ -41,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<ICouponService, CouponService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<IAiRecommendationService, AiRecommendationService>();
 
         return services;
     }

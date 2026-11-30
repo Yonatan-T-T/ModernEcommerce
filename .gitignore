@@ -39,6 +39,8 @@ backend/luminabeauty.db-wal
 .dotnet/
 .vscode/
 .idea/
+appsettings.Development.json
+backend/**/appsettings.Development.json
 
 # OS metadata
 .DS_Store

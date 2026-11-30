@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
@@ -20,6 +20,7 @@ import { CartDrawer } from '@/components/common/CartDrawer';
 import { AuthModal } from '@/components/common/AuthModal';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { ToastContainer } from '@/components/common/ToastContainer';
+import { AiConciergeDrawer } from '@/components/skin-ai/AiConciergeDrawer';
 
 // Storefront Pages
 import { HomePage } from '@/pages/HomePage';
@@ -31,6 +32,7 @@ import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
 import { OrderTrackingPage } from '@/pages/OrderTrackingPage';
 import { AccountPage } from '@/pages/AccountPage';
 import { WishlistPage } from '@/pages/WishlistPage';
+import { SkinAiPage } from '@/pages/SkinAiPage';
 
 // Admin Pages
 import { AdminLayout } from '@/components/admin/AdminLayout';
@@ -47,6 +49,13 @@ export const App: React.FC = () => {
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenAi = () => setIsAiDrawerOpen(true);
+    window.addEventListener('open-lumina-ai', handleOpenAi);
+    return () => window.removeEventListener('open-lumina-ai', handleOpenAi);
+  }, []);
 
   // Synchronize dark mode class on documentElement
   useEffect(() => {
@@ -157,6 +166,7 @@ export const App: React.FC = () => {
           <Route path="/order-tracking/:orderNumber" element={<OrderTrackingPage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="/skin-ai" element={<SkinAiPage />} />
 
           {/* Admin Console */}
           <Route path="/admin" element={<AdminLayout />}>
@@ -178,6 +188,11 @@ export const App: React.FC = () => {
       <CartDrawer />
       <AuthModal />
       <ToastContainer />
+      <AiConciergeDrawer
+        isOpen={isAiDrawerOpen}
+        onOpen={() => setIsAiDrawerOpen(true)}
+        onClose={() => setIsAiDrawerOpen(false)}
+      />
     </div>
   );
 };

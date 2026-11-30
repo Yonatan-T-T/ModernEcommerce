@@ -406,6 +406,26 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
+          {/* Skin & Hair AI Consultation Callout */}
+          <div className="rounded-2xl bg-gradient-to-r from-roseGold/10 via-lumina-100 to-roseGold/10 dark:from-roseGold/15 dark:via-charcoal-800/80 dark:to-roseGold/15 border border-roseGold/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-semibold text-charcoal-900 dark:text-white flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-roseGold shrink-0" />
+                <span>{t('skinAi.productBannerTitle')}</span>
+              </p>
+              <p className="text-[11px] text-charcoal-600 dark:text-lumina-300">
+                {t('skinAi.productBannerDesc')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-lumina-ai'))}
+              className="shrink-0 px-4 py-2 rounded-full bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 text-[11px] font-semibold uppercase tracking-wider hover:bg-roseGold dark:hover:bg-roseGold dark:hover:text-white transition-colors text-center"
+            >
+              {t('skinAi.productBannerBtn')}
+            </button>
+          </div>
+
           {/* Accordion Tabs */}
           <div className="border-t border-lumina-200 dark:border-charcoal-800 divide-y divide-lumina-200 dark:divide-charcoal-800 pt-2">
             {/* Description */}

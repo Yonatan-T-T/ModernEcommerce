@@ -69,6 +69,14 @@ export const HomePage: React.FC = () => {
               >
                 {t('home.viewBestsellers')}
               </Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('open-lumina-ai'))}
+                className="w-full sm:w-auto px-7 py-3.5 bg-roseGold/15 border border-roseGold/40 text-roseGold rounded-full text-xs font-semibold tracking-widest uppercase hover:bg-roseGold hover:text-white transition-all flex items-center justify-center gap-2"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{t('skinAi.heroCta')}</span>
+              </button>
             </div>
 
             {/* Micro stats */}
@@ -175,6 +183,36 @@ export const HomePage: React.FC = () => {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* 2.5 Skin & Hair AI Consultation Banner */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-roseGold-dark/90 text-white p-8 sm:p-12 shadow-luxury border border-white/10">
+          <div className="absolute -top-24 -right-24 w-72 h-72 bg-roseGold/25 rounded-full blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-roseGold-light text-[11px] font-semibold uppercase tracking-widest">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{t('skinAi.homeBannerEyebrow')}</span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-4xl font-semibold leading-tight">
+                {t('skinAi.homeBannerTitle')}
+              </h2>
+              <p className="text-xs sm:text-sm text-lumina-200/90 leading-relaxed">
+                {t('skinAi.homeBannerDesc')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-lumina-ai'))}
+              className="shrink-0 px-8 py-4 bg-white text-charcoal-900 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-roseGold hover:text-white transition-all shadow-xl inline-flex items-center justify-center gap-2 group"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{t('skinAi.homeBannerBtn')}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
         </div>
       </section>
 

@@ -250,3 +250,40 @@ export const syncUserCartApi = async (
   const { data } = await api.put('/users/cart', items);
   return data;
 };
+
+// AI Skin & Hair Concierge
+export interface AiChatMessagePayload {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AiRecommendPayload {
+  message: string;
+  skinType?: string;
+  hairType?: string;
+  maxBudget?: number;
+  language: 'en' | 'am';
+  history?: AiChatMessagePayload[];
+}
+
+export interface AiProductRecommendation {
+  product: Product;
+  recommendedVariantId?: number;
+  matchScore: number;
+  routineStep: string;
+  reasons: string[];
+}
+
+export interface AiRecommendResponse {
+  reply: string;
+  profileSummary: string;
+  usedLlm: boolean;
+  recommendations: AiProductRecommendation[];
+}
+
+export const fetchAiRecommendations = async (
+  payload: AiRecommendPayload
+): Promise<AiRecommendResponse> => {
+  const { data } = await api.post('/ai/recommend', payload);
+  return data;
+};

@@ -370,6 +370,14 @@ export const Navbar: React.FC = () => {
                 >
                   Track Order
                 </Link>
+                <Link
+                  to="/skin-ai"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="col-span-2 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-roseGold/15 via-lumina-200/40 to-roseGold/15 border border-roseGold/30 text-xs font-semibold text-roseGold"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{t('skinAi.navLabel')}</span>
+                </Link>
               </div>
 
               {user?.role === 'Admin' && (
