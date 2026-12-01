@@ -39,6 +39,7 @@ api.interceptors.response.use(
         localStorage.removeItem('lumina_token');
         localStorage.removeItem('lumina_user');
         delete api.defaults.headers.common['Authorization'];
+        window.dispatchEvent(new Event('lumina-auth-expired'));
       }
     }
     return Promise.reject(error);

@@ -43,7 +43,7 @@ public class CouponsController : BaseApiController
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateCoupon([FromBody] ValidateCouponRequest request)
     {
-        var result = await _couponService.ValidateCouponAsync(request);
+        var result = await _couponService.ValidateCouponAsync(request, CurrentUserId);
         return Ok(result);
     }
 }

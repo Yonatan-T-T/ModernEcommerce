@@ -77,6 +77,7 @@ public class ValidateCouponRequest
 {
     public string Code { get; set; } = string.Empty;
     public decimal OrderSubTotal { get; set; }
+    public string? CustomerEmail { get; set; }
 }
 
 public class CouponValidationResultDto

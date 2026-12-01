@@ -71,25 +71,40 @@ public class GeminiRecommendationClient : ILlmRecommendationClient
 
         foreach (var model in candidateModels)
         {
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent?key={Uri.EscapeDataString(apiKey.Trim())}";
-            using var httpResponse = await client.PostAsJsonAsync(url, payload, cancellationToken);
-            if (!httpResponse.IsSuccessStatusCode)
+            try
             {
-                var errBody = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
-                _logger.LogWarning("Gemini model {Model} returned {StatusCode}: {Body}", model, httpResponse.StatusCode, errBody);
-                continue;
+                var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent?key={Uri.EscapeDataString(apiKey.Trim())}";
+                using var httpResponse = await client.PostAsJsonAsync(url, payload, cancellationToken);
+                if (!httpResponse.IsSuccessStatusCode)
+                {
+                    var errBody = await httpResponse.Content.ReadAsStringAsync(cancellationToken);
+                    _logger.LogWarning("Gemini model {Model} returned {StatusCode}: {Body}", model, httpResponse.StatusCode, errBody);
+                    continue;
+                }
+
+                using var doc = await JsonDocument.ParseAsync(await httpResponse.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
+                if (doc.RootElement.TryGetProperty("candidates", out var candidates) &&
+                    candidates.GetArrayLength() > 0 &&
+                    candidates[0].TryGetProperty("content", out var content) &&
+                    content.TryGetProperty("parts", out var parts) &&
+                    parts.GetArrayLength() > 0 &&
+                    parts[0].TryGetProperty("text", out var textElem))
+                {
+                    var text = textElem.GetString();
+                    if (!string.IsNullOrWhiteSpace(text))
+                        return text;
+                }
+
+                _logger.LogWarning("Gemini model {Model} returned an unexpected or empty payload.", model);
             }
-
-            using var doc = await JsonDocument.ParseAsync(await httpResponse.Content.ReadAsStreamAsync(cancellationToken), cancellationToken: cancellationToken);
-            var text = doc.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString();
-
-            if (!string.IsNullOrWhiteSpace(text))
-                return text;
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Gemini model {Model} request failed; trying next fallback.", model);
+            }
         }
 
         return null;

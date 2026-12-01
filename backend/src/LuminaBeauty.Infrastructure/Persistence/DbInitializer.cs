@@ -646,6 +646,15 @@ public static class DbInitializer
         }
 
         await reader.CloseAsync();
-        await context.Database.ExecuteSqlRawAsync($"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnDefinition};");
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(tableName, "^[A-Za-z_][A-Za-z0-9_]*$") ||
+            !System.Text.RegularExpressions.Regex.IsMatch(columnName, "^[A-Za-z_][A-Za-z0-9_]*$"))
+        {
+            throw new ArgumentException("Invalid SQL identifier.");
+        }
+
+        using var alterCommand = connection.CreateCommand();
+        alterCommand.CommandText = $"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnDefinition};";
+        await alterCommand.ExecuteNonQueryAsync();
     }
 }

@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
+import { logout } from '@/store/slices/authSlice';
+import { showToast } from '@/store/slices/toastSlice';
 import { setConfig } from '@/store/slices/themeAndConfigSlices';
 import { setCartItems } from '@/store/slices/cartSlice';
 import { setWishlist } from '@/store/slices/wishlistSlice';
@@ -22,26 +24,33 @@ import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { ToastContainer } from '@/components/common/ToastContainer';
 import { AiConciergeDrawer } from '@/components/skin-ai/AiConciergeDrawer';
 
-// Storefront Pages
+// Storefront Pages (HomePage eager for fast LCP; secondary routes lazy-loaded)
 import { HomePage } from '@/pages/HomePage';
-import { CatalogPage } from '@/pages/CatalogPage';
-import { ProductDetailPage } from '@/pages/ProductDetailPage';
-import { CartPage } from '@/pages/CartPage';
-import { CheckoutPage } from '@/pages/CheckoutPage';
-import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
-import { OrderTrackingPage } from '@/pages/OrderTrackingPage';
-import { AccountPage } from '@/pages/AccountPage';
-import { WishlistPage } from '@/pages/WishlistPage';
-import { SkinAiPage } from '@/pages/SkinAiPage';
+const CatalogPage = lazy(() => import('@/pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
+const CartPage = lazy(() => import('@/pages/CartPage').then((m) => ({ default: m.CartPage })));
+const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
+const OrderConfirmationPage = lazy(() => import('@/pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })));
+const OrderTrackingPage = lazy(() => import('@/pages/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })));
+const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })));
+const WishlistPage = lazy(() => import('@/pages/WishlistPage').then((m) => ({ default: m.WishlistPage })));
+const SkinAiPage = lazy(() => import('@/pages/SkinAiPage').then((m) => ({ default: m.SkinAiPage })));
 
-// Admin Pages
-import { AdminLayout } from '@/components/admin/AdminLayout';
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminProductsPage } from '@/pages/admin/AdminProductsPage';
-import { AdminInventoryPage } from '@/pages/admin/AdminInventoryPage';
-import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
-import { AdminCategoriesBrandsPage } from '@/pages/admin/AdminCategoriesBrandsPage';
-import { AdminCouponsPage, AdminCustomersPage } from '@/pages/admin/AdminCouponsAndCustomersPages';
+// Admin Pages (lazy-loaded into separate chunks)
+const AdminLayout = lazy(() => import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
+const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const AdminProductsPage = lazy(() => import('@/pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })));
+const AdminInventoryPage = lazy(() => import('@/pages/admin/AdminInventoryPage').then((m) => ({ default: m.AdminInventoryPage })));
+const AdminOrdersPage = lazy(() => import('@/pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })));
+const AdminCategoriesBrandsPage = lazy(() => import('@/pages/admin/AdminCategoriesBrandsPage').then((m) => ({ default: m.AdminCategoriesBrandsPage })));
+const AdminCouponsPage = lazy(() => import('@/pages/admin/AdminCouponsAndCustomersPages').then((m) => ({ default: m.AdminCouponsPage })));
+const AdminCustomersPage = lazy(() => import('@/pages/admin/AdminCouponsAndCustomersPages').then((m) => ({ default: m.AdminCustomersPage })));
+
+const RouteFallback: React.FC = () => (
+  <div className="min-h-[50vh] flex items-center justify-center">
+    <div className="w-8 h-8 rounded-full border-2 border-roseGold border-t-transparent animate-spin" />
+  </div>
+);
 
 export const App: React.FC = () => {
   const dispatch = useDispatch();
@@ -53,9 +62,17 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const handleOpenAi = () => setIsAiDrawerOpen(true);
+    const handleAuthExpired = () => {
+      dispatch(logout());
+      dispatch(showToast({ message: 'Your session has expired. Please sign in again.', type: 'info' }));
+    };
     window.addEventListener('open-lumina-ai', handleOpenAi);
-    return () => window.removeEventListener('open-lumina-ai', handleOpenAi);
-  }, []);
+    window.addEventListener('lumina-auth-expired', handleAuthExpired);
+    return () => {
+      window.removeEventListener('open-lumina-ai', handleOpenAi);
+      window.removeEventListener('lumina-auth-expired', handleAuthExpired);
+    };
+  }, [dispatch]);
 
   // Synchronize dark mode class on documentElement
   useEffect(() => {
@@ -154,31 +171,33 @@ export const App: React.FC = () => {
       {!isAdminRoute && <Navbar />}
 
       <div className="flex-1">
-        <Routes>
-          {/* Customer Storefront */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/shop" element={<CatalogPage />} />
-          <Route path="/product/:slug" element={<ProductDetailPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
-          <Route path="/order-tracking" element={<OrderTrackingPage />} />
-          <Route path="/order-tracking/:orderNumber" element={<OrderTrackingPage />} />
-          <Route path="/account" element={<AccountPage />} />
-          <Route path="/wishlist" element={<WishlistPage />} />
-          <Route path="/skin-ai" element={<SkinAiPage />} />
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            {/* Customer Storefront */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/shop" element={<CatalogPage />} />
+            <Route path="/product/:slug" element={<ProductDetailPage />} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
+            <Route path="/order-tracking" element={<OrderTrackingPage />} />
+            <Route path="/order-tracking/:orderNumber" element={<OrderTrackingPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/skin-ai" element={<SkinAiPage />} />
 
-          {/* Admin Console */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboardPage />} />
-            <Route path="products" element={<AdminProductsPage />} />
-            <Route path="inventory" element={<AdminInventoryPage />} />
-            <Route path="orders" element={<AdminOrdersPage />} />
-            <Route path="categories-brands" element={<AdminCategoriesBrandsPage />} />
-            <Route path="coupons" element={<AdminCouponsPage />} />
-            <Route path="customers" element={<AdminCustomersPage />} />
-          </Route>
-        </Routes>
+            {/* Admin Console */}
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboardPage />} />
+              <Route path="products" element={<AdminProductsPage />} />
+              <Route path="inventory" element={<AdminInventoryPage />} />
+              <Route path="orders" element={<AdminOrdersPage />} />
+              <Route path="categories-brands" element={<AdminCategoriesBrandsPage />} />
+              <Route path="coupons" element={<AdminCouponsPage />} />
+              <Route path="customers" element={<AdminCustomersPage />} />
+            </Route>
+          </Routes>
+        </Suspense>
       </div>
 
       {!isAdminRoute && <Footer />}

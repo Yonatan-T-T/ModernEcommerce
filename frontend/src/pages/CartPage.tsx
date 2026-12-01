@@ -16,6 +16,7 @@ export const CartPage: React.FC = () => {
 
   const { items, couponCode, discountAmount } = useSelector((state: RootState) => state.cart);
   const { config } = useSelector((state: RootState) => state.config);
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const [promoInput, setPromoInput] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
@@ -36,7 +37,7 @@ export const CartPage: React.FC = () => {
     setCouponLoading(true);
     setCouponError(null);
     try {
-      const res = await validateCoupon(promoInput.trim(), subTotal);
+      const res = await validateCoupon(promoInput.trim(), subTotal, user?.email);
       if (res.isValid) {
         dispatch(applyCoupon({ code: res.code || promoInput.trim().toUpperCase(), discountAmount: res.discountAmount }));
         setPromoInput('');

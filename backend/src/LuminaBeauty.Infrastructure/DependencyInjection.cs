@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using LuminaBeauty.Application.Common;
 using LuminaBeauty.Application.Common.Interfaces;
 using LuminaBeauty.Application.Services;
 using LuminaBeauty.Infrastructure.Persistence;
@@ -32,6 +33,16 @@ public static class DependencyInjection
         services.AddScoped<IFileStorageService, FileStorageService>();
         services.AddScoped<ILlmRecommendationClient, GeminiRecommendationClient>();
         services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
+
+        services.AddSingleton(new StoreShippingSettings
+        {
+            FreeShippingThreshold = decimal.TryParse(configuration["StoreSettings:FreeShippingThreshold"], out var threshold) && threshold >= 0
+                ? threshold
+                : 10000m,
+            StandardShippingFee = decimal.TryParse(configuration["StoreSettings:StandardShippingFee"], out var fee) && fee >= 0
+                ? fee
+                : 400m
+        });
 
         // Application Services
         services.AddScoped<IAuthService, AuthService>();

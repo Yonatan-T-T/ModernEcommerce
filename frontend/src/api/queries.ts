@@ -206,9 +206,10 @@ export const deleteCoupon = async (id: number): Promise<boolean> => {
 
 export const validateCoupon = async (
   code: string,
-  orderSubTotal: number
+  orderSubTotal: number,
+  customerEmail?: string
 ): Promise<{ isValid: boolean; message: string; discountAmount: number; code?: string }> => {
-  const { data } = await api.post('/coupons/validate', { code, orderSubTotal });
+  const { data } = await api.post('/coupons/validate', { code, orderSubTotal, customerEmail });
   return data.data;
 };
 

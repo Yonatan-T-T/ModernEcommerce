@@ -37,3 +37,9 @@ public class PagedResult<T>
 
     public PagedResult() { }
 }
+
+public class StoreShippingSettings
+{
+    public decimal FreeShippingThreshold { get; set; } = 10000m;
+    public decimal StandardShippingFee { get; set; } = 400m;
+}

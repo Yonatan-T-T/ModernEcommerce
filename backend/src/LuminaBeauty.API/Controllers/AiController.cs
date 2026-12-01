@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using LuminaBeauty.Application.DTOs.Ai;
 using LuminaBeauty.Application.Services;
 
@@ -15,6 +16,7 @@ public class AiController : BaseApiController
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting("ai")]
     [HttpPost("recommend")]
     public async Task<IActionResult> Recommend([FromBody] AiRecommendRequest request, CancellationToken cancellationToken)
     {

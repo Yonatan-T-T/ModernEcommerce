@@ -21,13 +21,17 @@ public interface IOrderService
 public class OrderService : IOrderService
 {
     private readonly IApplicationDbContext _context;
+    private readonly decimal _freeShippingThreshold;
+    private readonly decimal _standardShippingFee;
 
-    public OrderService(IApplicationDbContext context)
+    public OrderService(IApplicationDbContext context, StoreShippingSettings? shippingSettings = null)
     {
         _context = context;
+        _freeShippingThreshold = shippingSettings?.FreeShippingThreshold ?? 10000m;
+        _standardShippingFee = shippingSettings?.StandardShippingFee ?? 400m;
     }
 
-    public static decimal CalculateShippingFee(decimal subTotal, int totalItems, decimal totalWeightGrams, decimal freeShippingThreshold = 10000m)
+    public static decimal CalculateShippingFee(decimal subTotal, int totalItems, decimal totalWeightGrams, decimal freeShippingThreshold = 10000m, decimal baseShippingFee = 400m)
     {
         if (totalItems <= 0 || subTotal > freeShippingThreshold)
         {
@@ -35,8 +39,9 @@ public class OrderService : IOrderService
         }
 
         decimal totalWeightKg = Math.Max(0m, totalWeightGrams) / 1000m;
-        decimal rawFee = 400m + Math.Max(0, totalItems - 1) * 40m + totalWeightKg * 120m;
-        return Math.Round(Math.Clamp(rawFee, 400m, 1000m), 0, MidpointRounding.AwayFromZero);
+        decimal rawFee = baseShippingFee + Math.Max(0, totalItems - 1) * 40m + totalWeightKg * 120m;
+        decimal maxFee = Math.Max(baseShippingFee, 1000m);
+        return Math.Round(Math.Clamp(rawFee, baseShippingFee, maxFee), 0, MidpointRounding.AwayFromZero);
     }
 
     public async Task<Result<OrderDto>> CreateOrderAsync(CreateOrderRequest request, int? userId = null)
@@ -55,6 +60,11 @@ public class OrderService : IOrderService
 
         foreach (var item in request.Items)
         {
+            if (item.Quantity <= 0)
+            {
+                return Result<OrderDto>.Failure("Item quantity must be at least 1.");
+            }
+
             var product = await _context.Products
                 .Include(p => p.Images)
                 .Include(p => p.Variants)
@@ -129,40 +139,71 @@ public class OrderService : IOrderService
             });
         }
 
-        // Apply coupon discount if provided
+        // Apply coupon discount if provided (enforce single use per customer)
         decimal discountAmount = 0;
+        string? appliedCouponCode = null;
         if (!string.IsNullOrWhiteSpace(request.CouponCode))
         {
-            var coupon = await _context.Coupons
-                .FirstOrDefaultAsync(c => c.Code.ToUpper() == request.CouponCode.Trim().ToUpper() && c.IsActive);
+            var normalizedCouponCode = request.CouponCode.Trim().ToUpperInvariant();
+            var normalizedCustomerEmail = request.CustomerEmail.Trim().ToLowerInvariant();
 
-            if (coupon != null && (coupon.ExpiryDate == null || coupon.ExpiryDate >= DateTime.UtcNow))
+            var alreadyUsedByUser = await _context.Orders.AnyAsync(o =>
+                o.Status != OrderStatus.Cancelled &&
+                o.CouponCode != null &&
+                o.CouponCode.ToUpper() == normalizedCouponCode &&
+                ((userId.HasValue && o.UserId == userId.Value) ||
+                 o.CustomerEmail.ToLower() == normalizedCustomerEmail));
+
+            if (alreadyUsedByUser)
             {
-                if (subTotal >= coupon.MinimumSpend)
-                {
-                    if (coupon.DiscountType == DiscountType.Percentage)
-                    {
-                        discountAmount = Math.Round(subTotal * (coupon.DiscountValue / 100m), 2);
-                        if (coupon.MaxDiscountAmount.HasValue && discountAmount > coupon.MaxDiscountAmount.Value)
-                        {
-                            discountAmount = coupon.MaxDiscountAmount.Value;
-                        }
-                    }
-                    else
-                    {
-                        discountAmount = Math.Min(coupon.DiscountValue, subTotal);
-                    }
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has already been used. Each promo code can only be used once per customer.");
+            }
 
-                    coupon.TimesUsed += 1;
+            var coupon = await _context.Coupons
+                .FirstOrDefaultAsync(c => c.Code.ToUpper() == normalizedCouponCode && c.IsActive);
+
+            if (coupon == null)
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' is invalid or inactive.");
+            }
+
+            if (coupon.ExpiryDate.HasValue && coupon.ExpiryDate.Value < DateTime.UtcNow)
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has expired.");
+            }
+
+            if (coupon.UsageLimit.HasValue && coupon.TimesUsed >= coupon.UsageLimit.Value)
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has reached its maximum usage limit.");
+            }
+
+            if (subTotal < coupon.MinimumSpend)
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' requires a minimum spend of {coupon.MinimumSpend:N2}.");
+            }
+
+            if (coupon.DiscountType == DiscountType.Percentage)
+            {
+                discountAmount = Math.Round(subTotal * (coupon.DiscountValue / 100m), 2);
+                if (coupon.MaxDiscountAmount.HasValue && discountAmount > coupon.MaxDiscountAmount.Value)
+                {
+                    discountAmount = coupon.MaxDiscountAmount.Value;
                 }
             }
+            else
+            {
+                discountAmount = Math.Min(coupon.DiscountValue, subTotal);
+            }
+
+            coupon.TimesUsed += 1;
+            appliedCouponCode = coupon.Code;
         }
 
-        decimal shippingFee = CalculateShippingFee(subTotal, totalItems, totalWeightGrams);
+        decimal shippingFee = CalculateShippingFee(subTotal, totalItems, totalWeightGrams, _freeShippingThreshold, _standardShippingFee);
         decimal totalAmount = Math.Max(0, subTotal - discountAmount) + shippingFee;
         decimal netProfit = (subTotal - discountAmount) - totalCost;
 
-        var orderNumber = $"LB-{DateTime.UtcNow:yyyyMMdd}-{new Random().Next(1000, 9999)}";
+        var orderNumber = $"LB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
         var order = new Order
         {
@@ -177,7 +218,7 @@ public class OrderService : IOrderService
             PaymentMethod = request.PaymentMethod,
             SubTotal = subTotal,
             DiscountAmount = discountAmount,
-            CouponCode = request.CouponCode?.Trim().ToUpperInvariant(),
+            CouponCode = appliedCouponCode,
             ShippingFee = shippingFee,
             TotalAmount = totalAmount,
             TotalCost = totalCost,
@@ -332,6 +373,16 @@ public class OrderService : IOrderService
                             CreatedAt = DateTime.UtcNow
                         });
                     }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(order.CouponCode))
+            {
+                var coupon = await _context.Coupons
+                    .FirstOrDefaultAsync(c => c.Code.ToUpper() == order.CouponCode.ToUpper());
+                if (coupon != null && coupon.TimesUsed > 0)
+                {
+                    coupon.TimesUsed -= 1;
                 }
             }
         }

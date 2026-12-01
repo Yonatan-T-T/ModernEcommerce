@@ -12,7 +12,7 @@ public interface ICouponService
     Task<List<CouponDto>> GetAllCouponsAsync();
     Task<Result<CouponDto>> CreateCouponAsync(CreateCouponRequest request);
     Task<Result<bool>> DeleteCouponAsync(int id);
-    Task<Result<CouponValidationResultDto>> ValidateCouponAsync(ValidateCouponRequest request);
+    Task<Result<CouponValidationResultDto>> ValidateCouponAsync(ValidateCouponRequest request, int? userId = null);
 }
 
 public class CouponService : ICouponService
@@ -68,7 +68,7 @@ public class CouponService : ICouponService
         return Result<bool>.Success(true, "Coupon deleted successfully");
     }
 
-    public async Task<Result<CouponValidationResultDto>> ValidateCouponAsync(ValidateCouponRequest request)
+    public async Task<Result<CouponValidationResultDto>> ValidateCouponAsync(ValidateCouponRequest request, int? userId = null)
     {
         var code = request.Code.Trim().ToUpperInvariant();
         var coupon = await _context.Coupons.FirstOrDefaultAsync(c => c.Code == code && c.IsActive);
@@ -98,6 +98,26 @@ public class CouponService : ICouponService
                 IsValid = false,
                 Message = "This promo code has reached its maximum usage limit."
             });
+        }
+
+        var normalizedEmail = request.CustomerEmail?.Trim().ToLowerInvariant();
+        if (userId.HasValue || !string.IsNullOrWhiteSpace(normalizedEmail))
+        {
+            var alreadyUsed = await _context.Orders.AnyAsync(o =>
+                o.Status != OrderStatus.Cancelled &&
+                o.CouponCode != null &&
+                o.CouponCode.ToUpper() == code &&
+                ((userId.HasValue && o.UserId == userId.Value) ||
+                 (!string.IsNullOrWhiteSpace(normalizedEmail) && o.CustomerEmail.ToLower() == normalizedEmail)));
+
+            if (alreadyUsed)
+            {
+                return Result<CouponValidationResultDto>.Success(new CouponValidationResultDto
+                {
+                    IsValid = false,
+                    Message = "You have already used this promo code. Each promo code can only be used once per customer."
+                });
+            }
         }
 
         if (request.OrderSubTotal < coupon.MinimumSpend)
