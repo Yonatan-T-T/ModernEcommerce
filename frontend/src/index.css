@@ -14,6 +14,11 @@
     overflow-wrap: anywhere;
   }
 
+  :focus-visible {
+    outline: 2px solid #B76E79;
+    outline-offset: 2px;
+  }
+
   /* Luxury scrollbar */
   ::-webkit-scrollbar {
     width: 6px;

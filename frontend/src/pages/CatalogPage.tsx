@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProducts, fetchCategories, fetchBrands } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
+import { SeoHead } from '@/components/common/SeoHead';
 import { useTranslation } from '@/i18n/translations';
 import { Filter, X, SlidersHorizontal, Search, RefreshCw, Check } from 'lucide-react';
 
@@ -228,6 +229,10 @@ export const CatalogPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <SeoHead
+        title="Shop Collection | Lumina Beauty"
+        description="Browse our curated collection of luxury skincare serums, lipsticks, cleansers, and artisanal fragrances."
+      />
       {/* Header & Page Title */}
       <div className="border-b border-lumina-200 dark:border-charcoal-800 pb-8 mb-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">

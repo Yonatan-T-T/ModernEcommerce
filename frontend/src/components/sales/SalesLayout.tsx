@@ -120,9 +120,9 @@ export const SalesLayout: React.FC = () => {
                 <Store className="w-4 h-4" />
               </div>
               <div>
-                <h1 className="font-serif text-lg font-bold tracking-wider uppercase text-slate-900 dark:text-white leading-none">
+                <p className="font-serif text-lg font-bold tracking-wider uppercase text-slate-900 dark:text-white leading-none">
                   LUMINA
-                </h1>
+                </p>
                 <span className="text-[10px] tracking-[0.2em] uppercase text-emerald-600 dark:text-emerald-400 font-bold block mt-0.5">
                   Sales &amp; POS
                 </span>

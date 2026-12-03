@@ -60,6 +60,9 @@ const WishlistPage = lazy(() =>
 const SkinAiPage = lazy(() =>
   import("@/pages/SkinAiPage").then((m) => ({ default: m.SkinAiPage })),
 );
+const NotFoundPage = lazy(() =>
+  import("@/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
+);
 
 // Admin Pages (lazy-loaded into separate chunks)
 const AdminLayout = lazy(() =>
@@ -302,6 +305,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-lumina-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-lumina-100 transition-colors">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-roseGold focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
       {isOffline && (
         <div
           role="status"
@@ -312,7 +321,7 @@ export const App: React.FC = () => {
       )}
       {!isAdminRoute && <Navbar />}
 
-      <div className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             {/* Customer Storefront */}
@@ -356,9 +365,12 @@ export const App: React.FC = () => {
                 element={<SalesVerificationsPage />}
               />
             </Route>
+
+            {/* 404 Catch-All */}
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
-      </div>
+      </main>
 
       {!isAdminRoute && <Footer />}
       {!isAdminRoute && <MobileBottomNav />}

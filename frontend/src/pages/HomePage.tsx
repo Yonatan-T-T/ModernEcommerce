@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { fetchCategories, fetchFeaturedProducts, fetchBestSellers } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
 import { MobileHomeView } from '@/components/home/MobileHomeView';
+import { SeoHead } from '@/components/common/SeoHead';
 import { useTranslation } from '@/i18n/translations';
 import { ArrowRight, Sparkles, Star } from 'lucide-react';
 
@@ -27,6 +28,10 @@ export const HomePage: React.FC = () => {
 
   return (
     <>
+      <SeoHead
+        title="Lumina Beauty | Haute Parfumerie & Botanical Skincare"
+        description="Discover pure luxury cosmetics, dermatological peptide serums, and artisanal fragrances at Lumina Beauty."
+      />
       <MobileHomeView
         categories={categories}
         featuredProducts={featuredProducts}

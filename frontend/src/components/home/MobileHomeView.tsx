@@ -119,12 +119,12 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
               <Sparkles className="w-2.5 h-2.5" />
               {t('home.heroBadge')}
             </span>
-            <h1 className="font-serif text-2xl font-bold leading-tight">
+            <h2 className="font-serif text-2xl font-bold leading-tight">
               {t('home.heroTitle1')}{' '}
               <span className="italic font-light text-roseGold-light">
                 {t('home.heroTitle2')}
               </span>
-            </h1>
+            </h2>
             <div className="flex items-center gap-2 pt-0.5">
               <Link
                 to="/shop"

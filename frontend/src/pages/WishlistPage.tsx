@@ -5,6 +5,7 @@ import { RootState } from '@/store/store';
 import { useQuery } from '@tanstack/react-query';
 import { fetchProducts } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
+import { SeoHead } from '@/components/common/SeoHead';
 import { useTranslation } from '@/i18n/translations';
 import { Heart, ArrowRight } from 'lucide-react';
 
@@ -23,6 +24,10 @@ export const WishlistPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+      <SeoHead
+        title="My Wishlist | Lumina Beauty"
+        description="View your saved luxury skincare, makeup, and fragrance favorites at Lumina Beauty."
+      />
       <div>
         <span className="text-[10px] tracking-[0.25em] uppercase font-bold text-roseGold">
           {t('wishlist.eyebrow')}

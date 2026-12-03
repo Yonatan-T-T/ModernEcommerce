@@ -10,6 +10,7 @@ import { useTranslation } from '@/i18n/translations';
 import { fetchProductBySlug, fetchReviews, submitReview, fetchFeaturedProducts } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
 import { formatPrice } from '@/utils/cn';
+import { SeoHead } from '@/components/common/SeoHead';
 import {
   Star,
   Heart,
@@ -170,6 +171,29 @@ export const ProductDetailPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+      <SeoHead
+        title={`${product.name} | Lumina Beauty`}
+        description={product.shortDescription || product.description?.slice(0, 155) || `${product.name} by ${product.brandName}`}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.shortDescription || product.description,
+          sku: selectedVariant?.sku || product.sku,
+          brand: { '@type': 'Brand', name: product.brandName },
+          image: images.map((i) => i.imageUrl),
+          offers: {
+            '@type': 'Offer',
+            price: currentPrice,
+            availability: currentStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          },
+          aggregateRating: product.reviewCount > 0 ? {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          } : undefined,
+        }}
+      />
       {/* Breadcrumb */}
       <nav className="text-xs text-charcoal-500 dark:text-lumina-400 flex items-center space-x-2">
         <Link to="/" className="hover:text-roseGold">Home</Link>
@@ -211,7 +235,13 @@ export const ProductDetailPage: React.FC = () => {
                       : 'border-lumina-200 dark:border-charcoal-700 opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <img src={img.imageUrl} alt="" className="w-full h-full object-cover" />
+                  <img
+                    src={img.imageUrl}
+                    alt={`${product.name} view ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
             </div>

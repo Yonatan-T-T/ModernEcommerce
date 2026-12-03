@@ -14,7 +14,7 @@ interface ProductCardProps {
   product: Product;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -85,7 +85,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <div
+      role="link"
+      tabIndex={0}
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          navigate(`/product/${product.slug}`);
+        }
+      }}
       className="group relative flex flex-col bg-white dark:bg-charcoal-800/75 rounded-2xl border border-lumina-200/60 dark:border-white/[0.07] overflow-hidden shadow-luxury hover:shadow-luxury-hover hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -135,7 +143,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <img
           src={isHovered ? secondaryImage : primaryImage}
           alt={product.name}
+          width={400}
+          height={500}
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
         />
 
@@ -225,4 +236,4 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       </div>
     </div>
   );
-};
+});
