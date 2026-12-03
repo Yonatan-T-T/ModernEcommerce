@@ -115,7 +115,7 @@ export const AuthModal: React.FC = () => {
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-white dark:bg-charcoal-900 rounded-2xl shadow-2xl border border-lumina-200 dark:border-charcoal-700 overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-charcoal-900 rounded-2xl shadow-2xl border border-lumina-200 dark:border-charcoal-700 z-10 animate-in fade-in zoom-in-95 duration-200">
         {/* Header decoration */}
         <div className="bg-gradient-to-r from-roseGold/20 via-lumina-300/30 to-roseGold/20 h-2" />
 
@@ -261,6 +261,7 @@ export const AuthModal: React.FC = () => {
                   <UserIcon className="w-4 h-4 text-charcoal-400 absolute left-3 top-3" />
                   <input
                     type="text"
+                    maxLength={100}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     required

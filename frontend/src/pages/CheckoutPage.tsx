@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store/store';
@@ -53,6 +53,8 @@ export const CheckoutPage: React.FC = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isSubmittingRef = useRef(false);
+  const clientRequestIdRef = useRef<string>(crypto.randomUUID());
 
   if (items.length === 0) {
     return (
@@ -72,16 +74,18 @@ export const CheckoutPage: React.FC = () => {
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingRef.current || loading) return;
+    isSubmittingRef.current = true;
     setLoading(true);
     setError(null);
 
     try {
       const orderPayload = {
-        customerName: formData.customerName,
-        customerEmail: formData.customerEmail,
-        customerPhone: formData.customerPhone,
+        customerName: formData.customerName.trim(),
+        customerEmail: formData.customerEmail.trim(),
+        customerPhone: formData.customerPhone.trim(),
         shippingAddress: {
-          fullName: formData.customerName,
+          fullName: formData.customerName.trim(),
           streetAddress: formData.streetAddress,
           apartment: formData.apartment,
           city: formData.city,
@@ -93,6 +97,7 @@ export const CheckoutPage: React.FC = () => {
         paymentMethod: formData.paymentMethod,
         couponCode: couponCode || undefined,
         notes: formData.notes || undefined,
+        clientRequestId: clientRequestIdRef.current,
         items: items.map((i) => ({
           productId: i.productId,
           productVariantId: i.productVariantId,
@@ -104,12 +109,14 @@ export const CheckoutPage: React.FC = () => {
       dispatch(clearCart());
       navigate(`/order-confirmation/${order.orderNumber}`);
     } catch (err: any) {
+      clientRequestIdRef.current = crypto.randomUUID();
       setError(
         err.response?.data?.message ||
         err.response?.data?.errors?.[0] ||
         'Unable to complete your order. Please check stock availability and try again.'
       );
     } finally {
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   };

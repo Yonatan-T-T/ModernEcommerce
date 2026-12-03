@@ -54,6 +54,9 @@ public class ReviewService : IReviewService
         if (request.Rating < 1 || request.Rating > 5)
             return Result<ReviewDto>.Failure("Rating must be between 1 and 5.");
 
+        if (InputSafety.ContainsDangerousMarkup(request.AuthorName) || InputSafety.ContainsDangerousMarkup(request.Title) || InputSafety.ContainsDangerousMarkup(request.Comment))
+            return Result<ReviewDto>.Failure("Review fields cannot contain HTML or script tags.");
+
         bool isVerified = false;
         if (userId.HasValue)
         {

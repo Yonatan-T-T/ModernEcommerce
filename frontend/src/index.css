@@ -11,6 +11,7 @@
 
   body {
     overflow-x: hidden;
+    overflow-wrap: anywhere;
   }
 
   /* Luxury scrollbar */

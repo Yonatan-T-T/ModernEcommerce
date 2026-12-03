@@ -1,29 +1,46 @@
+using System.ComponentModel.DataAnnotations;
 using LuminaBeauty.Domain.Enums;
 
 namespace LuminaBeauty.Application.DTOs.Orders;
 
 public class CreateOrderRequest
 {
+    [MaxLength(100)]
     public string CustomerName { get; set; } = string.Empty;
+    [MaxLength(150)]
     public string CustomerEmail { get; set; } = string.Empty;
+    [MaxLength(30)]
     public string CustomerPhone { get; set; } = string.Empty;
 
     public CheckoutAddressDto ShippingAddress { get; set; } = null!;
+    [MaxLength(60)]
     public string PaymentMethod { get; set; } = "CreditCard";
+    [MaxLength(40)]
     public string? CouponCode { get; set; }
+    [MaxLength(500)]
     public string? Notes { get; set; }
+    [MaxLength(64)]
+    public string? ClientRequestId { get; set; }
 
     public List<CreateOrderItemDto> Items { get; set; } = new();
 }
 
 public class CreateInStoreSaleRequest
 {
+    [MaxLength(100)]
     public string? CustomerName { get; set; }
+    [MaxLength(150)]
     public string? CustomerEmail { get; set; }
+    [MaxLength(30)]
     public string? CustomerPhone { get; set; }
-    public string PaymentMethod { get; set; } = "Cash"; // "Cash", "Card", "MobileTransfer"
+    [MaxLength(60)]
+    public string PaymentMethod { get; set; } = "Cash"; // "Cash", "Card", "Mobile (CBE)" etc.
+    [MaxLength(40)]
     public string? CouponCode { get; set; }
+    [MaxLength(500)]
     public string? Notes { get; set; }
+    [MaxLength(64)]
+    public string? ClientRequestId { get; set; }
     public List<CreateOrderItemDto> Items { get; set; } = new();
 }
 

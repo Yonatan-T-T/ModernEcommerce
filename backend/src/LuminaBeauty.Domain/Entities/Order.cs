@@ -38,6 +38,7 @@ public class Order : BaseEntity
     public string SalesChannel { get; set; } = "Online"; // "Online" or "InStore"
     public int? RecordedByUserId { get; set; }
     public string? RecordedByName { get; set; }
+    public string? ClientRequestId { get; set; }
 
     public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
     public ICollection<InventoryTransaction> InventoryTransactions { get; set; } = new List<InventoryTransaction>();

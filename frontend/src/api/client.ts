@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: '/api',
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -31,7 +32,16 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (!error.response) {
+      window.dispatchEvent(
+        new CustomEvent('lumina-network-error', {
+          detail:
+            error.code === 'ECONNABORTED'
+              ? 'Request timed out on a slow connection. Please try again.'
+              : 'Network connection lost. Please check your internet and try again.',
+        })
+      );
+    } else if (error.response?.status === 401) {
       const isAuthUrl =
         error.config?.url?.includes('/auth/login') ||
         error.config?.url?.includes('/auth/register');

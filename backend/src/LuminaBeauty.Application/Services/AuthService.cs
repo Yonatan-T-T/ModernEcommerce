@@ -39,6 +39,12 @@ public class AuthService : IAuthService
         if (string.IsNullOrWhiteSpace(request.FullName) || request.FullName.Trim().Length < 2)
             return Result<AuthResponse>.Failure("Full name must be at least 2 characters.");
 
+        if (request.FullName.Trim().Length > 100)
+            return Result<AuthResponse>.Failure("Full name cannot exceed 100 characters.");
+
+        if (InputSafety.ContainsDangerousMarkup(request.FullName))
+            return Result<AuthResponse>.Failure("Full name cannot contain HTML or script tags.");
+
         if (!IsStrongPassword(request.Password))
             return Result<AuthResponse>.Failure("Password must be at least 8 characters and include both letters and numbers.");
 
@@ -101,6 +107,15 @@ public class AuthService : IAuthService
 
     public async Task<Result<UserDto>> UpdateProfileAsync(int userId, UpdateProfileRequest request)
     {
+        if (string.IsNullOrWhiteSpace(request.FullName) || request.FullName.Trim().Length < 2)
+            return Result<UserDto>.Failure("Full name must be at least 2 characters.");
+
+        if (request.FullName.Trim().Length > 100)
+            return Result<UserDto>.Failure("Full name cannot exceed 100 characters.");
+
+        if (InputSafety.ContainsDangerousMarkup(request.FullName))
+            return Result<UserDto>.Failure("Full name cannot contain HTML or script tags.");
+
         var user = await _context.Users.FindAsync(userId);
         if (user == null)
             return Result<UserDto>.Failure("User not found.");

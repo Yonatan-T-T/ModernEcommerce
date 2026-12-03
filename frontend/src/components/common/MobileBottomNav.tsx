@@ -34,7 +34,7 @@ export const MobileBottomNav: React.FC = () => {
       aria-label="Mobile Navigation"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-charcoal-900/95 backdrop-blur-xl border-t border-lumina-200/80 dark:border-white/10 pb-safe shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
     >
-      <div className="grid grid-cols-5 h-16 items-center px-1">
+      <div className="grid grid-cols-5 min-h-[4rem] py-1 items-center px-1">
         <NavLink
           to="/"
           end

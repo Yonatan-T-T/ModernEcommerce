@@ -137,6 +137,7 @@ export const createInStoreSale = async (saleData: {
   paymentMethod: string;
   couponCode?: string;
   notes?: string;
+  clientRequestId?: string;
   items: { productId: number; productVariantId?: number; quantity: number; customUnitPrice?: number }[];
 }): Promise<Order> => {
   const { data } = await api.post('/orders/in-store', saleData);

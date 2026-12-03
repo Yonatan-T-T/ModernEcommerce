@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { useIsMutating } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
@@ -136,6 +137,45 @@ export const App: React.FC = () => {
     location.pathname.startsWith("/admin") ||
     location.pathname.startsWith("/sales");
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const isMutating = useIsMutating();
+
+  // Warn before closing tab if a save/payment request is currently in flight
+  useEffect(() => {
+    if (isMutating === 0) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isMutating]);
+
+  // Monitor online/offline state & slow network errors
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => {
+      setIsOffline(false);
+      dispatch(showToast({ message: "Back online.", type: "success" }));
+    };
+    let lastNetworkToast = 0;
+    const handleNetworkError = (e: Event) => {
+      const now = Date.now();
+      if (now - lastNetworkToast < 5000) return;
+      lastNetworkToast = now;
+      const msg = (e as CustomEvent<string>).detail || "Connection issue. Please try again.";
+      dispatch(showToast({ message: msg, type: "error" }));
+    };
+
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("lumina-network-error", handleNetworkError);
+    return () => {
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("lumina-network-error", handleNetworkError);
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     const handleOpenAi = () => setIsAiDrawerOpen(true);
@@ -261,7 +301,15 @@ export const App: React.FC = () => {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-lumina-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-lumina-100 transition-colors">
+    <div className="min-h-[100dvh] flex flex-col bg-lumina-50 dark:bg-charcoal-900 text-charcoal-900 dark:text-lumina-100 transition-colors">
+      {isOffline && (
+        <div
+          role="status"
+          className="bg-amber-500 text-white text-center text-xs font-semibold py-2 px-4 z-50"
+        >
+          You are offline or on an unstable connection. Some features may be unavailable until you reconnect.
+        </div>
+      )}
       {!isAdminRoute && <Navbar />}
 
       <div className="flex-1">

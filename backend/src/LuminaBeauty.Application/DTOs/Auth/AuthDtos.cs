@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace LuminaBeauty.Application.DTOs.Auth;
 
 public class LoginRequest
@@ -8,9 +10,12 @@ public class LoginRequest
 
 public class RegisterRequest
 {
+    [MaxLength(100)]
     public string FullName { get; set; } = string.Empty;
+    [MaxLength(150)]
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+    [MaxLength(30)]
     public string? PhoneNumber { get; set; }
 }
 
@@ -32,7 +37,9 @@ public class UserDto
 
 public class UpdateProfileRequest
 {
+    [MaxLength(100)]
     public string FullName { get; set; } = string.Empty;
+    [MaxLength(30)]
     public string? PhoneNumber { get; set; }
     public string? AvatarUrl { get; set; }
 }

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import {
@@ -58,6 +58,8 @@ export const SalesPosPage: React.FC = () => {
   const [notes, setNotes] = useState('');
   const [lastReceipt, setLastReceipt] = useState<Order | null>(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const clientRequestIdRef = useRef<string>(crypto.randomUUID());
 
   const { data: productsData, isLoading } = useQuery({
     queryKey: ['sales-products', search],
@@ -215,7 +217,8 @@ export const SalesPosPage: React.FC = () => {
       : paymentMethod;
 
   const handleConfirmSale = () => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || isSubmittingRef.current || saleMutation.isPending) return;
+    isSubmittingRef.current = true;
     saleMutation.mutate(
       {
         customerName: customerName.trim() || undefined,
@@ -223,6 +226,7 @@ export const SalesPosPage: React.FC = () => {
         paymentMethod: resolvedPaymentMethod,
         couponCode: appliedCoupon,
         notes: notes.trim() || undefined,
+        clientRequestId: clientRequestIdRef.current,
         items: cart.map((c) => ({
           productId: c.productId,
           productVariantId: c.productVariantId,
@@ -232,7 +236,14 @@ export const SalesPosPage: React.FC = () => {
       },
       {
         onSuccess: () => {
+          clientRequestIdRef.current = crypto.randomUUID();
           setIsConfirmModalOpen(false);
+        },
+        onError: () => {
+          clientRequestIdRef.current = crypto.randomUUID();
+        },
+        onSettled: () => {
+          isSubmittingRef.current = false;
         },
       }
     );
@@ -471,6 +482,7 @@ export const SalesPosPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
+                  maxLength={100}
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Buyer name (optional)"
@@ -478,6 +490,7 @@ export const SalesPosPage: React.FC = () => {
                 />
                 <input
                   type="text"
+                  maxLength={30}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="Phone (optional)"

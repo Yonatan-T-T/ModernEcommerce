@@ -58,6 +58,22 @@ public class OrderService : IOrderService
             return Result<OrderDto>.Failure("An order must contain at least one item.");
         }
 
+        if (InputSafety.ContainsDangerousMarkup(request.CustomerName) || InputSafety.ContainsDangerousMarkup(request.Notes))
+        {
+            return Result<OrderDto>.Failure("Order fields cannot contain HTML or script tags.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+        {
+            var existingOrder = await _context.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.ClientRequestId == request.ClientRequestId);
+            if (existingOrder != null)
+            {
+                return Result<OrderDto>.Success(MapToDto(existingOrder), "Order already processed.");
+            }
+        }
+
         // Prevent overselling & check stock
         var orderItems = new List<OrderItem>();
         decimal subTotal = 0;
@@ -231,6 +247,7 @@ public class OrderService : IOrderService
             TotalCost = totalCost,
             NetProfit = netProfit,
             Notes = request.Notes,
+            ClientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim(),
             CreatedAt = DateTime.UtcNow,
             Items = orderItems
         };
@@ -288,6 +305,22 @@ public class OrderService : IOrderService
         if (request.Items == null || request.Items.Count == 0)
         {
             return Result<OrderDto>.Failure("A sale must contain at least one item.");
+        }
+
+        if (InputSafety.ContainsDangerousMarkup(request.CustomerName) || InputSafety.ContainsDangerousMarkup(request.Notes))
+        {
+            return Result<OrderDto>.Failure("Sale fields cannot contain HTML or script tags.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+        {
+            var existingOrder = await _context.Orders
+                .Include(o => o.Items)
+                .FirstOrDefaultAsync(o => o.ClientRequestId == request.ClientRequestId);
+            if (existingOrder != null)
+            {
+                return Result<OrderDto>.Success(MapToDto(existingOrder), "In-store sale already processed.");
+            }
         }
 
         var orderItems = new List<OrderItem>();
@@ -455,6 +488,7 @@ public class OrderService : IOrderService
             SalesChannel = "InStore",
             RecordedByUserId = recordedByUserId,
             RecordedByName = recordedByName,
+            ClientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim(),
             DeliveredAt = now,
             CreatedAt = now,
             Items = orderItems

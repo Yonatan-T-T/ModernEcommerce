@@ -33,6 +33,7 @@ public static class DbInitializer
         await EnsureColumnExistsAsync(context, "Orders", "SalesChannel", "TEXT NOT NULL DEFAULT 'Online'");
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByUserId", "INTEGER NULL");
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByName", "TEXT NULL");
+        await EnsureColumnExistsAsync(context, "Orders", "ClientRequestId", "TEXT NULL");
 
         await context.Database.ExecuteSqlRawAsync(@"
             CREATE TABLE IF NOT EXISTS ""StockVerifications"" (

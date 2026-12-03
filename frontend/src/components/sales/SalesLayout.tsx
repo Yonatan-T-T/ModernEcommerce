@@ -98,7 +98,7 @@ export const SalesLayout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] dark:bg-[#0E0E11] text-charcoal-900 dark:text-lumina-100 font-sans transition-colors">
+    <div className="min-h-[100dvh] flex bg-[#F8F9FA] dark:bg-[#0E0E11] text-charcoal-900 dark:text-lumina-100 font-sans transition-colors">
       {isMobileNavOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
@@ -265,7 +265,7 @@ export const SalesLayout: React.FC = () => {
           aria-label="Sales Mobile Navigation"
           className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#141418]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 pb-safe shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
         >
-          <div className="grid grid-cols-3 h-16 items-center px-2">
+          <div className="grid grid-cols-3 min-h-[4rem] py-1 items-center px-2">
             <NavLink
               to="/sales"
               end
