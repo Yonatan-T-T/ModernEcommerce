@@ -18,10 +18,12 @@ public interface ICouponService
 public class CouponService : ICouponService
 {
     private readonly IApplicationDbContext _context;
+    private readonly INotificationService? _notificationService;
 
-    public CouponService(IApplicationDbContext context)
+    public CouponService(IApplicationDbContext context, INotificationService? notificationService = null)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<List<CouponDto>> GetAllCouponsAsync()
@@ -54,6 +56,30 @@ public class CouponService : ICouponService
 
         _context.Coupons.Add(coupon);
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null && coupon.IsActive)
+        {
+            var discountText = coupon.DiscountType == DiscountType.Percentage
+                ? $"{coupon.DiscountValue:0.##}% off"
+                : $"{coupon.DiscountValue:N2} off";
+            var minSpendText = coupon.MinimumSpend > 0 ? $" on orders over {coupon.MinimumSpend:N2}" : string.Empty;
+
+            await _notificationService.NotifyRoleAsync(
+                "Customer",
+                $"New Promo Code: {coupon.Code}",
+                $"Enjoy {discountText}{minSpendText}! Use code {coupon.Code} at checkout.",
+                "Success",
+                "Promo",
+                "/shop");
+
+            await _notificationService.NotifyRoleAsync(
+                "Sales",
+                $"New Promo Active: {coupon.Code}",
+                $"Promo code {coupon.Code} ({discountText}{minSpendText}) is now active for in-store POS.",
+                "Info",
+                "Promo",
+                "/sales");
+        }
 
         return Result<CouponDto>.Success(MapToDto(coupon), "Coupon created successfully");
     }

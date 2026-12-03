@@ -5,6 +5,7 @@ import { RootState } from '@/store/store';
 import { logout } from '@/store/slices/authSlice';
 import { toggleTheme, toggleLanguage } from '@/store/slices/themeAndConfigSlices';
 import { useTranslation } from '@/i18n/translations';
+import { NotificationBell } from '@/components/common/NotificationBell';
 import {
   LayoutDashboard,
   Package,
@@ -231,6 +232,9 @@ export const AdminLayout: React.FC = () => {
             >
               {isDarkMode ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
             </button>
+
+            {/* Admin Notifications */}
+            <NotificationBell buttonClassName="p-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors" />
 
             {/* User Pill */}
             <div className="flex items-center space-x-2.5 pl-3 border-l border-slate-200 dark:border-white/10">

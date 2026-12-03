@@ -55,6 +55,7 @@ public static class DependencyInjection
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<IAiRecommendationService, AiRecommendationService>();
+        services.AddScoped<INotificationService, NotificationService>();
 
         return services;
     }

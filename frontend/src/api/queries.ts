@@ -8,6 +8,7 @@ import {
   InventoryTransaction,
   StockVerification,
   AnalyticsDashboard,
+  NotificationFeed,
   Coupon,
   Review,
   Customer,
@@ -136,7 +137,7 @@ export const createInStoreSale = async (saleData: {
   paymentMethod: string;
   couponCode?: string;
   notes?: string;
-  items: { productId: number; productVariantId?: number; quantity: number }[];
+  items: { productId: number; productVariantId?: number; quantity: number; customUnitPrice?: number }[];
 }): Promise<Order> => {
   const { data } = await api.post('/orders/in-store', saleData);
   return data.data;
@@ -324,4 +325,18 @@ export const fetchAiRecommendations = async (
 ): Promise<AiRecommendResponse> => {
   const { data } = await api.post('/ai/recommend', payload);
   return data;
+};
+
+// Notifications
+export const fetchNotifications = async (limit = 30): Promise<NotificationFeed> => {
+  const { data } = await api.get('/notifications', { params: { limit } });
+  return data;
+};
+
+export const markNotificationRead = async (id: number): Promise<void> => {
+  await api.post(`/notifications/${id}/read`);
+};
+
+export const markAllNotificationsRead = async (): Promise<void> => {
+  await api.post('/notifications/read-all');
 };

@@ -24,10 +24,12 @@ public interface IProductService
 public class ProductService : IProductService
 {
     private readonly IApplicationDbContext _context;
+    private readonly INotificationService? _notificationService;
 
-    public ProductService(IApplicationDbContext context)
+    public ProductService(IApplicationDbContext context, INotificationService? notificationService = null)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<PagedResult<ProductDto>> GetProductsAsync(ProductFilterParams filter)
@@ -307,6 +309,32 @@ public class ProductService : IProductService
         }
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null)
+        {
+            if (product.IsActive)
+            {
+                await _notificationService.NotifyRoleAsync(
+                    "Customer",
+                    $"New Arrival: {product.Name}",
+                    $"Explore our newest addition '{product.Name}' now available in the store.",
+                    "Info",
+                    "Product",
+                    $"/product/{product.Slug}");
+            }
+
+            var totalAddedQty = product.Variants.Count > 0
+                ? product.Variants.Sum(v => v.StockQuantity)
+                : product.StockQuantity;
+
+            await _notificationService.NotifyRoleAsync(
+                "Sales",
+                $"Verify New Product: {product.Name}",
+                $"Admin added '{product.Name}' ({totalAddedQty} units). Please inspect and accept or deny.",
+                "Info",
+                "Verification",
+                "/sales/verifications");
+        }
 
         return await GetProductByIdAsync(product.Id);
     }

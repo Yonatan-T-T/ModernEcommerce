@@ -34,6 +34,7 @@ interface PosCartItem {
   variantName?: string;
   sku: string;
   unitPrice: number;
+  originalUnitPrice: number;
   quantity: number;
   maxStock: number;
   imageUrl?: string;
@@ -49,6 +50,8 @@ export const SalesPosPage: React.FC = () => {
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'Card' | 'MobileTransfer'>('Cash');
+  const [mobileProvider, setMobileProvider] = useState<'CBE' | 'TeleBirr' | 'Other'>('CBE');
+  const [customMobileProvider, setCustomMobileProvider] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState<string | undefined>(undefined);
@@ -145,6 +148,7 @@ export const SalesPosPage: React.FC = () => {
           variantName: variant?.variantName,
           sku,
           unitPrice,
+          originalUnitPrice: unitPrice,
           quantity: 1,
           maxStock,
           imageUrl: primaryImage,
@@ -167,6 +171,13 @@ export const SalesPosPage: React.FC = () => {
           return { ...item, quantity: nextQty };
         })
         .filter(Boolean) as PosCartItem[]
+    );
+  };
+
+  const updateCartPrice = (key: string, nextPrice: number) => {
+    const sanitized = Number.isFinite(nextPrice) && nextPrice >= 0 ? nextPrice : 0;
+    setCart((prev) =>
+      prev.map((item) => (item.key === key ? { ...item, unitPrice: sanitized } : item))
     );
   };
 
@@ -194,19 +205,29 @@ export const SalesPosPage: React.FC = () => {
     setIsConfirmModalOpen(true);
   };
 
+  const resolvedPaymentMethod =
+    paymentMethod === 'MobileTransfer'
+      ? mobileProvider === 'Other'
+        ? customMobileProvider.trim()
+          ? `Mobile (${customMobileProvider.trim()})`
+          : 'Mobile (Other)'
+        : `Mobile (${mobileProvider})`
+      : paymentMethod;
+
   const handleConfirmSale = () => {
     if (cart.length === 0) return;
     saleMutation.mutate(
       {
         customerName: customerName.trim() || undefined,
         customerPhone: customerPhone.trim() || undefined,
-        paymentMethod,
+        paymentMethod: resolvedPaymentMethod,
         couponCode: appliedCoupon,
         notes: notes.trim() || undefined,
         items: cart.map((c) => ({
           productId: c.productId,
           productVariantId: c.productVariantId,
           quantity: c.quantity,
+          customUnitPrice: c.unitPrice !== c.originalUnitPrice ? c.unitPrice : undefined,
         })),
       },
       {
@@ -399,8 +420,19 @@ export const SalesPosPage: React.FC = () => {
                       {item.variantName && (
                         <p className="text-[10px] text-slate-500 truncate">{item.variantName}</p>
                       )}
-                      <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {formatPrice(item.unitPrice * item.quantity)}
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <label className="text-[10px] text-slate-400">Unit Price:</label>
+                        <input
+                          type="number"
+                          min={0}
+                          step="0.01"
+                          value={item.unitPrice}
+                          onChange={(e) => updateCartPrice(item.key, parseFloat(e.target.value))}
+                          className="w-24 px-2 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/10 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        />
+                      </div>
+                      <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+                        Line Total: {formatPrice(item.unitPrice * item.quantity)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
@@ -479,6 +511,39 @@ export const SalesPosPage: React.FC = () => {
                     );
                   })}
                 </div>
+
+                {paymentMethod === 'MobileTransfer' && (
+                  <div className="mt-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 space-y-2 animate-in fade-in duration-150">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Select Mobile Provider
+                    </p>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {(['CBE', 'TeleBirr', 'Other'] as const).map((provider) => (
+                        <button
+                          key={provider}
+                          type="button"
+                          onClick={() => setMobileProvider(provider)}
+                          className={`py-1.5 px-2 rounded-lg border text-[11px] font-semibold transition-colors ${
+                            mobileProvider === provider
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : 'bg-white dark:bg-[#141418] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50'
+                          }`}
+                        >
+                          {provider}
+                        </button>
+                      ))}
+                    </div>
+                    {mobileProvider === 'Other' && (
+                      <input
+                        type="text"
+                        value={customMobileProvider}
+                        onChange={(e) => setCustomMobileProvider(e.target.value)}
+                        placeholder="Specify provider (e.g. Awash, M-Pesa...)"
+                        className="w-full px-3 py-1.5 text-xs bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      />
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="flex gap-1.5">
@@ -638,7 +703,7 @@ export const SalesPosPage: React.FC = () => {
               <div>
                 <p className="text-[10px] uppercase font-bold text-slate-400">Payment Method</p>
                 <p className="font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
-                  {paymentMethod === 'MobileTransfer' ? 'Mobile Transfer' : paymentMethod}
+                  {resolvedPaymentMethod}
                 </p>
               </div>
               <div>

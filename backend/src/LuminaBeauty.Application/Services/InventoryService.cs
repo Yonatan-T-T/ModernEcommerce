@@ -20,10 +20,12 @@ public interface IInventoryService
 public class InventoryService : IInventoryService
 {
     private readonly IApplicationDbContext _context;
+    private readonly INotificationService? _notificationService;
 
-    public InventoryService(IApplicationDbContext context)
+    public InventoryService(IApplicationDbContext context, INotificationService? notificationService = null)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<List<InventoryItemDto>> GetInventoryOverviewAsync()
@@ -78,6 +80,10 @@ public class InventoryService : IInventoryService
 
         if (product == null)
             return Result<bool>.Failure("Product not found.");
+
+        int totalStockBefore = product.Variants.Any()
+            ? product.Variants.Sum(v => v.StockQuantity)
+            : product.StockQuantity;
 
         int qtyBefore = 0;
         int qtyAfter = 0;
@@ -156,6 +162,32 @@ public class InventoryService : IInventoryService
         }
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null)
+        {
+            if (request.QuantityChange > 0)
+            {
+                await _notificationService.NotifyRoleAsync(
+                    "Sales",
+                    $"Verify Restock: {targetName}",
+                    $"{performedByName} added +{request.QuantityChange} units (New stock: {qtyAfter}). Please accept or deny.",
+                    "Info",
+                    "Verification",
+                    "/sales/verifications");
+            }
+
+            int totalStockAfter = product.Variants.Any()
+                ? product.Variants.Sum(v => v.StockQuantity)
+                : product.StockQuantity;
+
+            await _notificationService.NotifyLowStockAndCustomerInterestsAsync(
+                product.Id,
+                targetName,
+                product.Slug,
+                totalStockAfter,
+                product.LowStockThreshold,
+                wasOutOfStock: totalStockBefore <= 0);
+        }
 
         return Result<bool>.Success(true, $"Stock for '{targetName}' adjusted by {request.QuantityChange}. New stock: {qtyAfter}");
     }
@@ -241,6 +273,24 @@ public class InventoryService : IInventoryService
         verification.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null)
+        {
+            var title = request.Accepted
+                ? $"Stock Verified: {verification.ProductName}"
+                : $"Stock Discrepancy: {verification.ProductName}";
+            var msg = request.Accepted
+                ? $"{reviewedByName} accepted +{verification.QuantitySubmitted} units ({verification.VerificationType})."
+                : $"{reviewedByName} denied +{verification.QuantitySubmitted} units: \"{verification.ReviewComment}\"";
+
+            await _notificationService.NotifyRoleAsync(
+                "Admin",
+                title,
+                msg,
+                request.Accepted ? "Success" : "Alert",
+                "Verification",
+                "/admin/inventory");
+        }
 
         return Result<StockVerificationDto>.Success(
             MapVerificationToDto(verification),

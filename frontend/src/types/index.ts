@@ -226,6 +226,22 @@ export interface StockVerification {
   reviewComment?: string;
 }
 
+export interface AppNotification {
+  id: number;
+  title: string;
+  message: string;
+  type: 'Info' | 'Success' | 'Warning' | 'Alert' | string;
+  category: string;
+  linkUrl?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationFeed {
+  unreadCount: number;
+  items: AppNotification[];
+}
+
 export interface AnalyticsDashboard {
   totalRevenue: number;
   totalCostOfGoodsSold: number;

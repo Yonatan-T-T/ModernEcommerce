@@ -25,12 +25,17 @@ public class OrderService : IOrderService
     private readonly IApplicationDbContext _context;
     private readonly decimal _freeShippingThreshold;
     private readonly decimal _standardShippingFee;
+    private readonly INotificationService? _notificationService;
 
-    public OrderService(IApplicationDbContext context, StoreShippingSettings? shippingSettings = null)
+    public OrderService(
+        IApplicationDbContext context,
+        StoreShippingSettings? shippingSettings = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _freeShippingThreshold = shippingSettings?.FreeShippingThreshold ?? 10000m;
         _standardShippingFee = shippingSettings?.StandardShippingFee ?? 400m;
+        _notificationService = notificationService;
     }
 
     public static decimal CalculateShippingFee(decimal subTotal, int totalItems, decimal totalWeightGrams, decimal freeShippingThreshold = 10000m, decimal baseShippingFee = 400m)
@@ -262,6 +267,19 @@ public class OrderService : IOrderService
 
         await _context.SaveChangesAsync();
 
+        if (_notificationService != null)
+        {
+            await _notificationService.NotifyRoleAsync(
+                "Admin",
+                $"New Online Order #{order.OrderNumber}",
+                $"{order.CustomerName} placed an order for {order.TotalAmount:N2}.",
+                "Info",
+                "Order",
+                "/admin/orders");
+
+            await NotifyLowStockForOrderItemsAsync(order.Items);
+        }
+
         return await GetOrderByIdAsync(order.Id);
     }
 
@@ -332,6 +350,15 @@ public class OrderService : IOrderService
 
                 product.StockQuantity -= item.Quantity;
                 qtyAfter = product.StockQuantity;
+            }
+
+            if (item.CustomUnitPrice.HasValue)
+            {
+                if (item.CustomUnitPrice.Value < 0)
+                {
+                    return Result<OrderDto>.Failure($"Sold unit price for '{product.Name}' cannot be negative.");
+                }
+                unitPrice = item.CustomUnitPrice.Value;
             }
 
             subTotal += unitPrice * item.Quantity;
@@ -452,6 +479,19 @@ public class OrderService : IOrderService
         }
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null)
+        {
+            await _notificationService.NotifyRoleAsync(
+                "Admin",
+                $"In-Store Sale #{order.OrderNumber}",
+                $"{recordedByName} recorded an in-store purchase for {order.TotalAmount:N2} ({order.PaymentMethod}).",
+                "Success",
+                "Order",
+                "/admin/orders");
+
+            await NotifyLowStockForOrderItemsAsync(order.Items);
+        }
 
         return await GetOrderByIdAsync(order.Id);
     }
@@ -616,7 +656,46 @@ public class OrderService : IOrderService
         order.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null && order.UserId.HasValue)
+        {
+            var trackingNote = !string.IsNullOrWhiteSpace(order.TrackingNumber)
+                ? $" Tracking: {order.TrackingNumber}"
+                : string.Empty;
+            await _notificationService.NotifyUserAsync(
+                order.UserId.Value,
+                $"Order #{order.OrderNumber} Updated",
+                $"Your order status is now {order.Status}.{trackingNote}",
+                order.Status == OrderStatus.Cancelled ? "Warning" : "Info",
+                "Order",
+                $"/order-tracking/{order.OrderNumber}");
+        }
+
         return Result<OrderDto>.Success(MapToDto(order), "Order updated successfully");
+    }
+
+    private async Task NotifyLowStockForOrderItemsAsync(IEnumerable<OrderItem> items)
+    {
+        if (_notificationService == null) return;
+
+        var productIds = items.Select(i => i.ProductId).Distinct().ToList();
+        var products = await _context.Products
+            .Include(p => p.Variants)
+            .Where(p => productIds.Contains(p.Id))
+            .AsNoTracking()
+            .ToListAsync();
+
+        foreach (var p in products)
+        {
+            int totalStock = p.Variants.Any() ? p.Variants.Sum(v => v.StockQuantity) : p.StockQuantity;
+            await _notificationService.NotifyLowStockAndCustomerInterestsAsync(
+                p.Id,
+                p.Name,
+                p.Slug,
+                totalStock,
+                p.LowStockThreshold,
+                wasOutOfStock: false);
+        }
     }
 
     private static OrderDto MapToDto(Order o)

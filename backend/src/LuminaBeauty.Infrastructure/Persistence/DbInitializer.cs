@@ -63,6 +63,23 @@ public static class DbInitializer
             );
         ");
 
+        await context.Database.ExecuteSqlRawAsync(@"
+            CREATE TABLE IF NOT EXISTS ""Notifications"" (
+                ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_Notifications"" PRIMARY KEY AUTOINCREMENT,
+                ""UserId"" INTEGER NOT NULL,
+                ""Title"" TEXT NOT NULL,
+                ""Message"" TEXT NOT NULL,
+                ""Type"" TEXT NOT NULL,
+                ""Category"" TEXT NOT NULL,
+                ""LinkUrl"" TEXT NULL,
+                ""IsRead"" INTEGER NOT NULL,
+                ""ReadAt"" TEXT NULL,
+                ""CreatedAt"" TEXT NOT NULL,
+                ""UpdatedAt"" TEXT NULL,
+                CONSTRAINT ""FK_Notifications_Users_UserId"" FOREIGN KEY (""UserId"") REFERENCES ""Users"" (""Id"") ON DELETE CASCADE
+            );
+        ");
+
         if (context.Users.Any())
         {
             // Ensure demo Sales employee exists on previously seeded DBs

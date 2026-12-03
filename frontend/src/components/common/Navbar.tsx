@@ -10,6 +10,7 @@ import {
   toggleLanguage,
 } from "@/store/slices/themeAndConfigSlices";
 import { useTranslation } from "@/i18n/translations";
+import { NotificationBell } from "@/components/common/NotificationBell";
 import {
   ShoppingBag,
   Heart,
@@ -203,6 +204,9 @@ export const Navbar: React.FC = () => {
                 <Moon className="w-4 h-4 sm:w-5 sm:h-5" />
               )}
             </button>
+
+            {/* Notifications */}
+            <NotificationBell />
 
             {/* Wishlist (Desktop/Tablet) */}
             <Link

@@ -12,6 +12,7 @@ import { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
 import { toggleTheme } from "@/store/slices/themeAndConfigSlices";
 import { fetchStockVerifications } from "@/api/queries";
+import { NotificationBell } from "@/components/common/NotificationBell";
 import {
   ShoppingBag,
   ClipboardCheck,
@@ -235,6 +236,10 @@ export const SalesLayout: React.FC = () => {
                 <Moon className="w-4 h-4" />
               )}
             </button>
+            <NotificationBell
+              buttonClassName="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+              badgeClassName="bg-emerald-600 text-white"
+            />
             <div className="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200 dark:border-white/10">
               <div className="text-right">
                 <p className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">

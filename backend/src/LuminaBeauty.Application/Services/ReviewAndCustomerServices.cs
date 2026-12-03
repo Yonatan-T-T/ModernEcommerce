@@ -15,10 +15,12 @@ public interface IReviewService
 public class ReviewService : IReviewService
 {
     private readonly IApplicationDbContext _context;
+    private readonly INotificationService? _notificationService;
 
-    public ReviewService(IApplicationDbContext context)
+    public ReviewService(IApplicationDbContext context, INotificationService? notificationService = null)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<List<ReviewDto>> GetProductReviewsAsync(int productId)
@@ -83,6 +85,17 @@ public class ReviewService : IReviewService
         product.ReviewCount = allRatings.Count;
 
         await _context.SaveChangesAsync();
+
+        if (_notificationService != null)
+        {
+            await _notificationService.NotifyRoleAsync(
+                "Admin",
+                $"New {review.Rating}★ Review on {product.Name}",
+                $"{review.AuthorName}: \"{review.Title}\"",
+                "Info",
+                "Review",
+                "/admin/products");
+        }
 
         return Result<ReviewDto>.Success(new ReviewDto
         {
