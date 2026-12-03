@@ -127,6 +127,15 @@ export const AccountPage: React.FC = () => {
               <span>Admin Console</span>
             </Link>
           )}
+          {(user.role === 'Sales' || user.role === 'Admin') && (
+            <Link
+              to="/sales"
+              className="px-5 py-2.5 bg-emerald-600 text-white rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-emerald-700 transition-colors shadow-sm"
+            >
+              <Package className="w-4 h-4" />
+              <span>Sales Console</span>
+            </Link>
+          )}
           <button
             onClick={() => {
               dispatch(logout());

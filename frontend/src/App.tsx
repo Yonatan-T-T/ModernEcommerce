@@ -1,50 +1,123 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@/store/store';
-import { logout } from '@/store/slices/authSlice';
-import { showToast } from '@/store/slices/toastSlice';
-import { setConfig } from '@/store/slices/themeAndConfigSlices';
-import { setCartItems } from '@/store/slices/cartSlice';
-import { setWishlist } from '@/store/slices/wishlistSlice';
+import React, { Suspense, lazy, useEffect, useState } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/store/store";
+import { logout } from "@/store/slices/authSlice";
+import { showToast } from "@/store/slices/toastSlice";
+import { setConfig } from "@/store/slices/themeAndConfigSlices";
+import { setCartItems } from "@/store/slices/cartSlice";
+import { setWishlist } from "@/store/slices/wishlistSlice";
 import {
   fetchStoreConfig,
   fetchUserCart,
   syncUserCartApi,
   fetchWishlistIds,
   toggleWishlistApi,
-} from '@/api/queries';
+} from "@/api/queries";
 
 // Common Components
-import { Navbar } from '@/components/common/Navbar';
-import { Footer } from '@/components/common/Footer';
-import { CartDrawer } from '@/components/common/CartDrawer';
-import { AuthModal } from '@/components/common/AuthModal';
-import { MobileBottomNav } from '@/components/common/MobileBottomNav';
-import { ToastContainer } from '@/components/common/ToastContainer';
-import { AiConciergeDrawer } from '@/components/skin-ai/AiConciergeDrawer';
+import { Navbar } from "@/components/common/Navbar";
+import { Footer } from "@/components/common/Footer";
+import { CartDrawer } from "@/components/common/CartDrawer";
+import { AuthModal } from "@/components/common/AuthModal";
+import { MobileBottomNav } from "@/components/common/MobileBottomNav";
+import { ToastContainer } from "@/components/common/ToastContainer";
+import { AiConciergeDrawer } from "@/components/skin-ai/AiConciergeDrawer";
 
 // Storefront Pages (HomePage eager for fast LCP; secondary routes lazy-loaded)
-import { HomePage } from '@/pages/HomePage';
-const CatalogPage = lazy(() => import('@/pages/CatalogPage').then((m) => ({ default: m.CatalogPage })));
-const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage })));
-const CartPage = lazy(() => import('@/pages/CartPage').then((m) => ({ default: m.CartPage })));
-const CheckoutPage = lazy(() => import('@/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
-const OrderConfirmationPage = lazy(() => import('@/pages/OrderConfirmationPage').then((m) => ({ default: m.OrderConfirmationPage })));
-const OrderTrackingPage = lazy(() => import('@/pages/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })));
-const AccountPage = lazy(() => import('@/pages/AccountPage').then((m) => ({ default: m.AccountPage })));
-const WishlistPage = lazy(() => import('@/pages/WishlistPage').then((m) => ({ default: m.WishlistPage })));
-const SkinAiPage = lazy(() => import('@/pages/SkinAiPage').then((m) => ({ default: m.SkinAiPage })));
+import { HomePage } from "@/pages/HomePage";
+const CatalogPage = lazy(() =>
+  import("@/pages/CatalogPage").then((m) => ({ default: m.CatalogPage })),
+);
+const ProductDetailPage = lazy(() =>
+  import("@/pages/ProductDetailPage").then((m) => ({
+    default: m.ProductDetailPage,
+  })),
+);
+const CartPage = lazy(() =>
+  import("@/pages/CartPage").then((m) => ({ default: m.CartPage })),
+);
+const CheckoutPage = lazy(() =>
+  import("@/pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })),
+);
+const OrderConfirmationPage = lazy(() =>
+  import("@/pages/OrderConfirmationPage").then((m) => ({
+    default: m.OrderConfirmationPage,
+  })),
+);
+const OrderTrackingPage = lazy(() =>
+  import("@/pages/OrderTrackingPage").then((m) => ({
+    default: m.OrderTrackingPage,
+  })),
+);
+const AccountPage = lazy(() =>
+  import("@/pages/AccountPage").then((m) => ({ default: m.AccountPage })),
+);
+const WishlistPage = lazy(() =>
+  import("@/pages/WishlistPage").then((m) => ({ default: m.WishlistPage })),
+);
+const SkinAiPage = lazy(() =>
+  import("@/pages/SkinAiPage").then((m) => ({ default: m.SkinAiPage })),
+);
 
 // Admin Pages (lazy-loaded into separate chunks)
-const AdminLayout = lazy(() => import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })));
-const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
-const AdminProductsPage = lazy(() => import('@/pages/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })));
-const AdminInventoryPage = lazy(() => import('@/pages/admin/AdminInventoryPage').then((m) => ({ default: m.AdminInventoryPage })));
-const AdminOrdersPage = lazy(() => import('@/pages/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })));
-const AdminCategoriesBrandsPage = lazy(() => import('@/pages/admin/AdminCategoriesBrandsPage').then((m) => ({ default: m.AdminCategoriesBrandsPage })));
-const AdminCouponsPage = lazy(() => import('@/pages/admin/AdminCouponsAndCustomersPages').then((m) => ({ default: m.AdminCouponsPage })));
-const AdminCustomersPage = lazy(() => import('@/pages/admin/AdminCouponsAndCustomersPages').then((m) => ({ default: m.AdminCustomersPage })));
+const AdminLayout = lazy(() =>
+  import("@/components/admin/AdminLayout").then((m) => ({
+    default: m.AdminLayout,
+  })),
+);
+const AdminDashboardPage = lazy(() =>
+  import("@/pages/admin/AdminDashboardPage").then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
+);
+const AdminProductsPage = lazy(() =>
+  import("@/pages/admin/AdminProductsPage").then((m) => ({
+    default: m.AdminProductsPage,
+  })),
+);
+const AdminInventoryPage = lazy(() =>
+  import("@/pages/admin/AdminInventoryPage").then((m) => ({
+    default: m.AdminInventoryPage,
+  })),
+);
+const AdminOrdersPage = lazy(() =>
+  import("@/pages/admin/AdminOrdersPage").then((m) => ({
+    default: m.AdminOrdersPage,
+  })),
+);
+const AdminCategoriesBrandsPage = lazy(() =>
+  import("@/pages/admin/AdminCategoriesBrandsPage").then((m) => ({
+    default: m.AdminCategoriesBrandsPage,
+  })),
+);
+const AdminCouponsPage = lazy(() =>
+  import("@/pages/admin/AdminCouponsAndCustomersPages").then((m) => ({
+    default: m.AdminCouponsPage,
+  })),
+);
+const AdminCustomersPage = lazy(() =>
+  import("@/pages/admin/AdminCouponsAndCustomersPages").then((m) => ({
+    default: m.AdminCustomersPage,
+  })),
+);
+
+// Sales Console Pages
+const SalesLayout = lazy(() =>
+  import("@/components/sales/SalesLayout").then((m) => ({
+    default: m.SalesLayout,
+  })),
+);
+const SalesPosPage = lazy(() =>
+  import("@/pages/sales/SalesPosPage").then((m) => ({
+    default: m.SalesPosPage,
+  })),
+);
+const SalesVerificationsPage = lazy(() =>
+  import("@/pages/sales/SalesVerificationsPage").then((m) => ({
+    default: m.SalesVerificationsPage,
+  })),
+);
 
 const RouteFallback: React.FC = () => (
   <div className="min-h-[50vh] flex items-center justify-center">
@@ -56,30 +129,39 @@ export const App: React.FC = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
-  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
-  const isAdminRoute = location.pathname.startsWith('/admin');
+  const { isAuthenticated, user } = useSelector(
+    (state: RootState) => state.auth,
+  );
+  const isAdminRoute =
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/sales");
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
 
   useEffect(() => {
     const handleOpenAi = () => setIsAiDrawerOpen(true);
     const handleAuthExpired = () => {
       dispatch(logout());
-      dispatch(showToast({ message: 'Your session has expired. Please sign in again.', type: 'info' }));
+      dispatch(
+        showToast({
+          message: "Your session has expired. Please sign in again.",
+          type: "info",
+        }),
+      );
     };
-    window.addEventListener('open-lumina-ai', handleOpenAi);
-    window.addEventListener('lumina-auth-expired', handleAuthExpired);
+    window.addEventListener("open-lumina-ai", handleOpenAi);
+    window.addEventListener("lumina-auth-expired", handleAuthExpired);
     return () => {
-      window.removeEventListener('open-lumina-ai', handleOpenAi);
-      window.removeEventListener('lumina-auth-expired', handleAuthExpired);
+      window.removeEventListener("open-lumina-ai", handleOpenAi);
+      window.removeEventListener("lumina-auth-expired", handleAuthExpired);
     };
   }, [dispatch]);
 
   // Synchronize dark mode class on documentElement
   useEffect(() => {
     if (isDarkMode) {
-      document.documentElement.classList.add('dark');
+      document.documentElement.classList.add("dark");
     } else {
-      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.remove("dark");
     }
   }, [isDarkMode]);
 
@@ -99,13 +181,16 @@ export const App: React.FC = () => {
     const syncUserData = async () => {
       // 1. Sync Cart (merge any guest items added before sign-in with server cart)
       try {
-        const localRawCart = localStorage.getItem('lumina_cart');
+        const localRawCart = localStorage.getItem("lumina_cart");
         const localCart = localRawCart ? JSON.parse(localRawCart) : [];
         const serverCart = await fetchUserCart();
 
         if (!cancelled) {
           if (localCart.length > 0) {
-            const mergedMap = new Map<string, { productId: number; productVariantId?: number; quantity: number }>();
+            const mergedMap = new Map<
+              string,
+              { productId: number; productVariantId?: number; quantity: number }
+            >();
             for (const item of serverCart) {
               mergedMap.set(`${item.productId}-${item.productVariantId || 0}`, {
                 productId: item.productId,
@@ -126,7 +211,9 @@ export const App: React.FC = () => {
                 });
               }
             }
-            const syncedCart = await syncUserCartApi(Array.from(mergedMap.values()));
+            const syncedCart = await syncUserCartApi(
+              Array.from(mergedMap.values()),
+            );
             if (!cancelled) dispatch(setCartItems(syncedCart));
           } else {
             dispatch(setCartItems(serverCart));
@@ -138,16 +225,23 @@ export const App: React.FC = () => {
 
       // 2. Sync Wishlist
       try {
-        const localRawWishlist = localStorage.getItem('lumina_wishlist');
-        const localWishlist: number[] = localRawWishlist ? JSON.parse(localRawWishlist) : [];
+        const localRawWishlist = localStorage.getItem("lumina_wishlist");
+        const localWishlist: number[] = localRawWishlist
+          ? JSON.parse(localRawWishlist)
+          : [];
         const serverWishlist = await fetchWishlistIds();
 
         if (!cancelled) {
-          const missingOnServer = localWishlist.filter((id) => !serverWishlist.includes(id));
+          const missingOnServer = localWishlist.filter(
+            (id) => !serverWishlist.includes(id),
+          );
           for (const id of missingOnServer) {
             await toggleWishlistApi(id);
           }
-          const finalWishlist = missingOnServer.length > 0 ? await fetchWishlistIds() : serverWishlist;
+          const finalWishlist =
+            missingOnServer.length > 0
+              ? await fetchWishlistIds()
+              : serverWishlist;
           if (!cancelled) dispatch(setWishlist(finalWishlist));
         }
       } catch {
@@ -179,9 +273,15 @@ export const App: React.FC = () => {
             <Route path="/product/:slug" element={<ProductDetailPage />} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
-            <Route path="/order-confirmation/:orderNumber" element={<OrderConfirmationPage />} />
+            <Route
+              path="/order-confirmation/:orderNumber"
+              element={<OrderConfirmationPage />}
+            />
             <Route path="/order-tracking" element={<OrderTrackingPage />} />
-            <Route path="/order-tracking/:orderNumber" element={<OrderTrackingPage />} />
+            <Route
+              path="/order-tracking/:orderNumber"
+              element={<OrderTrackingPage />}
+            />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/wishlist" element={<WishlistPage />} />
             <Route path="/skin-ai" element={<SkinAiPage />} />
@@ -192,9 +292,21 @@ export const App: React.FC = () => {
               <Route path="products" element={<AdminProductsPage />} />
               <Route path="inventory" element={<AdminInventoryPage />} />
               <Route path="orders" element={<AdminOrdersPage />} />
-              <Route path="categories-brands" element={<AdminCategoriesBrandsPage />} />
+              <Route
+                path="categories-brands"
+                element={<AdminCategoriesBrandsPage />}
+              />
               <Route path="coupons" element={<AdminCouponsPage />} />
               <Route path="customers" element={<AdminCustomersPage />} />
+            </Route>
+
+            {/* Sales & POS Console */}
+            <Route path="/sales" element={<SalesLayout />}>
+              <Route index element={<SalesPosPage />} />
+              <Route
+                path="verifications"
+                element={<SalesVerificationsPage />}
+              />
             </Route>
           </Routes>
         </Suspense>

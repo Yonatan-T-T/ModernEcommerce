@@ -19,4 +19,14 @@ public abstract class BaseApiController : ControllerBase
     protected string? CurrentUserRole => User.FindFirst(ClaimTypes.Role)?.Value ?? User.FindFirst("role")?.Value;
 
     protected bool IsAdmin => CurrentUserRole == "Admin";
+
+    protected bool IsSales => CurrentUserRole == "Sales";
+
+    protected bool IsStaff => IsAdmin || IsSales;
+
+    protected string CurrentUserDisplayName =>
+        User.FindFirst("fullName")?.Value
+        ?? User.Identity?.Name
+        ?? CurrentUserRole
+        ?? "Staff";
 }

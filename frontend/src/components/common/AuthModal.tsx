@@ -41,7 +41,11 @@ export const AuthModal: React.FC = () => {
         dispatch(setCredentials({ user: data.data.user, token: data.data.token }));
         if (data.data.user.role === 'Admin' && !location.pathname.startsWith('/admin')) {
           navigate('/admin');
+        } else if (data.data.user.role === 'Sales' && !location.pathname.startsWith('/sales')) {
+          navigate('/sales');
         } else if (data.data.user.role !== 'Admin' && location.pathname.startsWith('/admin')) {
+          navigate('/account');
+        } else if (data.data.user.role !== 'Sales' && data.data.user.role !== 'Admin' && location.pathname.startsWith('/sales')) {
           navigate('/account');
         }
       } else {
@@ -96,6 +100,12 @@ export const AuthModal: React.FC = () => {
     handleLogin(undefined, 'sarah.j@example.com', 'Customer123!');
   };
 
+  const fillDemoSales = () => {
+    setEmail('sales@luminabeauty.com');
+    setPassword('Sales123!');
+    handleLogin(undefined, 'sales@luminabeauty.com', 'Sales123!');
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Backdrop */}
@@ -133,7 +143,7 @@ export const AuthModal: React.FC = () => {
               <Sparkles className="w-3.5 h-3.5 text-roseGold" />
               {t('auth.quickDemo')}
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={fillDemoAdmin}
@@ -141,6 +151,14 @@ export const AuthModal: React.FC = () => {
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-roseGold" />
                 {t('auth.adminDemo')}
+              </button>
+              <button
+                type="button"
+                onClick={fillDemoSales}
+                className="py-1.5 px-2 bg-white dark:bg-charcoal-900 border border-emerald-500/40 text-charcoal-800 dark:text-white hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-colors shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+                Sales Demo
               </button>
               <button
                 type="button"

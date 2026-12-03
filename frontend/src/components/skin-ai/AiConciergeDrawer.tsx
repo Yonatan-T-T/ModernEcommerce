@@ -1,9 +1,9 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AiBeautyAssistant } from './AiBeautyAssistant';
-import { useTranslation } from '@/i18n/translations';
-import { Sparkles, X, Maximize2 } from 'lucide-react';
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { AiBeautyAssistant } from "./AiBeautyAssistant";
+import { useTranslation } from "@/i18n/translations";
+import { Sparkles, X, Maximize2 } from "lucide-react";
 
 interface AiConciergeDrawerProps {
   isOpen: boolean;
@@ -20,7 +20,9 @@ export const AiConciergeDrawer: React.FC<AiConciergeDrawerProps> = ({
   const { language } = useTranslation();
 
   const isHiddenRoute =
-    location.pathname.startsWith('/admin') || location.pathname === '/skin-ai';
+    location.pathname.startsWith("/admin") ||
+    location.pathname.startsWith("/sales") ||
+    location.pathname === "/skin-ai";
 
   return (
     <>
@@ -40,7 +42,7 @@ export const AiConciergeDrawer: React.FC<AiConciergeDrawerProps> = ({
             <Sparkles className="w-3.5 h-3.5" />
           </span>
           <span className="text-xs font-semibold tracking-wide">
-            {language === 'am' ? 'AI አማካሪ' : 'Ask Skin AI'}
+            {language === "am" ? "AI አማካሪ" : "Ask Skin AI"}
           </span>
         </motion.button>
       )}
@@ -60,10 +62,10 @@ export const AiConciergeDrawer: React.FC<AiConciergeDrawerProps> = ({
 
             {/* Drawer Panel */}
             <motion.aside
-              initial={{ x: '100%' }}
+              initial={{ x: "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
               className="relative z-10 w-full max-w-lg h-full bg-white dark:bg-charcoal-900 shadow-2xl border-l border-lumina-200 dark:border-white/10 flex flex-col"
             >
               {/* Drawer Header */}
@@ -74,12 +76,14 @@ export const AiConciergeDrawer: React.FC<AiConciergeDrawerProps> = ({
                   </div>
                   <div>
                     <h2 className="font-serif text-base font-bold text-charcoal-900 dark:text-white">
-                      {language === 'am' ? 'ሉሚና AI አማካሪ' : 'Lumina Skin & Hair AI'}
+                      {language === "am"
+                        ? "ሉሚና AI አማካሪ"
+                        : "Lumina Skin & Hair AI"}
                     </h2>
                     <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">
-                      {language === 'am'
-                        ? 'የግል የውበት እና የምርት አማካሪ'
-                        : 'Personal skin, hair & formula advisor'}
+                      {language === "am"
+                        ? "የግል የውበት እና የምርት አማካሪ"
+                        : "Personal skin, hair & formula advisor"}
                     </p>
                   </div>
                 </div>

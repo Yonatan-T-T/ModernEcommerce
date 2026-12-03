@@ -30,5 +30,7 @@ public class CurrentUserService : ICurrentUserService
 
     public bool IsAdmin => Role == "Admin";
 
+    public bool IsSales => Role == "Sales";
+
     public bool IsAuthenticated => User?.Identity?.IsAuthenticated ?? false;
 }

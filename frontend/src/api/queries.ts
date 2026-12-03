@@ -6,6 +6,7 @@ import {
   Order,
   InventoryItem,
   InventoryTransaction,
+  StockVerification,
   AnalyticsDashboard,
   Coupon,
   Review,
@@ -128,6 +129,27 @@ export const createOrder = async (orderData: any): Promise<Order> => {
   return data.data;
 };
 
+export const createInStoreSale = async (saleData: {
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  paymentMethod: string;
+  couponCode?: string;
+  notes?: string;
+  items: { productId: number; productVariantId?: number; quantity: number }[];
+}): Promise<Order> => {
+  const { data } = await api.post('/orders/in-store', saleData);
+  return data.data;
+};
+
+export const fetchInStoreSales = async (
+  pageIndex = 1,
+  pageSize = 20
+): Promise<PagedResponse<Order>> => {
+  const { data } = await api.get('/orders/in-store', { params: { pageIndex, pageSize } });
+  return data;
+};
+
 export const fetchMyOrders = async (): Promise<Order[]> => {
   const { data } = await api.get('/orders/my-orders');
   return data;
@@ -180,6 +202,21 @@ export const fetchInventoryTransactions = async (
 ): Promise<PagedResponse<InventoryTransaction>> => {
   const { data } = await api.get('/inventory/transactions', { params: { pageIndex, pageSize, productId } });
   return data;
+};
+
+export const fetchStockVerifications = async (
+  status?: number
+): Promise<StockVerification[]> => {
+  const { data } = await api.get('/inventory/verifications', { params: { status } });
+  return data;
+};
+
+export const reviewStockVerification = async (
+  id: number,
+  payload: { accepted: boolean; comment?: string }
+): Promise<StockVerification> => {
+  const { data } = await api.post(`/inventory/verifications/${id}/review`, payload);
+  return data.data;
 };
 
 // Analytics

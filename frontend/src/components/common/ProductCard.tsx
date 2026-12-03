@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@/store/store';
-import { addToCart } from '@/store/slices/cartSlice';
-import { toggleWishlist } from '@/store/slices/wishlistSlice';
-import { showToast } from '@/store/slices/toastSlice';
-import { useTranslation } from '@/i18n/translations';
-import { Product } from '@/types';
-import { formatPrice } from '@/utils/cn';
-import { Heart, Star, ShoppingBag, Check } from 'lucide-react';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/store/store";
+import { addToCart } from "@/store/slices/cartSlice";
+import { toggleWishlist } from "@/store/slices/wishlistSlice";
+import { showToast } from "@/store/slices/toastSlice";
+import { useTranslation } from "@/i18n/translations";
+import { Product } from "@/types";
+import { formatPrice } from "@/utils/cn";
+import { Heart, Star, ShoppingBag, Check } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -18,7 +18,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { t } = useTranslation();
-  const { productIds: wishlistIds } = useSelector((state: RootState) => state.wishlist);
+  const { productIds: wishlistIds } = useSelector(
+    (state: RootState) => state.wishlist,
+  );
   const isWishlisted = wishlistIds.includes(product.id);
 
   const [isHovered, setIsHovered] = useState(false);
@@ -27,16 +29,15 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const primaryImage =
     product.images?.find((i) => i.isPrimary)?.imageUrl ||
     product.images?.[0]?.imageUrl ||
-    'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500';
+    "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=500";
 
-  const secondaryImage =
-    product.images?.[1]?.imageUrl || primaryImage;
+  const secondaryImage = product.images?.[1]?.imageUrl || primaryImage;
 
   const shades = product.variants?.filter((v) => v.shadeColorHex);
 
   const handleCardClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest('button')) {
+    if (target.closest("button")) {
       return;
     }
     navigate(`/product/${product.slug}`);
@@ -60,7 +61,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         weightGrams: selectedVariant?.weightGrams ?? product.weightGrams ?? 150,
         quantity: 1,
         maxStock: selectedVariant?.stockQuantity || product.stockQuantity,
-      })
+      }),
     );
 
     dispatch(showToast({ message: `Added ${product.name} to your bag` }));
@@ -77,8 +78,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         message: isWishlisted
           ? `Removed ${product.name} from wishlist`
           : `Saved ${product.name} to wishlist`,
-        type: 'info',
-      })
+        type: "info",
+      }),
     );
   };
 
@@ -93,19 +94,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
         {product.isBestSeller && (
           <span className="px-2.5 py-0.5 bg-roseGold/95 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow-xs">
-            {t('product.bestseller')}
+            {t("product.bestseller")}
           </span>
         )}
         {product.compareAtPrice && product.compareAtPrice > product.price && (
           <span className="px-2.5 py-0.5 bg-charcoal-900/90 dark:bg-lumina-100/95 text-white dark:text-charcoal-900 text-[10px] font-semibold uppercase tracking-wider rounded-full shadow-xs">
-            -{Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}%
+            -
+            {Math.round(
+              ((product.compareAtPrice - product.price) /
+                product.compareAtPrice) *
+                100,
+            )}
+            %
           </span>
         )}
-        {product.stockQuantity <= product.lowStockThreshold && product.stockQuantity > 0 && (
-          <span className="px-2.5 py-0.5 bg-amber-500/95 text-white text-[10px] font-semibold tracking-wider rounded-full shadow-xs">
-            {t('product.lowStock')}
-          </span>
-        )}
+        {product.stockQuantity <= product.lowStockThreshold &&
+          product.stockQuantity > 0 && (
+            <span className="px-2.5 py-0.5 bg-amber-500/95 text-white text-[10px] font-semibold tracking-wider rounded-full shadow-xs">
+              {t("product.lowStock")}
+            </span>
+          )}
       </div>
 
       {/* Wishlist Heart Button */}
@@ -113,13 +121,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         onClick={handleToggleWishlist}
         className={`absolute top-3 right-3 z-10 p-2.5 rounded-full backdrop-blur-md transition-all shadow-xs ${
           isWishlisted
-            ? 'bg-roseGold text-white shadow-md'
-            : 'bg-white/85 dark:bg-charcoal-900/80 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white'
+            ? "bg-roseGold text-white shadow-md"
+            : "bg-white/85 dark:bg-charcoal-900/80 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white"
         }`}
-        title={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-        aria-label={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+        title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
+        aria-label={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
       >
-        <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+        <Heart className={`w-4 h-4 ${isWishlisted ? "fill-current" : ""}`} />
       </button>
 
       {/* Product Image */}
@@ -138,21 +146,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             disabled={product.stockQuantity === 0}
             className={`w-full py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase flex items-center justify-center space-x-2 shadow-lg backdrop-blur-md transition-all ${
               justAdded
-                ? 'bg-emerald-600 text-white'
-                : 'bg-charcoal-900/90 dark:bg-lumina-100/95 text-white dark:text-charcoal-900 hover:bg-roseGold hover:text-white dark:hover:bg-roseGold dark:hover:text-white'
+                ? "bg-emerald-600 text-white"
+                : "bg-charcoal-900/90 dark:bg-lumina-100/95 text-white dark:text-charcoal-900 hover:bg-roseGold hover:text-white dark:hover:bg-roseGold dark:hover:text-white"
             } disabled:opacity-40`}
           >
             {justAdded ? (
               <>
                 <Check className="w-3.5 h-3.5" />
-                <span>{t('product.added')}</span>
+                <span>{t("product.added")}</span>
               </>
             ) : product.stockQuantity === 0 ? (
-              <span>{t('product.outOfStock')}</span>
+              <span>{t("product.outOfStock")}</span>
             ) : (
               <>
                 <ShoppingBag className="w-3.5 h-3.5" />
-                <span>{t('product.quickAdd')}</span>
+                <span>{t("product.quickAdd")}</span>
               </>
             )}
           </button>
@@ -183,11 +191,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <span className="text-sm font-bold text-charcoal-900 dark:text-white">
               {formatPrice(product.price)}
             </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price && (
-              <span className="text-xs text-charcoal-400 line-through">
-                {formatPrice(product.compareAtPrice)}
-              </span>
-            )}
+            {product.compareAtPrice &&
+              product.compareAtPrice > product.price && (
+                <span className="text-xs text-charcoal-400 line-through">
+                  {formatPrice(product.compareAtPrice)}
+                </span>
+              )}
           </div>
 
           {shades && shades.length > 0 ? (
@@ -196,7 +205,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 <span
                   key={idx}
                   className="w-3.5 h-3.5 rounded-full border border-white dark:border-charcoal-800 shadow-xs"
-                  style={{ backgroundColor: shade.shadeColorHex || '#EED4BA' }}
+                  style={{ backgroundColor: shade.shadeColorHex || "#EED4BA" }}
                   title={shade.shade}
                 />
               ))}

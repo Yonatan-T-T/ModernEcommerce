@@ -111,7 +111,7 @@ export const AdminLayout: React.FC = () => {
 
       {/* Sidebar Navigation */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#141418] border-r border-slate-200/80 dark:border-white/10 flex flex-col justify-between shrink-0 transform transition-transform duration-200 ease-in-out ${
+        className={`fixed lg:sticky lg:top-0 lg:h-screen inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#141418] border-r border-slate-200/80 dark:border-white/10 flex flex-col justify-between shrink-0 transform transition-transform duration-200 ease-in-out ${
           isMobileNavOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >

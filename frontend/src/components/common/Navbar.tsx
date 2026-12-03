@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { AnimatePresence, motion } from 'framer-motion';
-import { RootState } from '@/store/store';
-import { toggleCartDrawer } from '@/store/slices/cartSlice';
-import { openAuthModal, logout } from '@/store/slices/authSlice';
-import { toggleTheme, toggleLanguage } from '@/store/slices/themeAndConfigSlices';
-import { useTranslation } from '@/i18n/translations';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { AnimatePresence, motion } from "framer-motion";
+import { RootState } from "@/store/store";
+import { toggleCartDrawer } from "@/store/slices/cartSlice";
+import { openAuthModal, logout } from "@/store/slices/authSlice";
+import {
+  toggleTheme,
+  toggleLanguage,
+} from "@/store/slices/themeAndConfigSlices";
+import { useTranslation } from "@/i18n/translations";
 import {
   ShoppingBag,
   Heart,
@@ -21,7 +24,7 @@ import {
   X,
   Sparkles,
   Languages,
-} from 'lucide-react';
+} from "lucide-react";
 
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
@@ -29,13 +32,17 @@ export const Navbar: React.FC = () => {
   const { t, language } = useTranslation();
 
   const { items } = useSelector((state: RootState) => state.cart);
-  const { productIds: wishlistIds } = useSelector((state: RootState) => state.wishlist);
-  const { user, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { productIds: wishlistIds } = useSelector(
+    (state: RootState) => state.wishlist,
+  );
+  const { user, isAuthenticated } = useSelector(
+    (state: RootState) => state.auth,
+  );
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const { config } = useSelector((state: RootState) => state.config);
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
@@ -47,7 +54,7 @@ export const Navbar: React.FC = () => {
       navigate(`/shop?search=${encodeURIComponent(searchTerm.trim())}`);
       setIsSearchOpen(false);
       setIsMobileMenuOpen(false);
-      setSearchTerm('');
+      setSearchTerm("");
     }
   };
 
@@ -58,8 +65,11 @@ export const Navbar: React.FC = () => {
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-roseGold shrink-0" />
           <span className="truncate">
-            {t('nav.freeShippingPromo')} {config.currencySymbol}{config.freeShippingThreshold} · {t('nav.code')}:{' '}
-            <strong className="underline decoration-roseGold/60 underline-offset-2">LUMINA15</strong>
+            {t("nav.freeShippingPromo")} {config.currencySymbol}
+            {config.freeShippingThreshold} · {t("nav.code")}:{" "}
+            <strong className="underline decoration-roseGold/60 underline-offset-2">
+              LUMINA15
+            </strong>
           </span>
         </span>
       </div>
@@ -73,7 +83,11 @@ export const Navbar: React.FC = () => {
               className="p-2 -ml-2 rounded-xl text-charcoal-800 dark:text-lumina-100 hover:bg-lumina-200/40 dark:hover:bg-white/5 hover:text-roseGold transition-colors"
               aria-label="Toggle Menu"
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
 
@@ -83,31 +97,31 @@ export const Navbar: React.FC = () => {
               to="/shop"
               className="text-charcoal-700 dark:text-lumina-200 hover:text-roseGold dark:hover:text-roseGold transition-colors"
             >
-              {t('nav.allProducts')}
+              {t("nav.allProducts")}
             </Link>
             <Link
               to="/shop?categoryId=1"
               className="text-charcoal-700 dark:text-lumina-200 hover:text-roseGold dark:hover:text-roseGold transition-colors"
             >
-              {t('nav.skincare')}
+              {t("nav.skincare")}
             </Link>
             <Link
               to="/shop?categoryId=2"
               className="text-charcoal-700 dark:text-lumina-200 hover:text-roseGold dark:hover:text-roseGold transition-colors"
             >
-              {t('nav.makeup')}
+              {t("nav.makeup")}
             </Link>
             <Link
               to="/shop?categoryId=3"
               className="text-charcoal-700 dark:text-lumina-200 hover:text-roseGold dark:hover:text-roseGold transition-colors"
             >
-              {t('nav.fragrance')}
+              {t("nav.fragrance")}
             </Link>
             <Link
               to="/shop?isBestSeller=true"
               className="text-roseGold font-semibold hover:opacity-80 transition-opacity"
             >
-              {t('nav.bestsellers')}
+              {t("nav.bestsellers")}
             </Link>
           </nav>
 
@@ -118,7 +132,7 @@ export const Navbar: React.FC = () => {
                 {config.storeName}
               </span>
               <span className="hidden sm:block text-[10px] tracking-[0.28em] uppercase text-charcoal-500 dark:text-lumina-400 font-medium">
-                {config.tagline || 'Haute Parfumerie & Skincare'}
+                {config.tagline || "Haute Parfumerie & Skincare"}
               </span>
             </Link>
           </div>
@@ -128,7 +142,10 @@ export const Navbar: React.FC = () => {
             {/* Search Trigger (Desktop & Tablet) */}
             <div className="relative hidden sm:block">
               {isSearchOpen ? (
-                <form onSubmit={handleSearchSubmit} className="flex items-center">
+                <form
+                  onSubmit={handleSearchSubmit}
+                  className="flex items-center"
+                >
                   <input
                     type="text"
                     value={searchTerm}
@@ -160,21 +177,31 @@ export const Navbar: React.FC = () => {
             <button
               onClick={() => dispatch(toggleLanguage())}
               className="px-2.5 py-1.5 rounded-full border border-lumina-200 dark:border-white/10 text-charcoal-700 dark:text-lumina-200 hover:border-roseGold hover:text-roseGold transition-colors flex items-center gap-1 text-[11px] font-bold"
-              title={language === 'en' ? 'Switch to Amharic (አማርኛ)' : 'Switch to English'}
+              title={
+                language === "en"
+                  ? "Switch to Amharic (አማርኛ)"
+                  : "Switch to English"
+              }
               aria-label="Switch Language"
             >
               <Languages className="w-3.5 h-3.5 text-roseGold" />
-              <span>{language === 'en' ? 'አማ' : 'EN'}</span>
+              <span>{language === "en" ? "አማ" : "EN"}</span>
             </button>
 
             {/* Dark/Light Toggle */}
             <button
               onClick={() => dispatch(toggleTheme())}
               className="p-2 rounded-full text-charcoal-700 dark:text-lumina-200 hover:bg-lumina-200/40 dark:hover:bg-white/5 hover:text-roseGold transition-colors"
-              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={
+                isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"
+              }
               aria-label="Toggle Theme"
             >
-              {isDarkMode ? <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
+              {isDarkMode ? (
+                <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
+              ) : (
+                <Moon className="w-4 h-4 sm:w-5 sm:h-5" />
+              )}
             </button>
 
             {/* Wishlist (Desktop/Tablet) */}
@@ -195,7 +222,9 @@ export const Navbar: React.FC = () => {
             {isAuthenticated && user ? (
               <div className="relative hidden md:block">
                 <button
-                  onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
+                  onClick={() =>
+                    setIsProfileDropdownOpen(!isProfileDropdownOpen)
+                  }
                   className="flex items-center space-x-2 p-1 pr-2.5 rounded-full hover:bg-lumina-200/50 dark:hover:bg-charcoal-800 transition-colors"
                 >
                   {user.avatarUrl ? (
@@ -210,7 +239,7 @@ export const Navbar: React.FC = () => {
                     </div>
                   )}
                   <span className="hidden lg:inline text-xs font-medium text-charcoal-700 dark:text-lumina-200">
-                    {user.fullName.split(' ')[0]}
+                    {user.fullName.split(" ")[0]}
                   </span>
                 </button>
 
@@ -231,7 +260,7 @@ export const Navbar: React.FC = () => {
                       </span>
                     </div>
 
-                    {user.role === 'Admin' && (
+                    {user.role === "Admin" && (
                       <Link
                         to="/admin"
                         onClick={() => setIsProfileDropdownOpen(false)}
@@ -239,6 +268,17 @@ export const Navbar: React.FC = () => {
                       >
                         <ShieldCheck className="w-4 h-4 mr-2" />
                         Admin Console
+                      </Link>
+                    )}
+
+                    {(user.role === "Sales" || user.role === "Admin") && (
+                      <Link
+                        to="/sales"
+                        onClick={() => setIsProfileDropdownOpen(false)}
+                        className="flex items-center px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-lumina-100 dark:hover:bg-white/5 transition-colors"
+                      >
+                        <ShoppingBag className="w-4 h-4 mr-2" />
+                        Sales &amp; POS Console
                       </Link>
                     )}
 
@@ -264,8 +304,11 @@ export const Navbar: React.FC = () => {
                       onClick={() => {
                         setIsProfileDropdownOpen(false);
                         dispatch(logout());
-                        if (window.location.pathname.startsWith('/admin') || window.location.pathname.startsWith('/account')) {
-                          navigate('/');
+                        if (
+                          window.location.pathname.startsWith("/admin") ||
+                          window.location.pathname.startsWith("/account")
+                        ) {
+                          navigate("/");
                         }
                       }}
                       className="flex items-center w-full text-left px-4 py-2 text-xs text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors border-t border-lumina-100 dark:border-white/10"
@@ -278,7 +321,7 @@ export const Navbar: React.FC = () => {
               </div>
             ) : (
               <button
-                onClick={() => dispatch(openAuthModal('login'))}
+                onClick={() => dispatch(openAuthModal("login"))}
                 className="hidden md:flex p-2 rounded-full text-charcoal-700 dark:text-lumina-200 hover:bg-lumina-200/40 dark:hover:bg-white/5 hover:text-roseGold transition-colors items-center gap-1.5 text-xs font-medium"
               >
                 <UserIcon className="w-5 h-5" />
@@ -309,7 +352,7 @@ export const Navbar: React.FC = () => {
         {isMobileMenuOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
+            animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22 }}
             className="md:hidden overflow-hidden border-t border-lumina-200 dark:border-white/10 bg-lumina-50/95 dark:bg-charcoal-900/95 backdrop-blur-xl"
@@ -376,11 +419,11 @@ export const Navbar: React.FC = () => {
                   className="col-span-2 flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-roseGold/15 via-lumina-200/40 to-roseGold/15 border border-roseGold/30 text-xs font-semibold text-roseGold"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>{t('skinAi.navLabel')}</span>
+                  <span>{t("skinAi.navLabel")}</span>
                 </Link>
               </div>
 
-              {user?.role === 'Admin' && (
+              {user?.role === "Admin" && (
                 <Link
                   to="/admin"
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -388,6 +431,16 @@ export const Navbar: React.FC = () => {
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span>Open Admin Console</span>
+                </Link>
+              )}
+              {(user?.role === "Sales" || user?.role === "Admin") && (
+                <Link
+                  to="/sales"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
+                >
+                  <ShoppingBag className="w-4 h-4" />
+                  <span>Open Sales &amp; POS Console</span>
                 </Link>
               )}
             </div>

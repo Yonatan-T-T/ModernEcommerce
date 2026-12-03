@@ -41,3 +41,10 @@ public enum SkinType
     Sensitive = 4,
     Normal = 5
 }
+
+public enum StockVerificationStatus
+{
+    Pending = 0,
+    Accepted = 1,
+    Denied = 2
+}

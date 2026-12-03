@@ -1,7 +1,7 @@
-import React from 'react';
-import { AiBeautyAssistant } from '@/components/skin-ai/AiBeautyAssistant';
-import { useTranslation } from '@/i18n/translations';
-import { Sparkles } from 'lucide-react';
+import React from "react";
+import { AiBeautyAssistant } from "@/components/skin-ai/AiBeautyAssistant";
+import { useTranslation } from "@/i18n/translations";
+import { Sparkles } from "lucide-react";
 
 export const SkinAiPage: React.FC = () => {
   const { t } = useTranslation();
@@ -12,13 +12,13 @@ export const SkinAiPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-roseGold/15 border border-roseGold/30 text-roseGold text-xs font-semibold tracking-widest uppercase">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('skinAi.badge')}</span>
+            <span>{t("skinAi.badge")}</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 dark:text-white leading-tight">
-            {t('skinAi.pageTitle')}
+            {t("skinAi.pageTitle")}
           </h1>
           <p className="text-xs sm:text-sm text-charcoal-600 dark:text-lumina-300 leading-relaxed">
-            {t('skinAi.pageSubtitle')}
+            {t("skinAi.pageSubtitle")}
           </p>
         </div>
 

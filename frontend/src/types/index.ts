@@ -102,7 +102,7 @@ export interface User {
   id: number;
   fullName: string;
   email: string;
-  role: 'Customer' | 'Admin';
+  role: 'Customer' | 'Admin' | 'Sales';
   phoneNumber?: string;
   avatarUrl?: string;
 }
@@ -158,6 +158,9 @@ export interface Order {
   createdAt: string;
   shippedAt?: string;
   deliveredAt?: string;
+  salesChannel?: string;
+  recordedByUserId?: number;
+  recordedByName?: string;
   items: OrderItem[];
 }
 
@@ -199,6 +202,28 @@ export interface InventoryTransaction {
   performedByName: string;
   orderId?: number;
   createdAt: string;
+}
+
+export interface StockVerification {
+  id: number;
+  verificationType: 'NewProduct' | 'Restock' | string;
+  productId: number;
+  productVariantId?: number;
+  productName: string;
+  variantName?: string;
+  sku: string;
+  sellingPrice: number;
+  quantitySubmitted: number;
+  previousStock: number;
+  newStock: number;
+  adminNotes?: string;
+  submittedByName: string;
+  submittedAt: string;
+  status: 0 | 1 | 2;
+  statusName: 'Pending' | 'Accepted' | 'Denied' | string;
+  reviewedByName?: string;
+  reviewedAt?: string;
+  reviewComment?: string;
 }
 
 export interface AnalyticsDashboard {

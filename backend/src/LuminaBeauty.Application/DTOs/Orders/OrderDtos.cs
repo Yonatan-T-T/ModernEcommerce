@@ -16,6 +16,17 @@ public class CreateOrderRequest
     public List<CreateOrderItemDto> Items { get; set; } = new();
 }
 
+public class CreateInStoreSaleRequest
+{
+    public string? CustomerName { get; set; }
+    public string? CustomerEmail { get; set; }
+    public string? CustomerPhone { get; set; }
+    public string PaymentMethod { get; set; } = "Cash"; // "Cash", "Card", "MobileTransfer"
+    public string? CouponCode { get; set; }
+    public string? Notes { get; set; }
+    public List<CreateOrderItemDto> Items { get; set; } = new();
+}
+
 public class CreateOrderItemDto
 {
     public int ProductId { get; set; }
@@ -70,6 +81,10 @@ public class OrderDto
     public DateTime CreatedAt { get; set; }
     public DateTime? ShippedAt { get; set; }
     public DateTime? DeliveredAt { get; set; }
+
+    public string SalesChannel { get; set; } = "Online";
+    public int? RecordedByUserId { get; set; }
+    public string? RecordedByName { get; set; }
 
     public List<OrderItemDto> Items { get; set; } = new();
 }

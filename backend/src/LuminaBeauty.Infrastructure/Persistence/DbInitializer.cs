@@ -30,9 +30,57 @@ public static class DbInitializer
 
         await EnsureColumnExistsAsync(context, "Products", "WeightGrams", "TEXT NOT NULL DEFAULT '150'");
         await EnsureColumnExistsAsync(context, "ProductVariants", "WeightGrams", "TEXT NULL");
+        await EnsureColumnExistsAsync(context, "Orders", "SalesChannel", "TEXT NOT NULL DEFAULT 'Online'");
+        await EnsureColumnExistsAsync(context, "Orders", "RecordedByUserId", "INTEGER NULL");
+        await EnsureColumnExistsAsync(context, "Orders", "RecordedByName", "TEXT NULL");
+
+        await context.Database.ExecuteSqlRawAsync(@"
+            CREATE TABLE IF NOT EXISTS ""StockVerifications"" (
+                ""Id"" INTEGER NOT NULL CONSTRAINT ""PK_StockVerifications"" PRIMARY KEY AUTOINCREMENT,
+                ""VerificationType"" TEXT NOT NULL,
+                ""ProductId"" INTEGER NOT NULL,
+                ""ProductVariantId"" INTEGER NULL,
+                ""ProductName"" TEXT NOT NULL,
+                ""VariantName"" TEXT NULL,
+                ""Sku"" TEXT NOT NULL,
+                ""SellingPrice"" TEXT NOT NULL,
+                ""QuantitySubmitted"" INTEGER NOT NULL,
+                ""PreviousStock"" INTEGER NOT NULL,
+                ""NewStock"" INTEGER NOT NULL,
+                ""AdminNotes"" TEXT NULL,
+                ""SubmittedByUserId"" INTEGER NULL,
+                ""SubmittedByName"" TEXT NOT NULL,
+                ""SubmittedAt"" TEXT NOT NULL,
+                ""Status"" INTEGER NOT NULL,
+                ""ReviewedByUserId"" INTEGER NULL,
+                ""ReviewedByName"" TEXT NULL,
+                ""ReviewedAt"" TEXT NULL,
+                ""ReviewComment"" TEXT NULL,
+                ""CreatedAt"" TEXT NOT NULL,
+                ""UpdatedAt"" TEXT NULL,
+                CONSTRAINT ""FK_StockVerifications_Products_ProductId"" FOREIGN KEY (""ProductId"") REFERENCES ""Products"" (""Id"") ON DELETE CASCADE,
+                CONSTRAINT ""FK_StockVerifications_ProductVariants_ProductVariantId"" FOREIGN KEY (""ProductVariantId"") REFERENCES ""ProductVariants"" (""Id"") ON DELETE SET NULL
+            );
+        ");
 
         if (context.Users.Any())
         {
+            // Ensure demo Sales employee exists on previously seeded DBs
+            if (!await context.Users.AnyAsync(u => u.Role == "Sales"))
+            {
+                context.Users.Add(new User
+                {
+                    FullName = "Maya Lin",
+                    Email = "sales@luminabeauty.com",
+                    PasswordHash = passwordHasher.HashPassword("Sales123!"),
+                    Role = "Sales",
+                    PhoneNumber = "+1 (555) 310-4488",
+                    AvatarUrl = "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow.AddMonths(-1)
+                });
+                await context.SaveChangesAsync();
+            }
             // Repair any broken seeded Unsplash URLs in existing DBs
             const string brokenUrlFragment = "photo-1608248597359-0097d446b142";
             var brokenCategories = context.Categories.Where(c => c.ImageUrl != null && c.ImageUrl.Contains(brokenUrlFragment)).ToList();
@@ -92,7 +140,19 @@ public static class DbInitializer
             CreatedAt = DateTime.UtcNow.AddMonths(-1)
         };
 
-        context.Users.AddRange(admin, customer, customer2);
+        var salesEmployee = new User
+        {
+            FullName = "Maya Lin",
+            Email = "sales@luminabeauty.com",
+            PasswordHash = passwordHasher.HashPassword("Sales123!"),
+            Role = "Sales",
+            PhoneNumber = "+1 (555) 310-4488",
+            AvatarUrl = "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=400",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow.AddMonths(-1)
+        };
+
+        context.Users.AddRange(admin, salesEmployee, customer, customer2);
         await context.SaveChangesAsync();
 
         // 2. Seed Addresses

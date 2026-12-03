@@ -78,7 +78,7 @@ public class ProductsController : BaseApiController
     [HttpPost]
     public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request)
     {
-        var result = await _productService.CreateProductAsync(request);
+        var result = await _productService.CreateProductAsync(request, CurrentUserDisplayName, CurrentUserId);
         if (!result.Succeeded) return BadRequest(result);
         return CreatedAtAction(nameof(GetProductById), new { id = result.Data!.Id }, result);
     }

@@ -24,6 +24,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<Coupon> Coupons => Set<Coupon>();
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<StockVerification> StockVerifications => Set<StockVerification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -164,6 +165,23 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         {
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => new { e.UserId, e.ProductId }).IsUnique();
+        });
+
+        // StockVerification
+        modelBuilder.Entity<StockVerification>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.SellingPrice).HasPrecision(18, 2);
+
+            entity.HasOne(e => e.Product)
+                .WithMany()
+                .HasForeignKey(e => e.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.ProductVariant)
+                .WithMany()
+                .HasForeignKey(e => e.ProductVariantId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

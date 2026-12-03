@@ -15,7 +15,7 @@ public interface IProductService
     Task<Result<ProductDto>> GetProductBySlugAsync(string slug);
     Task<List<ProductDto>> GetFeaturedProductsAsync();
     Task<List<ProductDto>> GetBestSellersAsync();
-    Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request);
+    Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request, string? createdByName = null, int? createdByUserId = null);
     Task<Result<ProductDto>> UpdateProductAsync(UpdateProductRequest request);
     Task<Result<bool>> DeleteProductAsync(int id);
     Task<Result<bool>> ToggleProductActiveAsync(int id);
@@ -179,7 +179,7 @@ public class ProductService : IProductService
         return products.Select(MapToDto).ToList();
     }
 
-    public async Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request)
+    public async Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request, string? createdByName = null, int? createdByUserId = null)
     {
         var normalizedSku = request.Sku.Trim().ToUpperInvariant();
         if (string.IsNullOrWhiteSpace(normalizedSku))
@@ -253,6 +253,59 @@ public class ProductService : IProductService
         }
 
         _context.Products.Add(product);
+        await _context.SaveChangesAsync();
+
+        var submittedBy = string.IsNullOrWhiteSpace(createdByName) ? "Admin" : createdByName;
+        var now = DateTime.UtcNow;
+
+        if (product.Variants.Count > 0)
+        {
+            foreach (var v in product.Variants)
+            {
+                _context.StockVerifications.Add(new StockVerification
+                {
+                    VerificationType = "NewProduct",
+                    ProductId = product.Id,
+                    ProductVariantId = v.Id,
+                    ProductName = product.Name,
+                    VariantName = v.VariantName,
+                    Sku = v.Sku,
+                    SellingPrice = v.Price,
+                    QuantitySubmitted = v.StockQuantity,
+                    PreviousStock = 0,
+                    NewStock = v.StockQuantity,
+                    AdminNotes = "New product added by Admin",
+                    SubmittedByUserId = createdByUserId,
+                    SubmittedByName = submittedBy,
+                    SubmittedAt = now,
+                    Status = StockVerificationStatus.Pending,
+                    CreatedAt = now
+                });
+            }
+        }
+        else
+        {
+            _context.StockVerifications.Add(new StockVerification
+            {
+                VerificationType = "NewProduct",
+                ProductId = product.Id,
+                ProductVariantId = null,
+                ProductName = product.Name,
+                VariantName = null,
+                Sku = product.Sku,
+                SellingPrice = product.Price,
+                QuantitySubmitted = product.StockQuantity,
+                PreviousStock = 0,
+                NewStock = product.StockQuantity,
+                AdminNotes = "New product added by Admin",
+                SubmittedByUserId = createdByUserId,
+                SubmittedByName = submittedBy,
+                SubmittedAt = now,
+                Status = StockVerificationStatus.Pending,
+                CreatedAt = now
+            });
+        }
+
         await _context.SaveChangesAsync();
 
         return await GetProductByIdAsync(product.Id);

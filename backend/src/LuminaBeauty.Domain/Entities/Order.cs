@@ -34,6 +34,11 @@ public class Order : BaseEntity
     public DateTime? ShippedAt { get; set; }
     public DateTime? DeliveredAt { get; set; }
 
+    // Sales Channel & In-Store Recording
+    public string SalesChannel { get; set; } = "Online"; // "Online" or "InStore"
+    public int? RecordedByUserId { get; set; }
+    public string? RecordedByName { get; set; }
+
     public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
     public ICollection<InventoryTransaction> InventoryTransactions { get; set; } = new List<InventoryTransaction>();
 }

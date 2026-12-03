@@ -5,6 +5,7 @@ import {
   fetchLowStockItems,
   adjustStock,
   fetchInventoryTransactions,
+  fetchStockVerifications,
 } from '@/api/queries';
 import { InventoryItem } from '@/types';
 import { formatPrice } from '@/utils/cn';
@@ -43,6 +44,11 @@ export const AdminInventoryPage: React.FC = () => {
     queryFn: () => fetchInventoryTransactions(1, 20),
   });
 
+  const { data: verifications = [] } = useQuery({
+    queryKey: ['stock-verifications'],
+    queryFn: () => fetchStockVerifications(),
+  });
+
   const transactions = transactionsData?.items || [];
 
   // Mutations
@@ -53,6 +59,8 @@ export const AdminInventoryPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-low-stock'] });
       queryClient.invalidateQueries({ queryKey: ['admin-inventory-transactions'] });
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+      queryClient.invalidateQueries({ queryKey: ['stock-verifications'] });
+      queryClient.invalidateQueries({ queryKey: ['stock-verifications'] });
       setIsModalOpen(false);
       setReasonDesc('');
     },
@@ -271,6 +279,83 @@ export const AdminInventoryPage: React.FC = () => {
                   </td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Sales Team Stock Verifications */}
+      <div className="bg-white dark:bg-[#141418] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+          <div>
+            <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
+              Sales Team Stock Verifications
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Review whether the sales associate accepted or denied newly added products and restocks.
+            </p>
+          </div>
+          <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            {verifications.filter((v) => v.status === 0).length} Pending
+          </span>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="border-b border-slate-100 dark:border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
+                <th className="py-3 px-4">Type</th>
+                <th className="py-3 px-4">Product</th>
+                <th className="py-3 px-4">Qty Added</th>
+                <th className="py-3 px-4">Price</th>
+                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Sales Comment</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              {verifications.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-slate-400">
+                    No stock verification records yet.
+                  </td>
+                </tr>
+              ) : (
+                verifications.map((v) => (
+                  <tr key={v.id} className="hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
+                    <td className="py-3 px-4 font-semibold">{v.verificationType}</td>
+                    <td className="py-3 px-4 font-medium text-slate-900 dark:text-white">
+                      {v.productName}
+                      {v.variantName ? ` (${v.variantName})` : ''}
+                    </td>
+                    <td className="py-3 px-4 font-mono font-bold">
+                      +{v.quantitySubmitted} ({v.previousStock} &rarr; {v.newStock})
+                    </td>
+                    <td className="py-3 px-4">{formatPrice(v.sellingPrice)}</td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                          v.status === 0
+                            ? 'bg-amber-500/15 text-amber-600'
+                            : v.status === 1
+                              ? 'bg-emerald-500/15 text-emerald-600'
+                              : 'bg-red-500/15 text-red-500'
+                        }`}
+                      >
+                        {v.statusName}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                      {v.reviewComment ? (
+                        <span>
+                          <strong>{v.reviewedByName}:</strong> {v.reviewComment}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -11,6 +11,8 @@ namespace LuminaBeauty.Application.Services;
 public interface IOrderService
 {
     Task<Result<OrderDto>> CreateOrderAsync(CreateOrderRequest request, int? userId = null);
+    Task<Result<OrderDto>> CreateInStoreSaleAsync(CreateInStoreSaleRequest request, int recordedByUserId, string recordedByName);
+    Task<PagedResult<OrderDto>> GetInStoreSalesAsync(int pageIndex = 1, int pageSize = 20);
     Task<PagedResult<OrderDto>> GetOrdersAsync(int pageIndex = 1, int pageSize = 10, OrderStatus? status = null);
     Task<List<OrderDto>> GetUserOrdersAsync(int userId);
     Task<Result<OrderDto>> GetOrderByIdAsync(int orderId);
@@ -263,6 +265,214 @@ public class OrderService : IOrderService
         return await GetOrderByIdAsync(order.Id);
     }
 
+    public async Task<Result<OrderDto>> CreateInStoreSaleAsync(CreateInStoreSaleRequest request, int recordedByUserId, string recordedByName)
+    {
+        if (request.Items == null || request.Items.Count == 0)
+        {
+            return Result<OrderDto>.Failure("A sale must contain at least one item.");
+        }
+
+        var orderItems = new List<OrderItem>();
+        decimal subTotal = 0;
+        decimal totalCost = 0;
+        var inventorySnapshots = new List<(int ProductId, int? VariantId, int Quantity, int QtyAfter)>();
+
+        foreach (var item in request.Items)
+        {
+            if (item.Quantity <= 0)
+            {
+                return Result<OrderDto>.Failure("Item quantity must be at least 1.");
+            }
+
+            var product = await _context.Products
+                .Include(p => p.Images)
+                .Include(p => p.Variants)
+                .FirstOrDefaultAsync(p => p.Id == item.ProductId);
+
+            if (product == null)
+            {
+                return Result<OrderDto>.Failure($"Product with ID {item.ProductId} was not found.");
+            }
+
+            if (!product.IsActive)
+            {
+                return Result<OrderDto>.Failure($"Product '{product.Name}' is no longer available.");
+            }
+
+            decimal unitPrice = product.Price;
+            decimal unitCost = product.CostPrice;
+            string? variantName = null;
+            int qtyAfter;
+
+            if (item.ProductVariantId.HasValue && item.ProductVariantId.Value > 0)
+            {
+                var variant = product.Variants.FirstOrDefault(v => v.Id == item.ProductVariantId.Value);
+                if (variant == null)
+                {
+                    return Result<OrderDto>.Failure($"Selected variant for '{product.Name}' does not exist.");
+                }
+
+                if (variant.StockQuantity < item.Quantity)
+                {
+                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}' ({variant.VariantName}). Available: {variant.StockQuantity}, Requested: {item.Quantity}.");
+                }
+
+                unitPrice = variant.Price;
+                unitCost = variant.CostPrice;
+                variantName = variant.VariantName;
+                variant.StockQuantity -= item.Quantity;
+                qtyAfter = variant.StockQuantity;
+            }
+            else
+            {
+                if (product.StockQuantity < item.Quantity)
+                {
+                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}'. Available: {product.StockQuantity}, Requested: {item.Quantity}.");
+                }
+
+                product.StockQuantity -= item.Quantity;
+                qtyAfter = product.StockQuantity;
+            }
+
+            subTotal += unitPrice * item.Quantity;
+            totalCost += unitCost * item.Quantity;
+            inventorySnapshots.Add((product.Id, item.ProductVariantId, item.Quantity, qtyAfter));
+
+            var primaryImg = product.Images.FirstOrDefault(i => i.IsPrimary)?.ImageUrl
+                             ?? product.Images.FirstOrDefault()?.ImageUrl;
+
+            orderItems.Add(new OrderItem
+            {
+                ProductId = product.Id,
+                ProductVariantId = item.ProductVariantId,
+                ProductName = product.Name,
+                VariantName = variantName,
+                ProductImageUrl = primaryImg,
+                UnitPrice = unitPrice,
+                UnitCost = unitCost,
+                Quantity = item.Quantity
+            });
+        }
+
+        decimal discountAmount = 0;
+        string? appliedCouponCode = null;
+        if (!string.IsNullOrWhiteSpace(request.CouponCode))
+        {
+            var normalizedCouponCode = request.CouponCode.Trim().ToUpperInvariant();
+            var coupon = await _context.Coupons
+                .FirstOrDefaultAsync(c => c.Code.ToUpper() == normalizedCouponCode && c.IsActive);
+
+            if (coupon == null)
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' is invalid or inactive.");
+            if (coupon.ExpiryDate.HasValue && coupon.ExpiryDate.Value < DateTime.UtcNow)
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has expired.");
+            if (coupon.UsageLimit.HasValue && coupon.TimesUsed >= coupon.UsageLimit.Value)
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has reached its maximum usage limit.");
+            if (subTotal < coupon.MinimumSpend)
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' requires a minimum spend of {coupon.MinimumSpend:N2}.");
+
+            if (coupon.DiscountType == DiscountType.Percentage)
+            {
+                discountAmount = Math.Round(subTotal * (coupon.DiscountValue / 100m), 2);
+                if (coupon.MaxDiscountAmount.HasValue && discountAmount > coupon.MaxDiscountAmount.Value)
+                {
+                    discountAmount = coupon.MaxDiscountAmount.Value;
+                }
+            }
+            else
+            {
+                discountAmount = Math.Min(coupon.DiscountValue, subTotal);
+            }
+
+            coupon.TimesUsed += 1;
+            appliedCouponCode = coupon.Code;
+        }
+
+        decimal totalAmount = Math.Max(0, subTotal - discountAmount);
+        decimal netProfit = totalAmount - totalCost;
+
+        var now = DateTime.UtcNow;
+        var orderNumber = $"POS-{now:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+        var customerName = string.IsNullOrWhiteSpace(request.CustomerName) ? "Walk-in Customer" : request.CustomerName.Trim();
+        var customerEmail = string.IsNullOrWhiteSpace(request.CustomerEmail) ? "walkin@luminabeauty.local" : request.CustomerEmail.Trim().ToLowerInvariant();
+        var customerPhone = string.IsNullOrWhiteSpace(request.CustomerPhone) ? "In-Store" : request.CustomerPhone.Trim();
+
+        var order = new Order
+        {
+            OrderNumber = orderNumber,
+            UserId = null,
+            CustomerName = customerName,
+            CustomerEmail = customerEmail,
+            CustomerPhone = customerPhone,
+            ShippingAddressJson = JsonSerializer.Serialize(new CheckoutAddressDto
+            {
+                FullName = customerName,
+                StreetAddress = "In-Store Purchase",
+                City = "Boutique",
+                State = "Store",
+                PostalCode = "00000",
+                Country = "In-Store",
+                PhoneNumber = customerPhone
+            }),
+            Status = OrderStatus.Delivered,
+            PaymentStatus = PaymentStatus.Paid,
+            PaymentMethod = string.IsNullOrWhiteSpace(request.PaymentMethod) ? "Cash" : request.PaymentMethod.Trim(),
+            SubTotal = subTotal,
+            DiscountAmount = discountAmount,
+            CouponCode = appliedCouponCode,
+            ShippingFee = 0m,
+            TotalAmount = totalAmount,
+            TotalCost = totalCost,
+            NetProfit = netProfit,
+            Notes = request.Notes,
+            SalesChannel = "InStore",
+            RecordedByUserId = recordedByUserId,
+            RecordedByName = recordedByName,
+            DeliveredAt = now,
+            CreatedAt = now,
+            Items = orderItems
+        };
+
+        _context.Orders.Add(order);
+
+        foreach (var snap in inventorySnapshots)
+        {
+            order.InventoryTransactions.Add(new InventoryTransaction
+            {
+                ProductId = snap.ProductId,
+                ProductVariantId = snap.VariantId,
+                TransactionType = InventoryTransactionType.OrderPlacement,
+                QuantityChange = -snap.Quantity,
+                QuantityAfter = snap.QtyAfter,
+                Reason = $"In-store sale #{orderNumber} recorded by {recordedByName}",
+                PerformedByUserId = recordedByUserId,
+                PerformedByName = recordedByName,
+                CreatedAt = now
+            });
+        }
+
+        await _context.SaveChangesAsync();
+
+        return await GetOrderByIdAsync(order.Id);
+    }
+
+    public async Task<PagedResult<OrderDto>> GetInStoreSalesAsync(int pageIndex = 1, int pageSize = 20)
+    {
+        var query = _context.Orders
+            .Include(o => o.Items)
+            .Where(o => o.SalesChannel == "InStore")
+            .AsNoTracking();
+
+        var totalCount = await query.CountAsync();
+        var orders = await query
+            .OrderByDescending(o => o.CreatedAt)
+            .Skip((pageIndex - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<OrderDto>(orders.Select(MapToDto).ToList(), totalCount, pageIndex, pageSize);
+    }
+
     public async Task<PagedResult<OrderDto>> GetOrdersAsync(int pageIndex = 1, int pageSize = 10, OrderStatus? status = null)
     {
         var query = _context.Orders
@@ -446,6 +656,9 @@ public class OrderService : IOrderService
             CreatedAt = o.CreatedAt,
             ShippedAt = o.ShippedAt,
             DeliveredAt = o.DeliveredAt,
+            SalesChannel = o.SalesChannel,
+            RecordedByUserId = o.RecordedByUserId,
+            RecordedByName = o.RecordedByName,
             Items = o.Items.Select(i => new OrderItemDto
             {
                 Id = i.Id,

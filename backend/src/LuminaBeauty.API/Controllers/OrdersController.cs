@@ -31,6 +31,37 @@ public class OrdersController : BaseApiController
         return Ok(result);
     }
 
+    [Authorize(Roles = "Sales,Admin")]
+    [HttpPost("in-store")]
+    public async Task<IActionResult> CreateInStoreSale([FromBody] CreateInStoreSaleRequest request)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        var result = await _orderService.CreateInStoreSaleAsync(request, CurrentUserId.Value, CurrentUserDisplayName);
+        if (!result.Succeeded) return BadRequest(result);
+
+        if (!IsAdmin && result.Data != null)
+        {
+            RedactAdminFinancials(result.Data);
+        }
+
+        return Ok(result);
+    }
+
+    [Authorize(Roles = "Sales,Admin")]
+    [HttpGet("in-store")]
+    public async Task<IActionResult> GetInStoreSales([FromQuery] int pageIndex = 1, [FromQuery] int pageSize = 20)
+    {
+        var result = await _orderService.GetInStoreSalesAsync(pageIndex, pageSize);
+        if (!IsAdmin)
+        {
+            foreach (var order in result.Items)
+            {
+                RedactAdminFinancials(order);
+            }
+        }
+        return Ok(result);
+    }
+
     [Authorize]
     [HttpGet("my-orders")]
     public async Task<IActionResult> GetMyOrders()
