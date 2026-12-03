@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { fetchCategories, fetchFeaturedProducts, fetchBestSellers } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
+import { MobileHomeView } from '@/components/home/MobileHomeView';
 import { useTranslation } from '@/i18n/translations';
 import { ArrowRight, Sparkles, Star } from 'lucide-react';
 
@@ -25,7 +26,15 @@ export const HomePage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16 sm:pb-20 overflow-hidden">
+    <>
+      <MobileHomeView
+        categories={categories}
+        featuredProducts={featuredProducts}
+        bestSellers={bestSellers}
+        loadingFeatured={loadingFeatured}
+        loadingBestSellers={loadingBestSellers}
+      />
+      <div className="hidden md:block space-y-16 sm:space-y-24 pb-16 sm:pb-20 overflow-hidden">
       {/* 1. Hero Editorial Section */}
       <section className="relative min-h-[75vh] sm:min-h-[85vh] flex items-center justify-center bg-gradient-to-b from-lumina-100/80 via-lumina-50 to-lumina-50 dark:from-charcoal-950 dark:via-charcoal-900 dark:to-charcoal-900 px-4 sm:px-6 lg:px-8">
         {/* Subtle Ambient Glows */}
@@ -356,6 +365,7 @@ export const HomePage: React.FC = () => {
           </div>
         )}
       </section>
-    </div>
+      </div>
+    </>
   );
 };

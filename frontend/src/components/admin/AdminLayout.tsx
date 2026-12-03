@@ -260,9 +260,51 @@ export const AdminLayout: React.FC = () => {
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-8">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-8 pb-24 lg:pb-8">
           <Outlet />
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav
+          aria-label="Admin Mobile Navigation"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#141418]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 pb-safe shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
+        >
+          <div className="grid grid-cols-5 h-16 items-center px-1">
+            {[
+              { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
+              { to: '/admin/products', label: 'Products', icon: Package },
+              { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
+              { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    `flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ${
+                      isActive
+                        ? 'text-roseGold'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`
+                  }
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="text-[10px] font-semibold">{item.label}</span>
+                </NavLink>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(true)}
+              className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+            >
+              <Menu className="w-4 h-4" />
+              <span className="text-[10px] font-semibold">More</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   );

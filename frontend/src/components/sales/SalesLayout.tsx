@@ -256,9 +256,60 @@ export const SalesLayout: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-8 pb-24 lg:pb-8 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
+
+        {/* Mobile Bottom Navigation */}
+        <nav
+          aria-label="Sales Mobile Navigation"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#141418]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 pb-safe shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
+        >
+          <div className="grid grid-cols-3 h-16 items-center px-2">
+            <NavLink
+              to="/sales"
+              end
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ${
+                  isActive
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-slate-500 dark:text-slate-400"
+                }`
+              }
+            >
+              <ShoppingBag className="w-4 h-4" />
+              <span className="text-[10px] font-semibold">POS &amp; Prices</span>
+            </NavLink>
+            <NavLink
+              to="/sales/verifications"
+              className={({ isActive }) =>
+                `relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-colors ${
+                  isActive
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-slate-500 dark:text-slate-400"
+                }`
+              }
+            >
+              <div className="relative">
+                <ClipboardCheck className="w-4 h-4" />
+                {pendingVerifications.length > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">
+                    {pendingVerifications.length}
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] font-semibold">Verifications</span>
+            </NavLink>
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen(true)}
+              className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 dark:text-slate-400"
+            >
+              <Menu className="w-4 h-4" />
+              <span className="text-[10px] font-semibold">Menu</span>
+            </button>
+          </div>
+        </nav>
       </div>
     </div>
   );

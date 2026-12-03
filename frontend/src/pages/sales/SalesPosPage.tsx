@@ -388,7 +388,10 @@ export const SalesPosPage: React.FC = () => {
         </div>
 
         {/* In-Store Sale Cart / Register */}
-        <div className="bg-white dark:bg-[#141418] border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 flex flex-col justify-between h-fit sticky top-24 shadow-sm">
+        <div
+          id="pos-register"
+          className="bg-white dark:bg-[#141418] border border-slate-200/80 dark:border-white/10 rounded-2xl p-5 flex flex-col justify-between h-fit lg:sticky lg:top-24 shadow-sm"
+        >
           <form onSubmit={handleCheckout} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div className="flex items-center gap-2">
@@ -611,7 +614,36 @@ export const SalesPosPage: React.FC = () => {
             Recent In-Store Sales
           </h2>
         </div>
-        <div className="overflow-x-auto">
+        {/* Mobile Card View for Recent In-Store Sales */}
+        <div className="md:hidden divide-y divide-slate-100 dark:divide-white/5">
+          {recentSales.length === 0 ? (
+            <p className="py-8 text-center text-xs text-slate-400">No in-store sales recorded yet.</p>
+          ) : (
+            recentSales.map((sale) => (
+              <div key={sale.id} className="p-4 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    {sale.orderNumber}
+                  </span>
+                  <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    {formatPrice(sale.totalAmount)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>{sale.customerName}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-[10px] font-semibold">
+                    {sale.paymentMethod}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 line-clamp-2">
+                  {sale.items.map((i) => `${i.productName} ×${i.quantity}`).join(', ')}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
@@ -659,6 +691,25 @@ export const SalesPosPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Floating Mobile Quick-Jump Sale Bar */}
+      {cart.length > 0 && (
+        <div className="lg:hidden fixed bottom-[70px] inset-x-3 z-30">
+          <button
+            type="button"
+            onClick={() =>
+              document.getElementById('pos-register')?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="w-full py-3 px-4 rounded-2xl bg-emerald-600 text-white shadow-xl flex items-center justify-between text-xs font-bold"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4" />
+              <span>{cart.reduce((s, i) => s + i.quantity, 0)} item(s) in sale</span>
+            </span>
+            <span>{formatPrice(totalAmount)} • Go to Register</span>
+          </button>
+        </div>
+      )}
+
       {/* Confirm In-Store Sale Modal */}
       {isConfirmModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -666,7 +717,7 @@ export const SalesPosPage: React.FC = () => {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => !saleMutation.isPending && setIsConfirmModalOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-lg bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-6 space-y-5 animate-in fade-in zoom-in-95">
+          <div className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div>
                 <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
