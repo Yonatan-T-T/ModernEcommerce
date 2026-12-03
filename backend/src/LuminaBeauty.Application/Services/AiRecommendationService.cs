@@ -69,7 +69,7 @@ public class AiRecommendationService : IAiRecommendationService
         try
         {
             var llmResponse = await CallLlmAsync(catalog, request, cancellationToken);
-            if (llmResponse != null && llmResponse.Recommendations.Count > 0)
+            if (llmResponse != null && !string.IsNullOrWhiteSpace(llmResponse.Reply))
             {
                 llmResponse.UsedLlm = true;
                 return llmResponse;
@@ -115,14 +115,16 @@ public class AiRecommendationService : IAiRecommendationService
             ? "Respond in natural, polite Amharic (አማርኛ) for reply, profileSummary, routineStep, and reasons."
             : "Respond in warm, concise, expert English.";
 
-        var systemInstruction = $@"You are Lumina AI, a luxury skincare, haircare, and beauty advisor for Lumina Beauty (currency: ETB).
+        var systemInstruction = $@"You are Lumina AI, a warm, intelligent skincare, haircare, makeup, and fragrance advisor for Lumina Beauty (currency: ETB).
 {langInstruction}
-Analyze the customer's skin/hair type, concerns, budget, and conversation history, then recommend 1 to 3 REAL products ONLY from the provided catalog JSON.
-Never invent product IDs or ingredients not present in the catalog.
+IMPORTANT RULES:
+1. Have a natural conversation! If the customer only greets you (e.g. ""Hi"", ""Hello"", ""Hey"", ""Selam""), says thanks, asks who you are, or asks a general beauty/skincare question without asking for products yet, reply naturally and helpfully and return an EMPTY ""recommendations"": [] array. Do NOT force product recommendations on greetings or general chat.
+2. ONLY include 1 to 3 REAL products from the provided catalog JSON in ""recommendations"" when the customer asks for product recommendations, describes a skin/hair/beauty concern or goal (e.g. dry skin, acne, frizz, matte lipstick, gift, budget), or has specified a skin/hair type or budget looking for matches.
+3. Never invent product IDs or ingredients not present in the catalog.
 Return ONLY valid JSON matching this exact schema:
 {{
-  ""reply"": ""Helpful 2-3 sentence personalized consultation message addressing their specific problem."",
-  ""profileSummary"": ""Short 3-6 word profile badge (e.g. Dry Skin • Frizz & Hydration)"",
+  ""reply"": ""Warm, concise, helpful conversational response."",
+  ""profileSummary"": ""Short 2-5 word summary (e.g. Beauty Consultation, Dry Skin • Hydration, or General Chat)"",
   ""recommendations"": [
     {{
       ""productId"": 1,
@@ -197,21 +199,72 @@ Live Product Catalog JSON:
             });
         }
 
-        if (mapped.Count == 0)
-            return null;
-
         return new AiRecommendResponse
         {
             Reply = parsed.Reply,
-            ProfileSummary = string.IsNullOrWhiteSpace(parsed.ProfileSummary) ? "Personalized AI Match" : parsed.ProfileSummary,
+            ProfileSummary = string.IsNullOrWhiteSpace(parsed.ProfileSummary)
+                ? (mapped.Count > 0 ? "Personalized AI Match" : "Lumina AI Concierge")
+                : parsed.ProfileSummary,
             Recommendations = mapped
         };
     }
 
     private static AiRecommendResponse BuildIntelligentFallback(List<Product> catalog, AiRecommendRequest request)
     {
-        var query = $"{request.Message} {request.SkinType} {request.HairType}".ToLowerInvariant();
+        var rawMsg = (request.Message ?? string.Empty).Trim();
+        var msgLower = rawMsg.ToLowerInvariant();
         var isAmharic = request.Language == "am";
+
+        // 1. Handle greetings, thanks, and casual conversation without forcing product cards
+        var isGreeting = Regex.IsMatch(msgLower, @"^(hi+|hello+|hey+|good\s*(morning|afternoon|evening)|selam|hola|yo|ሰላም|ሃይ|ጤና\s*ይስጥልኝ)[!.,?\s]*$");
+        var isThanks = Regex.IsMatch(msgLower, @"^(thanks?|thank\s*you|thx|ty|አመሰግናለሁ)[!.,?\s]*$");
+        var isSmallTalk = Regex.IsMatch(msgLower, @"^(how\s+are\s+you|who\s+are\s+you|what\s+can\s+you\s+do|help|ok|okay|cool|nice|great|bye|goodbye)[!.,?\s]*$");
+
+        var hasProfileHint = !string.IsNullOrWhiteSpace(request.SkinType)
+            || !string.IsNullOrWhiteSpace(request.HairType)
+            || request.MaxBudget.HasValue;
+
+        var hasProductOrConcernIntent = hasProfileHint || Regex.IsMatch(
+            msgLower,
+            @"recommend|suggest|looking\s+for|need\s+a|want\s+to\s+buy|best\s+|routine|under\s+\d+|budget|price|skin|face|dry|oily|acne|pore|wrinkle|aging|serum|cream|cleanser|moisturizer|sensitive|redness|glow|dark\s*spot|hair|frizz|scalp|curl|oil|makeup|foundation|lipstick|lip|shade|perfume|parfum|scent|fragrance|ቆዳ|ፀጉር|ሜካፕ|ሽቶ");
+
+        if (isGreeting)
+        {
+            return new AiRecommendResponse
+            {
+                Reply = isAmharic
+                    ? "ሰላም! እኔ ሉሚና AI ነኝ — የቆዳ እንክብካቤ፣ የፀጉር፣ የሜካፕ እና የሽቶ አማካሪዎ። ዛሬ በምን ልርዳዎ? የቆዳ/ፀጉር አይነትዎን ወይም የሚፈልጉትን ምርት ሊነግሩኝ ይችላሉ።"
+                    : "Hi there! I'm Lumina AI, your personal beauty and skincare concierge. How can I help you today? Feel free to ask me any skincare question or tell me your skin/hair goals if you'd like product recommendations.",
+                ProfileSummary = isAmharic ? "ሉሚና AI" : "Lumina AI Concierge",
+                UsedLlm = false
+            };
+        }
+
+        if (isThanks)
+        {
+            return new AiRecommendResponse
+            {
+                Reply = isAmharic
+                    ? "በጣም አመሰግናለሁ! ሌላ ጥያቄ ካለዎት ወይም ተጨማሪ ምክር ከፈለጉ በማንኛውም ጊዜ ይጠይቁኝ።"
+                    : "You're very welcome! Let me know anytime if you have another beauty question or want personalized product picks.",
+                ProfileSummary = isAmharic ? "ሉሚና AI" : "Lumina AI Concierge",
+                UsedLlm = false
+            };
+        }
+
+        if (isSmallTalk || !hasProductOrConcernIntent)
+        {
+            return new AiRecommendResponse
+            {
+                Reply = isAmharic
+                    ? "እኔ ስለ ቆዳ እንክብካቤ፣ ፀጉር፣ ሜካፕ እና ሽቶ ጥያቄዎችን መመለስ እና ለእርስዎ የሚስማሙ ምርቶችን መምረጥ እችላለሁ። ምን ማወቅ ይፈልጋሉ? (ለምሳሌ፡ 'ለደረቅ ቆዳ ምን ይስማማል?' ወይም 'የዕለት ተዕለት የቆዳ እንክብካቤ ቅደም ተከተል ምንድን ነው?')"
+                    : "I'm doing great and ready to help! You can ask me general beauty questions (like how to layer serums or what ingredients suit sensitive skin), or tell me your skin/hair type and budget whenever you want personalized product recommendations.",
+                ProfileSummary = isAmharic ? "ሉሚና AI" : "Beauty Consultation",
+                UsedLlm = false
+            };
+        }
+
+        var query = $"{request.Message} {request.SkinType} {request.HairType}".ToLowerInvariant();
 
         // Detect budget from message if not explicitly passed
         decimal? maxBudget = request.MaxBudget;
