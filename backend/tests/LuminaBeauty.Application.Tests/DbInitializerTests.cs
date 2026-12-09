@@ -50,7 +50,10 @@ public class DbInitializerTests : IDisposable
     {
         using (var ctx = _db.CreateContext())
             foreach (var name in QueryIndexes)
-                ctx.Database.ExecuteSqlRaw($"DROP INDEX IF EXISTS \"{name}\";");
+            {
+                var sql = $"DROP INDEX IF EXISTS \"{name}\";"; // fixed test constants
+                ctx.Database.ExecuteSqlRaw(sql);
+            }
 
         using (var ctx = _db.CreateContext())
             await DbInitializer.SeedAsync(ctx, new PasswordHasher(), options: new DbSeedOptions { SeedDemoData = false });

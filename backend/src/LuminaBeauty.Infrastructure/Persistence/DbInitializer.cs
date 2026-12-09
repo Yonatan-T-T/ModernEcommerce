@@ -825,9 +825,10 @@ public static class DbInitializer
                 throw new ArgumentException("Invalid SQL identifier.");
         }
 
+        // Identifiers can't be SQL parameters; they are validated above against a strict pattern.
         var columnList = string.Join(", ", columns.Select(c => $"\"{c}\""));
-        await context.Database.ExecuteSqlRawAsync(
-            $"CREATE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" ({columnList});");
+        var sql = $"CREATE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" ({columnList});";
+        await context.Database.ExecuteSqlRawAsync(sql);
     }
 
     /// <summary>
@@ -844,8 +845,9 @@ public static class DbInitializer
 
         try
         {
-            await context.Database.ExecuteSqlRawAsync(
-                $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");");
+            // Identifiers can't be SQL parameters; they are validated above against a strict pattern.
+            var sql = $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");";
+            await context.Database.ExecuteSqlRawAsync(sql);
         }
         catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // SQLITE_CONSTRAINT: duplicates already present
         {
