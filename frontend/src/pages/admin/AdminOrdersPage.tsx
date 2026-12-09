@@ -46,6 +46,7 @@ export const AdminOrdersPage: React.FC = () => {
   // Status update state
   const [newStatus, setNewStatus] = useState<number>(0);
   const [newTracking, setNewTracking] = useState('');
+  const [newPaymentStatus, setNewPaymentStatus] = useState<number>(0);
   const [statusNotes, setStatusNotes] = useState('');
 
   const { data: ordersData, isLoading } = useQuery({
@@ -80,6 +81,7 @@ export const AdminOrdersPage: React.FC = () => {
     setSelectedOrder(order);
     setNewStatus(order.status);
     setNewTracking(order.trackingNumber || '');
+    setNewPaymentStatus(order.paymentStatus);
     setStatusNotes(order.notes || '');
     setIsDetailsOpen(true);
   };
@@ -93,6 +95,7 @@ export const AdminOrdersPage: React.FC = () => {
       data: {
         status: newStatus,
         trackingNumber: newTracking || undefined,
+        paymentStatus: newPaymentStatus,
         notes: statusNotes || undefined,
       },
     });
@@ -181,6 +184,9 @@ export const AdminOrdersPage: React.FC = () => {
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusColors[o.status] || ''}`}>
                         {o.statusName}
                       </span>
+                      <p className={`mt-1 text-[10px] font-semibold ${o.paymentStatus === 1 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+                        Payment: {o.paymentStatusName}
+                      </p>
                     </td>
                     <td className="py-3.5 px-4 font-bold text-slate-900 dark:text-white">{formatPrice(o.totalAmount)}</td>
                     <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400">{formatPrice(o.totalCost)}</td>
@@ -315,6 +321,22 @@ export const AdminOrdersPage: React.FC = () => {
                     placeholder="e.g. 1Z9999999999999999"
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-mono"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Payment Status ({selectedOrder.paymentMethod})
+                  </label>
+                  <select
+                    value={newPaymentStatus}
+                    onChange={(e) => setNewPaymentStatus(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-semibold"
+                  >
+                    <option value={0}>Pending (not received yet)</option>
+                    <option value={1}>Paid (money received)</option>
+                    <option value={2}>Failed</option>
+                    <option value={3}>Refunded</option>
+                  </select>
                 </div>
               </div>
 

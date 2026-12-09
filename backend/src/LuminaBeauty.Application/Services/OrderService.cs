@@ -253,7 +253,7 @@ public class OrderService : IOrderService
             CustomerPhone = request.CustomerPhone.Trim(),
             ShippingAddressJson = JsonSerializer.Serialize(request.ShippingAddress),
             Status = OrderStatus.Processing,
-            PaymentStatus = PaymentStatus.Paid, // Simulated instant payment
+            PaymentStatus = PaymentStatus.Pending, // No gateway is called; an admin marks the order Paid once money arrives
             PaymentMethod = request.PaymentMethod,
             SubTotal = subTotal,
             DiscountAmount = discountAmount,
