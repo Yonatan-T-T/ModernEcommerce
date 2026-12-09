@@ -9,10 +9,30 @@ namespace LuminaBeauty.API.Controllers;
 public class AiController : BaseApiController
 {
     private readonly IAiRecommendationService _aiService;
+    private readonly IProductDescriptionService _descriptionService;
 
-    public AiController(IAiRecommendationService aiService)
+    public AiController(IAiRecommendationService aiService, IProductDescriptionService descriptionService)
     {
         _aiService = aiService;
+        _descriptionService = descriptionService;
+    }
+
+    [Authorize(Roles = "Admin")]
+    [EnableRateLimiting("ai")]
+    [HttpPost("product-description")]
+    public async Task<IActionResult> GenerateProductDescription(
+        [FromBody] GenerateProductDescriptionRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Trim().Length > 200)
+            return BadRequest(new { message = "Enter a product name (up to 200 characters) before generating a description." });
+
+        var result = await _descriptionService.GenerateAsync(request, cancellationToken);
+        if (result == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable,
+                new { message = "The AI writer is unavailable right now. Check the AI API key or try again later." });
+
+        return Ok(result);
     }
 
     [AllowAnonymous]

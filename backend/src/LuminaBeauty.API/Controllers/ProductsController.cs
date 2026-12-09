@@ -75,6 +75,14 @@ public class ProductsController : BaseApiController
     }
 
     [Authorize(Roles = "Admin")]
+    [HttpGet("next-sku")]
+    public async Task<IActionResult> GetNextSku([FromQuery] int categoryId)
+    {
+        var sku = await _productService.SuggestSkuAsync(categoryId);
+        return Ok(new { sku });
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request)
     {

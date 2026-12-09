@@ -18,6 +18,8 @@ public interface IProductService
     Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request, string? createdByName = null, int? createdByUserId = null);
     Task<Result<ProductDto>> UpdateProductAsync(UpdateProductRequest request);
     Task<Result<bool>> DeleteProductAsync(int id);
+    /// <summary>The SKU a new product in this category would get if the admin leaves the field to the system.</summary>
+    Task<string> SuggestSkuAsync(int categoryId);
     Task<Result<bool>> ToggleProductActiveAsync(int id);
 }
 
@@ -119,6 +121,7 @@ public class ProductService : IProductService
             .ToListAsync();
 
         var dtos = items.Select(MapToDto).ToList();
+        await MarkSkuLocksAsync(dtos);
         return new PagedResult<ProductDto>(dtos, totalCount, pageIndex, pageSize);
     }
 
@@ -134,7 +137,9 @@ public class ProductService : IProductService
         if (product == null)
             return Result<ProductDto>.Failure("Product not found.");
 
-        return Result<ProductDto>.Success(MapToDto(product));
+        var dto = MapToDto(product);
+        dto.IsSkuLocked = await HasSalesOrStockHistoryAsync(id);
+        return Result<ProductDto>.Success(dto);
     }
 
     public async Task<Result<ProductDto>> GetProductBySlugAsync(string slug)
@@ -182,12 +187,17 @@ public class ProductService : IProductService
 
     public async Task<Result<ProductDto>> CreateProductAsync(CreateProductRequest request, string? createdByName = null, int? createdByUserId = null)
     {
-        var normalizedSku = request.Sku.Trim().ToUpperInvariant();
-        if (string.IsNullOrWhiteSpace(normalizedSku))
-            return Result<ProductDto>.Failure("SKU is required.");
-
-        if (await _context.Products.AnyAsync(p => p.Sku == normalizedSku))
+        // A blank SKU means "generate one for me" (LB-{CATEGORY}-{NNN}).
+        var normalizedSku = (request.Sku ?? string.Empty).Trim().ToUpperInvariant();
+        var skuIsGenerated = normalizedSku.Length == 0;
+        if (skuIsGenerated)
+        {
+            normalizedSku = await SkuGenerator.NextProductSkuAsync(_context, request.CategoryId);
+        }
+        else if (await _context.Products.AnyAsync(p => p.Sku == normalizedSku))
+        {
             return Result<ProductDto>.Failure($"A product with SKU '{normalizedSku}' already exists. Please use a unique SKU.");
+        }
 
         var slug = GenerateSlug(request.Name);
         if (await _context.Products.AnyAsync(p => p.Slug == slug))
@@ -201,7 +211,7 @@ public class ProductService : IProductService
             Slug = slug,
             ShortDescription = request.ShortDescription,
             Description = request.Description,
-            Sku = request.Sku.Trim().ToUpperInvariant(),
+            Sku = normalizedSku,
             Price = request.Price,
             CostPrice = request.CostPrice,
             CompareAtPrice = request.CompareAtPrice,
@@ -239,7 +249,7 @@ public class ProductService : IProductService
             {
                 product.Variants.Add(new ProductVariant
                 {
-                    Sku = v.Sku.Trim().ToUpperInvariant(),
+                    Sku = (v.Sku ?? string.Empty).Trim().ToUpperInvariant(),
                     VariantName = v.VariantName.Trim(),
                     Size = v.Size,
                     Shade = v.Shade,
@@ -253,8 +263,11 @@ public class ProductService : IProductService
             }
         }
 
+        var generatedVariants = product.Variants.Where(v => string.IsNullOrWhiteSpace(v.Sku)).ToList();
+        SkuGenerator.FillMissingVariantSkus(product);
+
         _context.Products.Add(product);
-        await _context.SaveChangesAsync();
+        await SaveNewProductAsync(product, skuIsGenerated, generatedVariants);
 
         var submittedBy = string.IsNullOrWhiteSpace(createdByName) ? "Admin" : createdByName;
         var now = DateTime.UtcNow;
@@ -348,12 +361,26 @@ public class ProductService : IProductService
         if (product == null)
             return Result<ProductDto>.Failure("Product not found.");
 
-        var normalizedSku = request.Sku.Trim().ToUpperInvariant();
-        if (string.IsNullOrWhiteSpace(normalizedSku))
-            return Result<ProductDto>.Failure("SKU is required.");
+        // A blank SKU on edit keeps the current one.
+        var normalizedSku = (request.Sku ?? string.Empty).Trim().ToUpperInvariant();
+        if (normalizedSku.Length == 0)
+            normalizedSku = product.Sku;
 
-        if (await _context.Products.AnyAsync(p => p.Sku == normalizedSku && p.Id != request.Id))
-            return Result<ProductDto>.Failure($"Another product with SKU '{normalizedSku}' already exists. Please use a unique SKU.");
+        var previousSku = product.Sku;
+        // Only a real change counts; a case-only difference (older lowercase data) keeps the stored value.
+        var skuChanged = !string.Equals(normalizedSku, previousSku, StringComparison.OrdinalIgnoreCase);
+        if (!skuChanged)
+            normalizedSku = previousSku;
+        if (skuChanged)
+        {
+            // Orders and stock records refer to the product by this SKU; changing it would break that link.
+            if (await HasSalesOrStockHistoryAsync(product.Id))
+                return Result<ProductDto>.Failure(
+                    $"The SKU can't be changed because this product already has sales or stock history. It stays '{previousSku}'.");
+
+            if (await _context.Products.AnyAsync(p => p.Sku == normalizedSku && p.Id != request.Id))
+                return Result<ProductDto>.Failure($"Another product with SKU '{normalizedSku}' already exists. Please use a unique SKU.");
+        }
 
         product.Name = request.Name.Trim();
         product.ShortDescription = request.ShortDescription;
@@ -397,15 +424,19 @@ public class ProductService : IProductService
             var unmatched = product.Variants.ToList();
             foreach (var v in request.Variants)
             {
-                var sku = v.Sku.Trim().ToUpperInvariant();
+                var sku = (v.Sku ?? string.Empty).Trim().ToUpperInvariant();
                 // Match by id when the client sends it, otherwise by SKU, so variant ids (and the order,
                 // stock and cart history that reference them) survive an edit.
                 var existing = v.Id.HasValue && v.Id.Value > 0
                     ? unmatched.FirstOrDefault(x => x.Id == v.Id.Value)
-                    : unmatched.FirstOrDefault(x => string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase));
+                    : sku.Length > 0
+                        ? unmatched.FirstOrDefault(x => string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase))
+                        : null;
 
                 var target = existing ?? new ProductVariant { StockQuantity = Math.Max(0, v.StockQuantity) };
-                target.Sku = sku;
+                // Blank keeps the variant's current SKU; still-blank ones are generated below.
+                if (sku.Length > 0 || existing == null)
+                    target.Sku = sku;
                 target.VariantName = v.VariantName.Trim();
                 target.Size = v.Size;
                 target.Shade = v.Shade;
@@ -445,6 +476,19 @@ public class ProductService : IProductService
             }
         }
 
+        var remainingVariants = product.Variants
+            .Where(v => _context.Entry(v).State != EntityState.Deleted)
+            .ToList();
+
+        // Variant SKUs built from the old product SKU follow the new one (only possible before any history).
+        if (skuChanged)
+        {
+            foreach (var v in remainingVariants.Where(v => v.Sku.StartsWith(previousSku + "-", StringComparison.OrdinalIgnoreCase)))
+                v.Sku = normalizedSku + v.Sku[previousSku.Length..];
+        }
+
+        SkuGenerator.FillMissingVariantSkus(product);
+
         await _context.SaveChangesAsync();
 
         // Initial stock of variants added during an edit enters the audit trail.
@@ -470,6 +514,48 @@ public class ProductService : IProductService
         return await GetProductByIdAsync(product.Id);
     }
 
+    public Task<string> SuggestSkuAsync(int categoryId) =>
+        SkuGenerator.NextProductSkuAsync(_context, categoryId);
+
+    /// <summary>
+    /// Saves a newly added product. When its SKU was generated and another admin took the same number at
+    /// the same moment (unique index violation), it moves to the next free number and tries again.
+    /// </summary>
+    private async Task SaveNewProductAsync(Product product, bool skuIsGenerated, List<ProductVariant> generatedVariants)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return;
+            }
+            catch (DbUpdateException) when (skuIsGenerated && attempt < 3)
+            {
+                var oldSku = product.Sku;
+                product.Sku = await SkuGenerator.NextProductSkuAsync(_context, product.CategoryId);
+                foreach (var v in generatedVariants)
+                    v.Sku = product.Sku + v.Sku[oldSku.Length..];
+            }
+        }
+    }
+
+    /// <summary>Sales or stock movements reference the product; its SKU is then fixed and it can't be deleted.</summary>
+    private async Task<bool> HasSalesOrStockHistoryAsync(int productId) =>
+        await _context.OrderItems.AnyAsync(i => i.ProductId == productId) ||
+        await _context.InventoryTransactions.AnyAsync(t => t.ProductId == productId);
+
+    private async Task MarkSkuLocksAsync(IReadOnlyCollection<ProductDto> products)
+    {
+        if (products.Count == 0) return;
+        var ids = products.Select(p => p.Id).ToList();
+        var locked = (await _context.OrderItems.Where(i => ids.Contains(i.ProductId)).Select(i => i.ProductId).Distinct().ToListAsync())
+            .Concat(await _context.InventoryTransactions.Where(t => ids.Contains(t.ProductId)).Select(t => t.ProductId).Distinct().ToListAsync())
+            .ToHashSet();
+        foreach (var p in products)
+            p.IsSkuLocked = locked.Contains(p.Id);
+    }
+
     public async Task<Result<bool>> DeleteProductAsync(int id)
     {
         var product = await _context.Products.FindAsync(id);
@@ -477,10 +563,7 @@ public class ProductService : IProductService
             return Result<bool>.Failure("Product not found.");
 
         // Deleting would erase (cascade) the stock audit trail, or fail on order history.
-        var hasHistory =
-            await _context.OrderItems.AnyAsync(i => i.ProductId == id) ||
-            await _context.InventoryTransactions.AnyAsync(t => t.ProductId == id);
-        if (hasHistory)
+        if (await HasSalesOrStockHistoryAsync(id))
         {
             return Result<bool>.Failure(
                 "This product has sales or stock history and can't be deleted. Deactivate it instead to hide it from the store.");

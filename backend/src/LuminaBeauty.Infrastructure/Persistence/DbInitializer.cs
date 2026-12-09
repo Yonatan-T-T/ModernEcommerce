@@ -1,3 +1,4 @@
+using LuminaBeauty.Application.Common;
 using LuminaBeauty.Application.Common.Interfaces;
 using LuminaBeauty.Domain.Entities;
 using LuminaBeauty.Domain.Enums;
@@ -113,6 +114,8 @@ public static class DbInitializer
         await EnsureIndexAsync(context, "IX_InventoryTransactions_ProductId_CreatedAt", "InventoryTransactions", "ProductId", "CreatedAt");
         await EnsureIndexAsync(context, "IX_Reviews_ProductId_IsApproved", "Reviews", "ProductId", "IsApproved");
         await EnsureIndexAsync(context, "IX_StockVerifications_Status_SubmittedAt", "StockVerifications", "Status", "SubmittedAt");
+
+        await BackfillMissingVariantSkusAsync(context, logger);
 
         if (!options.SeedDemoData)
         {
@@ -800,6 +803,39 @@ public static class DbInitializer
         await context.SaveChangesAsync();
         logger?.LogInformation("Created bootstrap Admin account {Email}. Remove the bootstrap password from configuration.",
             options.BootstrapAdminEmail.Trim().ToLowerInvariant());
+    }
+
+    /// <summary>
+    /// The admin form used to create a default variant with an empty SKU. Give those variants a SKU
+    /// derived from the product SKU, and copy it onto their stock verification records.
+    /// </summary>
+    private static async Task BackfillMissingVariantSkusAsync(ApplicationDbContext context, ILogger? logger)
+    {
+        var products = await context.Products
+            .Include(p => p.Variants)
+            .Where(p => p.Variants.Any(v => v.Sku == null || v.Sku.Trim() == ""))
+            .ToListAsync();
+        if (products.Count == 0)
+            return;
+
+        var fixedVariantIds = new Dictionary<int, string>();
+        foreach (var product in products)
+        {
+            var blank = product.Variants.Where(v => string.IsNullOrWhiteSpace(v.Sku)).ToList();
+            SkuGenerator.FillMissingVariantSkus(product);
+            foreach (var v in blank)
+                fixedVariantIds[v.Id] = v.Sku;
+        }
+
+        var ids = fixedVariantIds.Keys.ToList();
+        var verifications = await context.StockVerifications
+            .Where(s => s.ProductVariantId != null && ids.Contains(s.ProductVariantId.Value) && (s.Sku == null || s.Sku.Trim() == ""))
+            .ToListAsync();
+        foreach (var s in verifications)
+            s.Sku = fixedVariantIds[s.ProductVariantId!.Value];
+
+        await context.SaveChangesAsync();
+        logger?.LogInformation("Generated SKUs for {Count} product variants that had none.", fixedVariantIds.Count);
     }
 
     private static async Task WarnAboutDemoAccountsAsync(ApplicationDbContext context, ILogger? logger)

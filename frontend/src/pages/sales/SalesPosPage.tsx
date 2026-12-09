@@ -12,6 +12,7 @@ import { Product, ProductVariant, Order } from '@/types';
 import { formatPrice } from '@/utils/cn';
 import { showToast } from '@/store/slices/toastSlice';
 import { useTranslation } from '@/i18n/translations';
+import { NumberInput } from '@/components/common/NumberInput';
 import {
   Search,
   Plus,
@@ -440,12 +441,11 @@ export const SalesPosPage: React.FC = () => {
                       )}
                       <div className="flex items-center gap-1.5 mt-1">
                         <label className="text-[10px] text-slate-400">{t('pos.unitPrice')}</label>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           step="0.01"
                           value={item.unitPrice}
-                          onChange={(e) => updateCartPrice(item.key, parseFloat(e.target.value))}
+                          onValueChange={(n) => updateCartPrice(item.key, n)}
                           className="w-24 px-2 py-0.5 text-[11px] font-semibold bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/10 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
                         />
                       </div>

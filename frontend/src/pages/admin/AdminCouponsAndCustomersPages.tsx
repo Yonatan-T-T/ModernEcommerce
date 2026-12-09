@@ -4,6 +4,7 @@ import { fetchCoupons, createCoupon, deleteCoupon, fetchCustomers } from '@/api/
 import { Plus, Trash2, TicketPercent, X, Check, Users } from 'lucide-react';
 import { formatPrice } from '@/utils/cn';
 import { useTranslation } from '@/i18n/translations';
+import { NumberInput } from '@/components/common/NumberInput';
 
 export const AdminCouponsPage: React.FC = () => {
   const { t } = useTranslation();
@@ -154,10 +155,11 @@ export const AdminCouponsPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('coup.value')} ({discountType === 0 ? '%' : 'ETB'})</label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    step="0.01"
                     value={discountValue}
-                    onChange={(e) => setDiscountValue(Number(e.target.value))}
+                    onValueChange={setDiscountValue}
                     required
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-bold"
                   />
@@ -165,10 +167,11 @@ export const AdminCouponsPage: React.FC = () => {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('coup.minSpendLabel')}</label>
-                <input
-                  type="number"
+                <NumberInput
+                  min={0}
+                  step="0.01"
                   value={minimumSpend}
-                  onChange={(e) => setMinimumSpend(Number(e.target.value))}
+                  onValueChange={setMinimumSpend}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                 />
               </div>

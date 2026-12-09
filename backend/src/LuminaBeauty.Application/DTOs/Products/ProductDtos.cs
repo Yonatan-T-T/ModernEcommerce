@@ -10,6 +10,8 @@ public class ProductDto
     public string ShortDescription { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Sku { get; set; } = string.Empty;
+    /// <summary>True once the product has sales or stock history; its SKU can then no longer change.</summary>
+    public bool IsSkuLocked { get; set; }
     public decimal Price { get; set; }
     public decimal CostPrice { get; set; }
     public decimal? CompareAtPrice { get; set; }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   fetchProducts,
@@ -8,10 +8,13 @@ import {
   updateProduct,
   deleteProduct,
   toggleProductActive,
+  generateProductDescription,
+  fetchNextSku,
 } from '@/api/queries';
 import { Product } from '@/types';
 import { formatPrice } from '@/utils/cn';
 import { useTranslation } from '@/i18n/translations';
+import { NumberInput } from '@/components/common/NumberInput';
 import {
   Plus,
   Search,
@@ -27,6 +30,10 @@ import {
   Star,
   Heart,
   ArrowLeft,
+  Sparkles,
+  Loader2,
+  RefreshCw,
+  Lock,
 } from 'lucide-react';
 
 export const AdminProductsPage: React.FC = () => {
@@ -77,6 +84,9 @@ export const AdminProductsPage: React.FC = () => {
 
   const [formData, setFormData] = useState(initialForm);
   const [formError, setFormError] = useState<string | null>(null);
+  const [aiWritten, setAiWritten] = useState(false);
+  // While false, the SKU field follows the system's suggestion for the selected category.
+  const [skuTouched, setSkuTouched] = useState(false);
 
   const getApiErrorMessage = (err: any) =>
     err?.response?.data?.message ||
@@ -102,11 +112,26 @@ export const AdminProductsPage: React.FC = () => {
 
   const products = productsData?.items || [];
 
+  const isCreating = isModalOpen && !editingProduct;
+  const { data: suggestedSku, isFetching: isFetchingSku } = useQuery({
+    queryKey: ['next-sku', formData.categoryId],
+    queryFn: () => fetchNextSku(formData.categoryId),
+    enabled: isCreating && formData.categoryId > 0,
+    staleTime: 0,
+  });
+
+  useEffect(() => {
+    if (isCreating && !skuTouched && suggestedSku) {
+      setFormData((prev) => ({ ...prev, sku: suggestedSku }));
+    }
+  }, [isCreating, skuTouched, suggestedSku]);
+
   // Mutations
   const createMutation = useMutation({
     mutationFn: createProduct,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
+      queryClient.invalidateQueries({ queryKey: ['next-sku'] });
       setIsModalOpen(false);
       resetForm();
     },
@@ -149,11 +174,51 @@ export const AdminProductsPage: React.FC = () => {
     },
   });
 
+  const describeMutation = useMutation({
+    mutationFn: generateProductDescription,
+    onSuccess: (result) => {
+      // Functional update: the admin may have kept typing while the AI was writing.
+      setFormData((prev) => ({
+        ...prev,
+        shortDescription: result.shortDescription || prev.shortDescription,
+        description: result.description,
+      }));
+      setAiWritten(true);
+    },
+    onError: (err: any) => {
+      setFormError(
+        err?.response?.data?.message || err?.response?.data?.errors?.[0] || t('prod.aiError')
+      );
+    },
+  });
+
+  const handleGenerateDescription = () => {
+    const name = formData.name.trim();
+    if (!name) {
+      setFormError(t('prod.aiNeedName'));
+      return;
+    }
+    if (
+      (formData.description.trim() || formData.shortDescription.trim()) &&
+      !confirm(t('prod.aiConfirmReplace'))
+    ) {
+      return;
+    }
+    setFormError(null);
+    describeMutation.mutate({
+      name,
+      categoryName: categories.find((c) => c.id === formData.categoryId)?.name,
+      brandName: brands.find((b) => b.id === formData.brandId)?.name,
+    });
+  };
+
   const resetForm = () => {
     setFormData(initialForm);
     setEditingProduct(null);
     setIsPreviewMode(false);
     setFormError(null);
+    setAiWritten(false);
+    setSkuTouched(false);
   };
 
   const openCreateModal = () => {
@@ -163,6 +228,7 @@ export const AdminProductsPage: React.FC = () => {
 
   const openEditModal = (p: Product) => {
     setFormError(null);
+    setAiWritten(false);
     setEditingProduct(p);
     setFormData({
       name: p.name,
@@ -205,7 +271,9 @@ export const AdminProductsPage: React.FC = () => {
     if (editingProduct) {
       updateMutation.mutate({ id: editingProduct.id, data: { ...formData, id: editingProduct.id } });
     } else {
-      createMutation.mutate(formData);
+      // An untouched suggestion is sent blank so the server assigns the number at save time
+      // (another admin may have taken the suggested one in the meantime).
+      createMutation.mutate(skuTouched ? formData : { ...formData, sku: '' });
     }
   };
 
@@ -593,30 +661,60 @@ export const AdminProductsPage: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {t('prod.sku')}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.sku}
-                    onChange={(e) => {
-                      setFormData({ ...formData, sku: e.target.value });
-                      if (formError) setFormError(null);
-                    }}
-                    required
-                    placeholder="LB-SKIN-001"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl uppercase font-mono"
-                  />
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                      {t('prod.sku')}
+                    </label>
+                    {!editingProduct && skuTouched && (
+                      <button
+                        type="button"
+                        onClick={() => setSkuTouched(false)}
+                        title={t('prod.skuUseGenerated')}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-roseGold hover:underline"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>{t('prod.skuUseGenerated')}</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={formData.sku}
+                      onChange={(e) => {
+                        setFormData({ ...formData, sku: e.target.value });
+                        // Clearing the field hands it back to the system.
+                        setSkuTouched(!editingProduct && e.target.value.trim() !== '');
+                        if (formError) setFormError(null);
+                      }}
+                      required={!!editingProduct}
+                      disabled={!!editingProduct?.isSkuLocked}
+                      placeholder={t('prod.skuAuto')}
+                      className="w-full px-3.5 py-2.5 pr-9 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl uppercase font-mono disabled:opacity-60 disabled:cursor-not-allowed"
+                    />
+                    {editingProduct?.isSkuLocked ? (
+                      <Lock className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3" />
+                    ) : (
+                      !editingProduct && !skuTouched && isFetchingSku && (
+                        <Loader2 className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-3 animate-spin" />
+                      )
+                    )}
+                  </div>
+                  {(editingProduct?.isSkuLocked || !editingProduct) && (
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      {editingProduct ? t('prod.skuLockedHint') : t('prod.skuAutoHint')}
+                    </p>
+                  )}
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {editingProduct ? t('prod.stock') : t('prod.startingStock')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
                     value={formData.stockQuantity}
-                    onChange={(e) => setFormData({ ...formData, stockQuantity: Number(e.target.value) })}
+                    onValueChange={(n) => setFormData((prev) => ({ ...prev, stockQuantity: n }))}
                     required={!editingProduct}
                     disabled={!!editingProduct}
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl disabled:opacity-60 disabled:cursor-not-allowed"
@@ -634,11 +732,11 @@ export const AdminProductsPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t('prod.sellingPrice')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
                     step="0.01"
                     value={formData.price}
-                    onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                    onValueChange={(n) => setFormData((prev) => ({ ...prev, price: n }))}
                     required
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-bold"
                   />
@@ -647,11 +745,11 @@ export const AdminProductsPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t('prod.costPrice')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
                     step="0.01"
                     value={formData.costPrice}
-                    onChange={(e) => setFormData({ ...formData, costPrice: Number(e.target.value) })}
+                    onValueChange={(n) => setFormData((prev) => ({ ...prev, costPrice: n }))}
                     required
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                   />
@@ -660,11 +758,12 @@ export const AdminProductsPage: React.FC = () => {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t('prod.compareAt')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
                     step="0.01"
-                    value={formData.compareAtPrice || ''}
-                    onChange={(e) => setFormData({ ...formData, compareAtPrice: Number(e.target.value) })}
+                    emptyWhenZero
+                    value={formData.compareAtPrice}
+                    onValueChange={(n) => setFormData((prev) => ({ ...prev, compareAtPrice: n }))}
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                   />
                 </div>
@@ -716,16 +815,42 @@ export const AdminProductsPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  {t('prod.fullDesc')}
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {t('prod.fullDesc')}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleGenerateDescription}
+                    disabled={describeMutation.isPending}
+                    title={t('prod.aiGenerate')}
+                    aria-label={t('prod.aiGenerate')}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-roseGold hover:bg-roseGold/10 disabled:opacity-60 disabled:cursor-wait transition-colors"
+                  >
+                    {describeMutation.isPending ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {describeMutation.isPending ? t('prod.aiGenerating') : t('prod.aiGenerate')}
+                    </span>
+                  </button>
+                </div>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows={3}
+                  rows={5}
+                  disabled={describeMutation.isPending}
                   placeholder={t('prod.fullDescPlaceholder')}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl disabled:opacity-60"
                 />
+                {aiWritten && (
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-roseGold" />
+                    {t('prod.aiHint')}
+                  </p>
+                )}
               </div>
 
               <div>

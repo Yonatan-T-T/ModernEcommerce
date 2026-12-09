@@ -36,6 +36,8 @@ export interface Product {
   id: number;
   name: string;
   slug: string;
+  /** Admin: true once the product has sales or stock history; the SKU can then no longer change. */
+  isSkuLocked?: boolean;
   shortDescription: string;
   description: string;
   sku: string;

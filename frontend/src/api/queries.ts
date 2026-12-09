@@ -73,6 +73,12 @@ export const fetchBestSellers = async (): Promise<Product[]> => {
   return data;
 };
 
+/** Admin only: the SKU a new product in this category would get (LB-{CATEGORY}-{NNN}). */
+export const fetchNextSku = async (categoryId: number): Promise<string> => {
+  const { data } = await api.get('/products/next-sku', { params: { categoryId } });
+  return data.sku;
+};
+
 export const createProduct = async (productData: any): Promise<Product> => {
   const { data } = await api.post('/products', productData);
   return data.data;
@@ -325,6 +331,21 @@ export const fetchAiRecommendations = async (
   payload: AiRecommendPayload
 ): Promise<AiRecommendResponse> => {
   const { data } = await api.post('/ai/recommend', payload);
+  return data;
+};
+
+export interface GeneratedProductDescription {
+  shortDescription: string;
+  description: string;
+}
+
+/** Admin only: asks the AI writer for storefront copy based on the product name. */
+export const generateProductDescription = async (payload: {
+  name: string;
+  categoryName?: string;
+  brandName?: string;
+}): Promise<GeneratedProductDescription> => {
+  const { data } = await api.post('/ai/product-description', payload);
   return data;
 };
 
