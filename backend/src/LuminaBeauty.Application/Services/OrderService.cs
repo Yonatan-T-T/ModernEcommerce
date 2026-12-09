@@ -127,9 +127,19 @@ public class OrderService : IOrderService
                     return Result<OrderDto>.Failure($"Selected variant for '{product.Name}' does not exist.");
                 }
 
+                if (!variant.IsActive)
+                {
+                    return Result<OrderDto>.Failure($"'{product.Name}' ({variant.VariantName}) is no longer available.");
+                }
+
                 unitPrice = variant.Price;
                 unitCost = variant.CostPrice;
                 variantName = variant.VariantName;
+            }
+            else if (product.Variants.Any())
+            {
+                // Variant products keep stock and price per variant; the parent's own fields must not be sold.
+                return Result<OrderDto>.Failure($"Please select a shade or size for '{product.Name}'.");
             }
 
             var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, product.Id, variant?.Id, -item.Quantity);
@@ -154,7 +164,7 @@ public class OrderService : IOrderService
             orderItems.Add(new OrderItem
             {
                 ProductId = product.Id,
-                ProductVariantId = item.ProductVariantId,
+                ProductVariantId = variant?.Id,
                 ProductName = product.Name,
                 VariantName = variantName,
                 ProductImageUrl = primaryImg,
@@ -366,9 +376,19 @@ public class OrderService : IOrderService
                     return Result<OrderDto>.Failure($"Selected variant for '{product.Name}' does not exist.");
                 }
 
+                if (!variant.IsActive)
+                {
+                    return Result<OrderDto>.Failure($"'{product.Name}' ({variant.VariantName}) is no longer available.");
+                }
+
                 unitPrice = variant.Price;
                 unitCost = variant.CostPrice;
                 variantName = variant.VariantName;
+            }
+            else if (product.Variants.Any())
+            {
+                // Variant products keep stock and price per variant; the parent's own fields must not be sold.
+                return Result<OrderDto>.Failure($"Please select a shade or size for '{product.Name}'.");
             }
 
             var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, product.Id, variant?.Id, -item.Quantity);
@@ -391,7 +411,7 @@ public class OrderService : IOrderService
 
             subTotal += unitPrice * item.Quantity;
             totalCost += unitCost * item.Quantity;
-            inventorySnapshots.Add((product.Id, item.ProductVariantId, item.Quantity, qtyAfter));
+            inventorySnapshots.Add((product.Id, variant?.Id, item.Quantity, qtyAfter));
 
             var primaryImg = product.Images.FirstOrDefault(i => i.IsPrimary)?.ImageUrl
                              ?? product.Images.FirstOrDefault()?.ImageUrl;
@@ -399,7 +419,7 @@ public class OrderService : IOrderService
             orderItems.Add(new OrderItem
             {
                 ProductId = product.Id,
-                ProductVariantId = item.ProductVariantId,
+                ProductVariantId = variant?.Id,
                 ProductName = product.Name,
                 VariantName = variantName,
                 ProductImageUrl = primaryImg,

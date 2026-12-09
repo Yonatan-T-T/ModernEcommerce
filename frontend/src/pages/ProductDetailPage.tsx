@@ -70,8 +70,9 @@ export const ProductDetailPage: React.FC = () => {
 
   // Set default variant when product data is received
   React.useEffect(() => {
-    if (product?.variants && product.variants.length > 0) {
-      setSelectedVariantId(product.variants[0].id);
+    const firstActive = product?.variants?.find((v) => v.isActive);
+    if (firstActive) {
+      setSelectedVariantId(firstActive.id);
     }
   }, [product]);
 
@@ -122,7 +123,7 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   const isWishlisted = wishlistIds.includes(product.id);
-  const variants = product.variants || [];
+  const variants = (product.variants || []).filter((v) => v.isActive);
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
 
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
