@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace LuminaBeauty.API.Middleware;
 
@@ -35,6 +37,20 @@ public class ExceptionHandlingMiddleware
     private Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
+
+        // A concurrent edit or a duplicate unique value (SKU, coupon code, email, request id) is the
+        // client's conflict to resolve, not a server fault.
+        if (IsConflict(exception))
+        {
+            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+            return context.Response.WriteAsync(JsonSerializer.Serialize(new
+            {
+                succeeded = false,
+                message = "This change conflicts with data saved at the same time (for example a duplicate SKU or code). Please reload and try again.",
+                errors = new[] { "Conflict." }
+            }));
+        }
+
         context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
         var response = new
@@ -48,4 +64,13 @@ public class ExceptionHandlingMiddleware
 
         return context.Response.WriteAsync(JsonSerializer.Serialize(response));
     }
+
+    private static bool IsConflict(Exception exception) => exception switch
+    {
+        DbUpdateConcurrencyException => true,
+        // SQLITE_CONSTRAINT (19) covers UNIQUE violations
+        DbUpdateException { InnerException: SqliteException { SqliteErrorCode: 19 } sqlite }
+            when sqlite.Message.Contains("UNIQUE", StringComparison.OrdinalIgnoreCase) => true,
+        _ => false
+    };
 }

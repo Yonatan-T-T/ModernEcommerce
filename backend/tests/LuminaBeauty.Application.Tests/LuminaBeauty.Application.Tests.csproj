@@ -19,5 +19,9 @@
     <ProjectReference Include="..\..\src\LuminaBeauty.Domain\LuminaBeauty.Domain.csproj" />
     <ProjectReference Include="..\..\src\LuminaBeauty.Application\LuminaBeauty.Application.csproj" />
     <ProjectReference Include="..\..\src\LuminaBeauty.Infrastructure\LuminaBeauty.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\LuminaBeauty.API\LuminaBeauty.API.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 </Project>
