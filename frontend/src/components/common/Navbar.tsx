@@ -133,7 +133,7 @@ export const Navbar: React.FC = () => {
                 {config.storeName}
               </span>
               <span className="hidden sm:block text-[10px] tracking-[0.28em] uppercase text-charcoal-500 dark:text-lumina-400 font-medium">
-                {config.tagline || "Haute Parfumerie & Skincare"}
+                {config.tagline || "Skincare, Makeup & Fragrance"}
               </span>
             </Link>
           </div>
@@ -282,7 +282,7 @@ export const Navbar: React.FC = () => {
                         className="flex items-center px-4 py-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-lumina-100 dark:hover:bg-white/5 transition-colors"
                       >
                         <ShoppingBag className="w-4 h-4 mr-2" />
-                        Sales &amp; POS Console
+                        {t("sales.consoleShort")}
                       </Link>
                     )}
 
@@ -337,8 +337,8 @@ export const Navbar: React.FC = () => {
             <button
               onClick={() => dispatch(toggleCartDrawer())}
               className="relative p-2 sm:p-2.5 rounded-full bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 hover:bg-roseGold dark:hover:bg-roseGold dark:hover:text-white transition-all shadow-sm"
-              title="Shopping Bag"
-              aria-label="Open Shopping Bag"
+              title="Shopping Cart"
+              aria-label="Open Shopping Cart"
             >
               <ShoppingBag className="w-4 h-4" />
               {totalCartCount > 0 && (
@@ -444,7 +444,7 @@ export const Navbar: React.FC = () => {
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Open Sales &amp; POS Console</span>
+                  <span>{t("sales.openConsole")}</span>
                 </Link>
               )}
             </div>

@@ -48,7 +48,7 @@ const BUDGET_OPTIONS: { value: string; maxBudget?: number; en: string; am: strin
   { value: 'any', en: 'Any Budget (Best Match)', am: 'ማንኛውም ዋጋ (ምርጥ ተስማሚነት)' },
   { value: 'under100', maxBudget: 100, en: 'Up to ETB 100', am: 'እስከ ETB 100' },
   { value: 'under200', maxBudget: 200, en: 'Up to ETB 200', am: 'እስከ ETB 200' },
-  { value: 'luxury', maxBudget: undefined, en: 'Luxury Atelier (ETB 150+)', am: 'ከፍተኛ የቅንጦት ምርጫ' },
+  { value: 'luxury', maxBudget: undefined, en: 'Premium (ETB 150+)', am: 'ከፍተኛ የቅንጦት ምርጫ' },
 ];
 
 export const AiGuidedQuiz: React.FC<AiGuidedQuizProps> = ({ onSubmit, onCancel }) => {

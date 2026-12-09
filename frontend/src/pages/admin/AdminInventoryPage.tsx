@@ -9,6 +9,7 @@ import {
 } from '@/api/queries';
 import { InventoryItem } from '@/types';
 import { formatPrice } from '@/utils/cn';
+import { useTranslation, TranslationKey } from '@/i18n/translations';
 import {
   Boxes,
   AlertTriangle,
@@ -19,6 +20,9 @@ import {
 } from 'lucide-react';
 
 export const AdminInventoryPage: React.FC = () => {
+  // Named `tr` because the stock-history loop below uses `t` for each transaction.
+  const { t: tr } = useTranslation();
+  const verificationStatusKey: Record<number, TranslationKey> = { 0: 'ver.tabPending', 1: 'ver.tabAccepted', 2: 'ver.tabDenied' };
   const queryClient = useQueryClient();
 
   const [selectedProduct, setSelectedProduct] = useState<InventoryItem | null>(null);
@@ -71,7 +75,7 @@ export const AdminInventoryPage: React.FC = () => {
     setSelectedVariantId(item.variants?.[0]?.variantId);
     setQuantityChange(defaultChange);
     setReasonType(defaultType);
-    setReasonDesc(defaultType === 1 ? 'Fresh factory batch restock' : 'Inventory audit correction');
+    setReasonDesc(defaultType === 1 ? tr('inv.defaultRestockReason') : tr('inv.defaultAdjustReason'));
     setIsModalOpen(true);
   };
 
@@ -93,13 +97,13 @@ export const AdminInventoryPage: React.FC = () => {
       {/* Header */}
       <div>
         <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">
-          Supply Chain & Stock Control
+          {tr('inv.eyebrow')}
         </span>
         <h1 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-          Real-Time Inventory & Stock Movement Audit
+          {tr('inv.title')}
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Stock levels deduct automatically on customer orders and restore on order cancellations.
+          {tr('inv.subtitle')}
         </p>
       </div>
 
@@ -112,10 +116,10 @@ export const AdminInventoryPage: React.FC = () => {
             </div>
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider">
-                {lowStock.length} Low Stock Alert{lowStock.length > 1 ? 's' : ''} Detected
+                {tr('inv.alertTitle')} {lowStock.length} {tr('inv.alertProducts')}
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                The following formulations are at or below safety threshold: {lowStock.map((i) => `${i.productName} (${i.currentStock} left)`).join(', ')}.
+                {tr('inv.alertDesc')} {lowStock.map((i) => `${i.productName} (${i.currentStock} ${tr('inv.left')})`).join(', ')}.
               </p>
             </div>
           </div>
@@ -123,7 +127,7 @@ export const AdminInventoryPage: React.FC = () => {
             onClick={() => openAdjustModal(lowStock[0], 25, 1)}
             className="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-amber-700 transition-colors shadow-xs shrink-0"
           >
-            Quick Restock ({lowStock[0].productName})
+            {tr('inv.quickRestock')} ({lowStock[0].productName})
           </button>
         </div>
       )}
@@ -133,10 +137,10 @@ export const AdminInventoryPage: React.FC = () => {
         <div className="p-5 border-b border-slate-100 dark:border-white/10 flex justify-between items-center">
           <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Boxes className="w-5 h-5 text-roseGold" />
-            Warehouse Stock Levels
+            {tr('inv.levels')}
           </h3>
           <span className="text-xs text-slate-400">
-            {inventory.length} Active Formulations Tracked
+            {inventory.length} {tr('inv.activeTracked')}
           </span>
         </div>
 
@@ -144,19 +148,19 @@ export const AdminInventoryPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4">Formulation</th>
-                <th className="py-3 px-4">Discipline</th>
-                <th className="py-3 px-4">Cost Price</th>
-                <th className="py-3 px-4">Retail Value</th>
-                <th className="py-3 px-4">Current Stock</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Stock Actions</th>
+                <th className="py-3 px-4">{tr('dash.colProduct')}</th>
+                <th className="py-3 px-4">{tr('prod.colCategory')}</th>
+                <th className="py-3 px-4">{tr('prod.colCostPrice')}</th>
+                <th className="py-3 px-4">{tr('inv.colRetailValue')}</th>
+                <th className="py-3 px-4">{tr('inv.colCurrentStock')}</th>
+                <th className="py-3 px-4">{tr('prod.colStatus')}</th>
+                <th className="py-3 px-4 text-right">{tr('inv.colStockActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">Loading stock levels...</td>
+                  <td colSpan={7} className="py-8 text-center text-slate-400">{tr('inv.loading')}</td>
                 </tr>
               ) : (
                 inventory.map((item) => (
@@ -177,21 +181,21 @@ export const AdminInventoryPage: React.FC = () => {
                     <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-white font-mono">{formatPrice(item.sellingPrice)}</td>
                     <td className="py-3.5 px-4 font-bold text-sm">
                       <span className={item.isLowStock ? 'text-amber-500' : 'text-slate-900 dark:text-white'}>
-                        {item.currentStock} units
+                        {item.currentStock} {tr('inv.units')}
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
                       {item.currentStock === 0 ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300">
-                          Out of Stock
+                          {tr('prod.outOfStock')}
                         </span>
                       ) : item.isLowStock ? (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                          Low Stock ({item.currentStock})
+                          {tr('inv.lowStock')} ({item.currentStock})
                         </span>
                       ) : (
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                          Optimal
+                          {tr('inv.ok')}
                         </span>
                       )}
                     </td>
@@ -200,13 +204,13 @@ export const AdminInventoryPage: React.FC = () => {
                         onClick={() => openAdjustModal(item, 20, 1)}
                         className="px-3 py-1 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-roseGold hover:text-white dark:hover:bg-roseGold dark:hover:text-white rounded-lg text-xs font-semibold transition-colors"
                       >
-                        + Restock
+                        {tr('inv.restockBtn')}
                       </button>
                       <button
                         onClick={() => openAdjustModal(item, -1, 3)}
                         className="px-3 py-1 bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-red-500 hover:text-white dark:hover:bg-red-500 dark:hover:text-white rounded-lg text-xs font-semibold transition-colors"
                       >
-                        - Adjust
+                        {tr('inv.adjustBtn')}
                       </button>
                     </td>
                   </tr>
@@ -222,22 +226,22 @@ export const AdminInventoryPage: React.FC = () => {
         <div className="p-5 border-b border-slate-100 dark:border-white/10 flex justify-between items-center">
           <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <History className="w-5 h-5 text-roseGold" />
-            Supply Chain Audit Trail (Real-Time Log)
+            {tr('inv.historyTitle')}
           </h3>
-          <span className="text-xs text-slate-400">Chronological Event Stream</span>
+          <span className="text-xs text-slate-400">{tr('inv.historyDesc')}</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4">Date & Time</th>
-                <th className="py-3 px-4">Formulation</th>
-                <th className="py-3 px-4">Event Type</th>
-                <th className="py-3 px-4">Adjustment</th>
-                <th className="py-3 px-4">Stock After</th>
-                <th className="py-3 px-4">Reason / Notes</th>
-                <th className="py-3 px-4">Operator</th>
+                <th className="py-3 px-4">{tr('inv.colDate')}</th>
+                <th className="py-3 px-4">{tr('dash.colProduct')}</th>
+                <th className="py-3 px-4">{tr('inv.colEvent')}</th>
+                <th className="py-3 px-4">{tr('inv.colChange')}</th>
+                <th className="py-3 px-4">{tr('inv.colStockAfter')}</th>
+                <th className="py-3 px-4">{tr('inv.colReason')}</th>
+                <th className="py-3 px-4">{tr('inv.colBy')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5 font-mono text-[11px]">
@@ -252,7 +256,7 @@ export const AdminInventoryPage: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 font-sans">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
-                      {t.transactionTypeName}
+                      {tr(`txtype.${t.transactionTypeName}` as TranslationKey) || t.transactionTypeName}
                     </span>
                   </td>
                   <td className="py-3 px-4 font-bold">
@@ -289,14 +293,14 @@ export const AdminInventoryPage: React.FC = () => {
         <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
           <div>
             <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-              Sales Team Stock Verifications
+              {tr('inv.verTitle')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Review whether the sales associate accepted or denied newly added products and restocks.
+              {tr('inv.verDesc')}
             </p>
           </div>
           <span className="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            {verifications.filter((v) => v.status === 0).length} Pending
+            {verifications.filter((v) => v.status === 0).length} {tr('inv.pending')}
           </span>
         </div>
 
@@ -304,19 +308,19 @@ export const AdminInventoryPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="py-3 px-4">Type</th>
-                <th className="py-3 px-4">Product</th>
-                <th className="py-3 px-4">Qty Added</th>
-                <th className="py-3 px-4">Price</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Sales Comment</th>
+                <th className="py-3 px-4">{tr('inv.colType')}</th>
+                <th className="py-3 px-4">{tr('dash.colProduct')}</th>
+                <th className="py-3 px-4">{tr('inv.colQtyAdded')}</th>
+                <th className="py-3 px-4">{tr('inv.colPrice')}</th>
+                <th className="py-3 px-4">{tr('prod.colStatus')}</th>
+                <th className="py-3 px-4">{tr('inv.colSalesComment')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {verifications.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No stock verification records yet.
+                    {tr('inv.noVerifications')}
                   </td>
                 </tr>
               ) : (
@@ -341,7 +345,7 @@ export const AdminInventoryPage: React.FC = () => {
                               : 'bg-red-500/15 text-red-500'
                         }`}
                       >
-                        {v.statusName}
+                        {tr(verificationStatusKey[v.status] ?? 'ver.tabPending')}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
@@ -369,7 +373,7 @@ export const AdminInventoryPage: React.FC = () => {
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 z-10 space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-white/10 pb-4">
               <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-                Adjust Formulation Stock
+                {tr('inv.adjustTitle')}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -388,7 +392,7 @@ export const AdminInventoryPage: React.FC = () => {
               <div>
                 <h4 className="text-xs font-semibold text-slate-900 dark:text-white">{selectedProduct.productName}</h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Current Stock: <strong className="text-slate-900 dark:text-white">{selectedProduct.currentStock} units</strong>
+                  {tr('inv.currentStock')} <strong className="text-slate-900 dark:text-white">{selectedProduct.currentStock} {tr('inv.units')}</strong>
                 </p>
               </div>
             </div>
@@ -397,7 +401,7 @@ export const AdminInventoryPage: React.FC = () => {
               {selectedProduct.variants?.length > 0 && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Target Variant
+                    {tr('inv.variant')}
                   </label>
                   <select
                     value={selectedVariantId || ''}
@@ -406,7 +410,7 @@ export const AdminInventoryPage: React.FC = () => {
                   >
                     {selectedProduct.variants.map((v) => (
                       <option key={v.variantId} value={v.variantId}>
-                        {v.variantName} (Current: {v.currentStock})
+                        {v.variantName} ({tr('inv.current')}: {v.currentStock})
                       </option>
                     ))}
                   </select>
@@ -415,44 +419,44 @@ export const AdminInventoryPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Quantity Adjustment (+ to add, - to deduct) *
+                  {tr('inv.qtyChange')}
                 </label>
                 <input
                   type="number"
                   value={quantityChange}
                   onChange={(e) => setQuantityChange(Number(e.target.value))}
                   required
-                  placeholder="+25 or -5"
+                  placeholder={tr('inv.qtyPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-bold font-mono text-sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Reason Classification *
+                  {tr('inv.reasonType')}
                 </label>
                 <select
                   value={reasonType}
                   onChange={(e) => setReasonType(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-medium"
                 >
-                  <option value={1}>Restock (New factory shipment)</option>
-                  <option value={2}>Manual Adjustment (Cycle count)</option>
-                  <option value={3}>Damage Correction (Expired / Tester)</option>
-                  <option value={4}>Return Restock (Client exchange)</option>
+                  <option value={1}>{tr('inv.reasonRestock')}</option>
+                  <option value={2}>{tr('inv.reasonManual')}</option>
+                  <option value={3}>{tr('inv.reasonDamage')}</option>
+                  <option value={4}>{tr('inv.reasonReturn')}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Audit Log Reason / Notes *
+                  {tr('inv.notes')}
                 </label>
                 <input
                   type="text"
                   value={reasonDesc}
                   onChange={(e) => setReasonDesc(e.target.value)}
                   required
-                  placeholder="e.g. Received Paris Atelier freight batch #402"
+                  placeholder={tr('inv.notesPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                 />
               </div>
@@ -463,14 +467,14 @@ export const AdminInventoryPage: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
                 >
-                  Cancel
+                  {tr('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={adjustMutation.isPending}
                   className="px-6 py-2 bg-roseGold text-white rounded-xl font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-xs"
                 >
-                  {adjustMutation.isPending ? 'Logging...' : 'Commit Stock'}
+                  {adjustMutation.isPending ? tr('inv.saving') : tr('inv.save')}
                 </button>
               </div>
             </form>

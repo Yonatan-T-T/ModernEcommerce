@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAnalyticsDashboard } from '@/api/queries';
 import { formatPrice } from '@/utils/cn';
+import { useTranslation } from '@/i18n/translations';
 import {
   DollarSign,
   TrendingUp,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboardPage: React.FC = () => {
+  const { t } = useTranslation();
   const { data: analytics, isLoading } = useQuery({
     queryKey: ['admin-analytics'],
     queryFn: fetchAnalyticsDashboard,
@@ -41,10 +43,11 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Page Header */}
       <div>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-          Overview & Financial Intelligence
+          {t('dash.title')}
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Real-time COGS profit analytics calculated directly as <span className="font-mono text-roseGold font-medium">(Selling Price − Cost Price) × Qty Sold</span>.
+          {t('dash.formula')}{' '}
+          <span className="font-mono text-roseGold font-medium">{t('dash.formulaExpr')}</span>.
         </p>
       </div>
 
@@ -54,7 +57,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Net Profit
+              {t('dash.netProfit')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
@@ -66,7 +69,7 @@ export const AdminDashboardPage: React.FC = () => {
             </h3>
             <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1 mt-1">
               <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>{analytics.profitMarginPercentage}% Margin</span>
+              <span>{analytics.profitMarginPercentage}% {t('dash.margin')}</span>
             </p>
           </div>
         </div>
@@ -75,7 +78,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Total Revenue
+              {t('dash.totalRevenue')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-roseGold/10 text-roseGold flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
@@ -86,7 +89,7 @@ export const AdminDashboardPage: React.FC = () => {
               {formatPrice(analytics.totalRevenue)}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {analytics.totalOrders} total completed orders
+              {analytics.totalOrders} {t('dash.ordersNotCancelled')}
             </p>
           </div>
         </div>
@@ -95,7 +98,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Total COGS (Cost)
+              {t('dash.cogs')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Boxes className="w-4 h-4" />
@@ -106,7 +109,7 @@ export const AdminDashboardPage: React.FC = () => {
               {formatPrice(analytics.totalCostOfGoodsSold)}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Ingredients & production costs
+              {t('dash.cogsDesc')}
             </p>
           </div>
         </div>
@@ -115,7 +118,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="p-5 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Average Order Value
+              {t('dash.aov')}
             </span>
             <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <ShoppingCart className="w-4 h-4" />
@@ -126,7 +129,7 @@ export const AdminDashboardPage: React.FC = () => {
               {formatPrice(analytics.averageOrderValue)}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              {analytics.totalCustomers} registered clients
+              {analytics.totalCustomers} {t('dash.registeredCustomers')}
             </p>
           </div>
         </div>
@@ -137,20 +140,20 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
           <div>
             <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-              Revenue & Profit Trends (14-Day Performance)
+              {t('dash.trendTitle')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Daily comparison between gross customer sales and realized profit
+              {t('dash.trendDesc')}
             </p>
           </div>
           <div className="flex items-center space-x-4 text-xs font-medium">
             <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
               <span className="w-2.5 h-2.5 rounded-full bg-roseGold" />
-              <span>Revenue</span>
+              <span>{t('dash.revenue')}</span>
             </span>
             <span className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              <span>Net Profit</span>
+              <span>{t('dash.netProfit')}</span>
             </span>
           </div>
         </div>
@@ -166,9 +169,9 @@ export const AdminDashboardPage: React.FC = () => {
                 {/* Tooltip on hover */}
                 <div className="absolute -top-16 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 dark:bg-black text-white text-[10px] p-2 rounded-lg pointer-events-none whitespace-nowrap z-20 shadow-lg border border-white/10">
                   <p className="font-bold">{dp.date}</p>
-                  <p className="text-roseGold-light">Revenue: {formatPrice(dp.revenue)}</p>
-                  <p className="text-emerald-400">Profit: {formatPrice(dp.profit)}</p>
-                  <p className="text-slate-400">Orders: {dp.orderCount}</p>
+                  <p className="text-roseGold-light">{t('dash.revenue')}: {formatPrice(dp.revenue)}</p>
+                  <p className="text-emerald-400">{t('dash.profit')}: {formatPrice(dp.profit)}</p>
+                  <p className="text-slate-400">{t('dash.orders')}: {dp.orderCount}</p>
                 </div>
 
                 {/* Bars */}
@@ -200,35 +203,35 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Boxes className="w-4 h-4 text-roseGold" />
-              Warehouse Asset Value
+              {t('dash.stockValue')}
             </h3>
           </div>
 
           <div className="space-y-3">
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5">
-              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">Warehouse Cost Basis</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">{t('dash.stockCost')}</span>
               <p className="font-serif text-lg font-bold text-slate-900 dark:text-white mt-0.5">
                 {formatPrice(analytics.totalInventoryCostValue)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5">
-              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">Potential Retail Turnover</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">{t('dash.stockRetail')}</span>
               <p className="font-serif text-lg font-bold text-roseGold mt-0.5">
                 {formatPrice(analytics.totalInventoryRetailValue)}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-100 dark:border-white/5">
-              <span className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">Unrealized Potential Profit</span>
+              <span className="text-[10px] uppercase font-semibold text-emerald-600 dark:text-emerald-400">{t('dash.stockProfit')}</span>
               <p className="font-serif text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {formatPrice(analytics.totalInventoryRetailValue - analytics.totalInventoryCostValue)}
               </p>
             </div>
 
             <div className="flex justify-between items-center text-xs text-slate-600 dark:text-slate-400 pt-1">
-              <span>Total Units: <strong className="text-slate-900 dark:text-white">{analytics.totalUnitsInStock}</strong></span>
-              <span>Low Stock Alerts: <strong className="text-amber-500">{analytics.lowStockItemCount}</strong></span>
+              <span>{t('dash.totalUnits')} <strong className="text-slate-900 dark:text-white">{analytics.totalUnitsInStock}</strong></span>
+              <span>{t('dash.lowStock')} <strong className="text-amber-500">{analytics.lowStockItemCount}</strong></span>
             </div>
           </div>
         </div>
@@ -237,7 +240,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="lg:col-span-2 p-6 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-4">
           <h3 className="font-serif text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Layers className="w-4 h-4 text-roseGold" />
-            Revenue by Discipline
+            {t('dash.byCategory')}
           </h3>
 
           <div className="space-y-4 pt-1">
@@ -265,10 +268,10 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="p-6 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-4">
         <div>
           <h3 className="font-serif text-base font-bold text-slate-900 dark:text-white">
-            High-Margin & Top Selling Formulations
+            {t('dash.topProducts')}
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Per-product profit contribution breakdown
+            {t('dash.topProductsDesc')}
           </p>
         </div>
 
@@ -276,14 +279,14 @@ export const AdminDashboardPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-2.5 px-3 rounded-l-lg">Formulation</th>
-                <th className="py-2.5 px-3">Selling Price</th>
-                <th className="py-2.5 px-3">Unit Cost</th>
-                <th className="py-2.5 px-3">Units Sold</th>
-                <th className="py-2.5 px-3">Revenue</th>
-                <th className="py-2.5 px-3">Total Cost</th>
-                <th className="py-2.5 px-3">Net Profit</th>
-                <th className="py-2.5 px-3 rounded-r-lg">Margin</th>
+                <th className="py-2.5 px-3 rounded-l-lg">{t('dash.colProduct')}</th>
+                <th className="py-2.5 px-3">{t('dash.colSellingPrice')}</th>
+                <th className="py-2.5 px-3">{t('dash.colUnitCost')}</th>
+                <th className="py-2.5 px-3">{t('dash.colUnitsSold')}</th>
+                <th className="py-2.5 px-3">{t('dash.revenue')}</th>
+                <th className="py-2.5 px-3">{t('dash.colTotalCost')}</th>
+                <th className="py-2.5 px-3">{t('dash.netProfit')}</th>
+                <th className="py-2.5 px-3 rounded-r-lg">{t('dash.colMargin')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">

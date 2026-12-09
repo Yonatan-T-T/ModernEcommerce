@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<IFileStorageService, FileStorageService>();
         services.AddScoped<ILlmRecommendationClient, GeminiRecommendationClient>();
         services.AddSingleton<ITokenRevocationService, TokenRevocationService>();
+        services.AddScoped<UserAccessValidator>();
 
         services.AddSingleton(new StoreShippingSettings
         {

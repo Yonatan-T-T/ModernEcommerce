@@ -43,3 +43,12 @@ public class StoreShippingSettings
     public decimal FreeShippingThreshold { get; set; } = 10000m;
     public decimal StandardShippingFee { get; set; } = 400m;
 }
+
+/// <summary>Normalises client-supplied paging so a request can't ask for every row at once.</summary>
+public static class Paging
+{
+    public const int MaxPageSize = 100;
+
+    public static (int PageIndex, int PageSize) Normalize(int pageIndex, int pageSize) =>
+        (Math.Max(1, pageIndex), Math.Clamp(pageSize, 1, MaxPageSize));
+}

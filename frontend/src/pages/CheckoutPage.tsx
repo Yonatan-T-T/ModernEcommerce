@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { shouldRotateRequestId } from '@/utils/requestId';
 import { useNavigate, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store/store';
@@ -39,14 +40,15 @@ export const CheckoutPage: React.FC = () => {
     customerName: user?.fullName || '',
     customerEmail: user?.email || '',
     customerPhone: user?.phoneNumber || '',
-    streetAddress: 'Cameroon Street, Bole Medhanialem',
-    apartment: 'Floor 3, Suite 302',
+    // Address fields start empty: pre-filled sample values could be submitted as a real delivery address.
+    streetAddress: '',
+    apartment: '',
     city: 'Addis Ababa',
-    state: 'Bole Sub-City',
-    postalCode: '1000',
+    state: '', // sub-city / woreda
+    postalCode: '',
     country: 'Ethiopia',
     paymentMethod: 'Telebirr',
-    walletPhone: user?.phoneNumber || '+251 91 123 4567',
+    walletPhone: user?.phoneNumber || '',
     chapaChannel: 'telebirr',
     notes: '',
   });
@@ -60,7 +62,7 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
         <h2 className="font-serif text-2xl font-semibold text-charcoal-900 dark:text-white">Your bag is empty</h2>
-        <p className="text-xs text-charcoal-500 dark:text-lumina-400">Please add products to your bag before checking out.</p>
+        <p className="text-xs text-charcoal-500 dark:text-lumina-400">Please add products to your cart before checking out.</p>
         <Link to="/shop" className="inline-block mt-4 px-6 py-2.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 rounded-full text-xs font-semibold uppercase hover:bg-roseGold transition-colors">
           Go to Shop
         </Link>
@@ -109,7 +111,7 @@ export const CheckoutPage: React.FC = () => {
       dispatch(clearCart());
       navigate(`/order-confirmation/${order.orderNumber}`);
     } catch (err: any) {
-      clientRequestIdRef.current = crypto.randomUUID();
+      if (shouldRotateRequestId(err)) clientRequestIdRef.current = crypto.randomUUID();
       setError(
         err.response?.data?.message ||
         err.response?.data?.errors?.[0] ||
@@ -174,7 +176,7 @@ export const CheckoutPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                    Email Address (for order tracking) *
+                    {t('checkout.email')}
                   </label>
                   <input
                     type="email"
@@ -189,7 +191,7 @@ export const CheckoutPage: React.FC = () => {
 
                 <div className="sm:col-span-2">
                   <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                    Mobile Phone *
+                    {t('checkout.phone')}
                   </label>
                   <input
                     type="tel"
@@ -197,7 +199,7 @@ export const CheckoutPage: React.FC = () => {
                     value={formData.customerPhone}
                     onChange={handleInputChange}
                     required
-                    placeholder="+251 91 123 4567"
+                    placeholder="+251 9..."
                     className="w-full px-3.5 py-2.5 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                   />
                 </div>
@@ -224,7 +226,7 @@ export const CheckoutPage: React.FC = () => {
                     value={formData.streetAddress}
                     onChange={handleInputChange}
                     required
-                    placeholder="742 Evergreen Terrace"
+                    placeholder={t('checkout.streetPlaceholder')}
                     className="w-full px-3.5 py-2.5 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                   />
                 </div>
@@ -232,20 +234,20 @@ export const CheckoutPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                      Suite / Apt
+                      {t('checkout.apt')}
                     </label>
                     <input
                       type="text"
                       name="apartment"
                       value={formData.apartment}
                       onChange={handleInputChange}
-                      placeholder="Apt 4B"
+                      placeholder={t('checkout.aptPlaceholder')}
                       className="w-full px-3.5 py-2.5 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                      City *
+                      {t('checkout.city')}
                     </label>
                     <input
                       type="text"
@@ -253,21 +255,21 @@ export const CheckoutPage: React.FC = () => {
                       value={formData.city}
                       onChange={handleInputChange}
                       required
-                      placeholder="Beverly Hills"
+                      placeholder={t('checkout.cityPlaceholder')}
                       className="w-full px-3.5 py-2.5 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                      State / Postal Code *
+                      {t('checkout.subcity')}
                     </label>
                     <input
                       type="text"
-                      name="postalCode"
-                      value={formData.postalCode}
+                      name="state"
+                      value={formData.state}
                       onChange={handleInputChange}
                       required
-                      placeholder="CA 90210"
+                      placeholder={t('checkout.subcityPlaceholder')}
                       className="w-full px-3.5 py-2.5 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                     />
                   </div>
@@ -275,14 +277,14 @@ export const CheckoutPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-medium text-charcoal-700 dark:text-lumina-300 mb-1">
-                    Special Gifting / Delivery Instructions
+                    {t('checkout.notes')}
                   </label>
                   <textarea
                     name="notes"
                     value={formData.notes}
                     onChange={handleInputChange}
                     rows={2}
-                    placeholder="e.g. Leave with building concierge, gift wrapped..."
+                    placeholder={t('checkout.notesPlaceholder')}
                     className="w-full px-3.5 py-2 text-xs bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200 dark:border-charcoal-700 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                   />
                 </div>
@@ -386,13 +388,12 @@ export const CheckoutPage: React.FC = () => {
                       name="walletPhone"
                       value={formData.walletPhone}
                       onChange={handleInputChange}
-                      required
-                      placeholder="+251 91 123 4567"
+                      placeholder="+251 9..."
                       className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-charcoal-900 border border-[#0095DA]/30 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-[#0095DA] font-mono"
                     />
                   </div>
                   <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">
-                    A Telebirr PIN prompt will be pushed to your phone upon clicking Complete Order.
+                    {t('checkout.paymentNotCollected')}
                   </p>
                 </div>
               )}
@@ -419,13 +420,12 @@ export const CheckoutPage: React.FC = () => {
                       name="walletPhone"
                       value={formData.walletPhone}
                       onChange={handleInputChange}
-                      required
-                      placeholder="+251 91 123 4567"
+                      placeholder="+251 9..."
                       className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-charcoal-900 border border-[#7C2182]/30 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-[#7C2182] font-mono"
                     />
                   </div>
                   <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">
-                    Instant merchant verification via CBE Birr Mobile App or *847#.
+                    {t('checkout.paymentNotCollected')}
                   </p>
                 </div>
               )}
@@ -466,7 +466,7 @@ export const CheckoutPage: React.FC = () => {
                     ))}
                   </div>
                   <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">
-                    Pay securely in ETB via Chapa with Telebirr, CBE, Awash, Abyssinia, M-Pesa, or local cards.
+                    {t('checkout.paymentNotCollected')}
                   </p>
                 </div>
               )}
@@ -493,8 +493,7 @@ export const CheckoutPage: React.FC = () => {
                       name="walletPhone"
                       value={formData.walletPhone}
                       onChange={handleInputChange}
-                      required
-                      placeholder="+251 91 123 4567"
+                      placeholder="+251 9..."
                       className="w-full px-3.5 py-2.5 text-xs bg-white dark:bg-charcoal-900 border border-amber-500/30 text-charcoal-900 dark:text-white rounded-xl focus:outline-none focus:border-amber-500 font-mono"
                     />
                   </div>

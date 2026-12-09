@@ -105,6 +105,15 @@ public static class DbInitializer
             );
         ");
 
+        // Query indexes (also in the EF model) for databases created before they existed.
+        await EnsureIndexAsync(context, "IX_Orders_CreatedAt", "Orders", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Orders_Status", "Orders", "Status");
+        await EnsureIndexAsync(context, "IX_Orders_SalesChannel_CreatedAt", "Orders", "SalesChannel", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Orders_CustomerEmail", "Orders", "CustomerEmail");
+        await EnsureIndexAsync(context, "IX_InventoryTransactions_ProductId_CreatedAt", "InventoryTransactions", "ProductId", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Reviews_ProductId_IsApproved", "Reviews", "ProductId", "IsApproved");
+        await EnsureIndexAsync(context, "IX_StockVerifications_Status_SubmittedAt", "StockVerifications", "Status", "SubmittedAt");
+
         if (!options.SeedDemoData)
         {
             await EnsureBootstrapAdminAsync(context, passwordHasher, logger, options);
@@ -807,6 +816,21 @@ public static class DbInitializer
         }
     }
 
+    /// <summary>Adds a (non-unique) index to databases created before the index existed in the model.</summary>
+    private static async Task EnsureIndexAsync(ApplicationDbContext context, string indexName, string tableName, params string[] columns)
+    {
+        foreach (var identifier in columns.Append(indexName).Append(tableName))
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(identifier, "^[A-Za-z_][A-Za-z0-9_]*$"))
+                throw new ArgumentException("Invalid SQL identifier.");
+        }
+
+        // Identifiers can't be SQL parameters; they are validated above against a strict pattern.
+        var columnList = string.Join(", ", columns.Select(c => $"\"{c}\""));
+        var sql = $"CREATE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" ({columnList});";
+        await context.Database.ExecuteSqlRawAsync(sql);
+    }
+
     /// <summary>
     /// Adds a unique index to databases created before the index existed in the model.
     /// If existing rows already violate it, the index is skipped with a warning (no data is changed).
@@ -821,8 +845,9 @@ public static class DbInitializer
 
         try
         {
-            await context.Database.ExecuteSqlRawAsync(
-                $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");");
+            // Identifiers can't be SQL parameters; they are validated above against a strict pattern.
+            var sql = $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");";
+            await context.Database.ExecuteSqlRawAsync(sql);
         }
         catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // SQLITE_CONSTRAINT: duplicates already present
         {

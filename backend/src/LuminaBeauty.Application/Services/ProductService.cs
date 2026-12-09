@@ -110,8 +110,7 @@ public class ProductService : IProductService
             _ => query.OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt)
         };
 
-        var pageIndex = Math.Max(1, filter.PageIndex);
-        var pageSize = Math.Max(1, filter.PageSize);
+        var (pageIndex, pageSize) = Paging.Normalize(filter.PageIndex, filter.PageSize);
 
         var totalCount = await query.CountAsync();
         var items = await query
@@ -369,7 +368,8 @@ public class ProductService : IProductService
         product.SkinType = request.SkinType;
         product.Ingredients = request.Ingredients;
         product.HowToUse = request.HowToUse;
-        product.StockQuantity = request.StockQuantity;
+        // StockQuantity is intentionally not taken from the form: the form's value is stale as soon as
+        // anything sells. Stock changes go through InventoryService.AdjustStockAsync (atomic + audited).
         product.LowStockThreshold = request.LowStockThreshold;
         product.IsActive = request.IsActive;
         product.IsFeatured = request.IsFeatured;
@@ -391,28 +391,82 @@ public class ProductService : IProductService
             }
         }
 
+        var newVariants = new List<ProductVariant>();
         if (request.Variants != null)
         {
-            _context.ProductVariants.RemoveRange(product.Variants);
+            var unmatched = product.Variants.ToList();
             foreach (var v in request.Variants)
             {
-                product.Variants.Add(new ProductVariant
+                var sku = v.Sku.Trim().ToUpperInvariant();
+                // Match by id when the client sends it, otherwise by SKU, so variant ids (and the order,
+                // stock and cart history that reference them) survive an edit.
+                var existing = v.Id.HasValue && v.Id.Value > 0
+                    ? unmatched.FirstOrDefault(x => x.Id == v.Id.Value)
+                    : unmatched.FirstOrDefault(x => string.Equals(x.Sku, sku, StringComparison.OrdinalIgnoreCase));
+
+                var target = existing ?? new ProductVariant { StockQuantity = Math.Max(0, v.StockQuantity) };
+                target.Sku = sku;
+                target.VariantName = v.VariantName.Trim();
+                target.Size = v.Size;
+                target.Shade = v.Shade;
+                target.ShadeColorHex = v.ShadeColorHex;
+                target.Price = v.Price > 0 ? v.Price : request.Price;
+                target.CostPrice = v.CostPrice > 0 ? v.CostPrice : request.CostPrice;
+                target.WeightGrams = v.WeightGrams;
+                target.IsActive = v.IsActive;
+
+                if (existing != null)
                 {
-                    Sku = v.Sku.Trim().ToUpperInvariant(),
-                    VariantName = v.VariantName.Trim(),
-                    Size = v.Size,
-                    Shade = v.Shade,
-                    ShadeColorHex = v.ShadeColorHex,
-                    Price = v.Price > 0 ? v.Price : request.Price,
-                    CostPrice = v.CostPrice > 0 ? v.CostPrice : request.CostPrice,
-                    WeightGrams = v.WeightGrams,
-                    StockQuantity = v.StockQuantity,
-                    IsActive = v.IsActive
-                });
+                    unmatched.Remove(existing); // stock of an existing variant is never taken from the form
+                }
+                else
+                {
+                    product.Variants.Add(target);
+                    newVariants.Add(target);
+                }
+            }
+
+            // Variants dropped from the form: keep (deactivated) anything with history, delete the rest.
+            foreach (var removed in unmatched)
+            {
+                var hasHistory =
+                    await _context.OrderItems.AnyAsync(i => i.ProductVariantId == removed.Id) ||
+                    await _context.InventoryTransactions.AnyAsync(t => t.ProductVariantId == removed.Id) ||
+                    await _context.StockVerifications.AnyAsync(s => s.ProductVariantId == removed.Id);
+                if (hasHistory)
+                {
+                    removed.IsActive = false;
+                }
+                else
+                {
+                    _context.CartItems.RemoveRange(_context.CartItems.Where(c => c.ProductVariantId == removed.Id));
+                    _context.ProductVariants.Remove(removed);
+                }
             }
         }
 
         await _context.SaveChangesAsync();
+
+        // Initial stock of variants added during an edit enters the audit trail.
+        foreach (var added in newVariants.Where(v => v.StockQuantity > 0))
+        {
+            _context.InventoryTransactions.Add(new InventoryTransaction
+            {
+                ProductId = product.Id,
+                ProductVariantId = added.Id,
+                TransactionType = InventoryTransactionType.Restock,
+                QuantityChange = added.StockQuantity,
+                QuantityAfter = added.StockQuantity,
+                Reason = $"Initial stock for new variant '{added.VariantName}'",
+                PerformedByName = "Admin",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+        if (newVariants.Count > 0)
+        {
+            await _context.SaveChangesAsync();
+        }
+
         return await GetProductByIdAsync(product.Id);
     }
 
@@ -421,6 +475,16 @@ public class ProductService : IProductService
         var product = await _context.Products.FindAsync(id);
         if (product == null)
             return Result<bool>.Failure("Product not found.");
+
+        // Deleting would erase (cascade) the stock audit trail, or fail on order history.
+        var hasHistory =
+            await _context.OrderItems.AnyAsync(i => i.ProductId == id) ||
+            await _context.InventoryTransactions.AnyAsync(t => t.ProductId == id);
+        if (hasHistory)
+        {
+            return Result<bool>.Failure(
+                "This product has sales or stock history and can't be deleted. Deactivate it instead to hide it from the store.");
+        }
 
         _context.Products.Remove(product);
         await _context.SaveChangesAsync();

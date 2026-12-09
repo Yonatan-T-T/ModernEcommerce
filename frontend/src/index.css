@@ -66,3 +66,12 @@
 .animate-scale-in {
   animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Amharic (Ethiopic script) needs more size than Latin text to stay legible:
+   raise the tiny utility sizes to 12px when the page language is Amharic. */
+:lang(am) .text-\[9px\],
+:lang(am) .text-\[10px\],
+:lang(am) .text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.5;
+}

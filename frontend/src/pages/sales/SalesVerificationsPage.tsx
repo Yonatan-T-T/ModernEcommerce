@@ -5,6 +5,7 @@ import { fetchStockVerifications, reviewStockVerification } from '@/api/queries'
 import { StockVerification } from '@/types';
 import { formatPrice } from '@/utils/cn';
 import { showToast } from '@/store/slices/toastSlice';
+import { useTranslation } from '@/i18n/translations';
 import {
   CheckCircle2,
   XCircle,
@@ -16,6 +17,7 @@ import {
 
 export const SalesVerificationsPage: React.FC = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const [statusFilter, setStatusFilter] = useState<number | undefined>(0); // Default: Pending
@@ -42,8 +44,8 @@ export const SalesVerificationsPage: React.FC = () => {
         showToast({
           message:
             updated.status === 1
-              ? `Verified & accepted "${updated.productName}".`
-              : `Denied "${updated.productName}" with comment.`,
+              ? `${t('ver.toastAccepted')}: "${updated.productName}"`
+              : `${t('ver.toastDenied')}: "${updated.productName}"`,
           type: updated.status === 1 ? 'success' : 'info',
         })
       );
@@ -51,7 +53,7 @@ export const SalesVerificationsPage: React.FC = () => {
     onError: (err: any) => {
       dispatch(
         showToast({
-          message: err.response?.data?.message || 'Failed to submit verification.',
+          message: err.response?.data?.message || t('ver.toastError'),
           type: 'error',
         })
       );
@@ -83,23 +85,22 @@ export const SalesVerificationsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-emerald-600 dark:text-emerald-400">
-            Incoming Stock &amp; Catalog Audit
+            {t('ver.eyebrow')}
           </span>
           <h1 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            Verify New Products &amp; Restocks
+            {t('ver.title')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Inspect quantities, SKUs, and prices added or restocked by Admin. Accept if accurate, or
-            deny with a comment if anything is wrong.
+            {t('ver.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center gap-1.5 bg-white dark:bg-[#141418] p-1 rounded-xl border border-slate-200 dark:border-white/10">
           {[
-            { label: 'Pending', value: 0 },
-            { label: 'Accepted', value: 1 },
-            { label: 'Denied', value: 2 },
-            { label: 'All', value: undefined },
+            { label: t('ver.tabPending'), value: 0 },
+            { label: t('ver.tabAccepted'), value: 1 },
+            { label: t('ver.tabDenied'), value: 2 },
+            { label: t('ver.tabAll'), value: undefined },
           ].map((tab) => (
             <button
               key={tab.label}
@@ -129,11 +130,10 @@ export const SalesVerificationsPage: React.FC = () => {
         <div className="p-12 text-center bg-white dark:bg-[#141418] rounded-2xl border border-slate-200/80 dark:border-white/10">
           <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2 opacity-70" />
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-            No stock entries in this view.
+            {t('ver.emptyTitle')}
           </p>
           <p className="text-xs text-slate-400 mt-1">
-            When an Admin adds a new product or restocks inventory, it will appear here for your
-            review.
+            {t('ver.emptyDesc')}
           </p>
         </div>
       ) : (
@@ -157,24 +157,24 @@ export const SalesVerificationsPage: React.FC = () => {
                     ) : (
                       <RefreshCw className="w-3 h-3" />
                     )}
-                    {item.verificationType === 'NewProduct' ? 'New Product' : 'Restock'}
+                    {item.verificationType === 'NewProduct' ? t('ver.newProduct') : t('ver.restock')}
                   </span>
 
                   <span className="text-[11px] font-mono text-slate-400">SKU: {item.sku}</span>
 
                   {item.status === 0 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
-                      <Clock className="w-3 h-3" /> Pending Review
+                      <Clock className="w-3 h-3" /> {t('ver.pendingReview')}
                     </span>
                   )}
                   {item.status === 1 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="w-3 h-3" /> Accepted
+                      <CheckCircle2 className="w-3 h-3" /> {t('ver.tabAccepted')}
                     </span>
                   )}
                   {item.status === 2 && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/15 text-red-500">
-                      <XCircle className="w-3 h-3" /> Denied
+                      <XCircle className="w-3 h-3" /> {t('ver.tabDenied')}
                     </span>
                   )}
                 </div>
@@ -190,24 +190,24 @@ export const SalesVerificationsPage: React.FC = () => {
                   </h3>
                   <div className="flex flex-wrap gap-x-5 gap-y-1 mt-1.5 text-xs text-slate-600 dark:text-slate-300">
                     <span>
-                      Selling Price:{' '}
+                      {t('ver.sellingPrice')}{' '}
                       <strong className="text-emerald-600 dark:text-emerald-400">
                         {formatPrice(item.sellingPrice)}
                       </strong>
                     </span>
                     <span>
-                      Quantity Added: <strong>+{item.quantitySubmitted}</strong>
+                      {t('ver.quantityAdded')} <strong>+{item.quantitySubmitted}</strong>
                     </span>
                     <span>
-                      Stock: {item.previousStock} &rarr; <strong>{item.newStock}</strong>
+                      {t('ver.stock')} {item.previousStock} &rarr; <strong>{item.newStock}</strong>
                     </span>
                     <span className="text-slate-400">
-                      By {item.submittedByName} • {new Date(item.submittedAt).toLocaleString()}
+                      {t('ver.addedBy')} {item.submittedByName} • {new Date(item.submittedAt).toLocaleString()}
                     </span>
                   </div>
                   {item.adminNotes && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      Admin Note: <em>{item.adminNotes}</em>
+                      {t('ver.adminNote')} <em>{item.adminNotes}</em>
                     </p>
                   )}
                 </div>
@@ -240,7 +240,7 @@ export const SalesVerificationsPage: React.FC = () => {
                     className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Accept</span>
+                    <span>{t('ver.accept')}</span>
                   </button>
                   <button
                     type="button"
@@ -251,7 +251,7 @@ export const SalesVerificationsPage: React.FC = () => {
                     className="px-4 py-2 rounded-xl bg-red-500/10 hover:bg-red-500 text-red-600 hover:text-white border border-red-500/20 text-xs font-semibold flex items-center gap-1.5 transition-colors"
                   >
                     <XCircle className="w-4 h-4" />
-                    <span>Deny</span>
+                    <span>{t('ver.deny')}</span>
                   </button>
                 </div>
               )}
@@ -272,18 +272,17 @@ export const SalesVerificationsPage: React.FC = () => {
             className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
           >
             <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-              Confirm Stock Acceptance
+              {t('ver.acceptTitle')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Confirm that <strong>{acceptTarget.productName}</strong> (+
-              {acceptTarget.quantitySubmitted} units, price {formatPrice(acceptTarget.sellingPrice)}
-              ) matches physical stock and pricing.
+              {t('ver.acceptDesc')} <strong>{acceptTarget.productName}</strong> (+{acceptTarget.quantitySubmitted}{' '}
+              {t('ver.units')}, {t('ver.price')} {formatPrice(acceptTarget.sellingPrice)})
             </p>
             <textarea
               rows={2}
               value={acceptComment}
               onChange={(e) => setAcceptComment(e.target.value)}
-              placeholder="Optional note (e.g. Counted and shelved)"
+              placeholder={t('ver.acceptPlaceholder')}
               className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
             />
             <div className="flex justify-end gap-2">
@@ -292,14 +291,14 @@ export const SalesVerificationsPage: React.FC = () => {
                 onClick={() => setAcceptTarget(null)}
                 className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-white/10"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={reviewMutation.isPending}
                 className="px-5 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50"
               >
-                Confirm Accept
+                {t('ver.confirmAccept')}
               </button>
             </div>
           </form>
@@ -318,18 +317,17 @@ export const SalesVerificationsPage: React.FC = () => {
             className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
           >
             <h3 className="font-serif text-lg font-bold text-red-600 dark:text-red-400">
-              Deny Stock / Product Entry
+              {t('ver.denyTitle')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Explain what is wrong with <strong>{denyTarget.productName}</strong> (e.g. wrong
-              quantity counted, wrong price, wrong SKU). Admin will see your comment.
+              {t('ver.denyBefore')} <strong>{denyTarget.productName}</strong> {t('ver.denyAfter')}
             </p>
             <textarea
               rows={3}
               required
               value={denyComment}
               onChange={(e) => setDenyComment(e.target.value)}
-              placeholder="e.g. Only 8 bottles arrived instead of 12, and price tag says 1,450."
+              placeholder={t('ver.denyPlaceholder')}
               className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
             />
             <div className="flex justify-end gap-2">
@@ -338,14 +336,14 @@ export const SalesVerificationsPage: React.FC = () => {
                 onClick={() => setDenyTarget(null)}
                 className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-white/10"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={!denyComment.trim() || reviewMutation.isPending}
                 className="px-5 py-2 text-xs font-semibold rounded-xl bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
               >
-                Submit Denial
+                {t('ver.submitDeny')}
               </button>
             </div>
           </form>

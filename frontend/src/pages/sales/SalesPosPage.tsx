@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { shouldRotateRequestId } from '@/utils/requestId';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import {
@@ -10,6 +11,7 @@ import {
 import { Product, ProductVariant, Order } from '@/types';
 import { formatPrice } from '@/utils/cn';
 import { showToast } from '@/store/slices/toastSlice';
+import { useTranslation } from '@/i18n/translations';
 import {
   Search,
   Plus,
@@ -42,6 +44,7 @@ interface PosCartItem {
 
 export const SalesPosPage: React.FC = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState('');
@@ -96,7 +99,7 @@ export const SalesPosPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-inventory-overview'] });
       dispatch(
         showToast({
-          message: `In-store sale ${order.orderNumber} recorded (${formatPrice(order.totalAmount)})`,
+          message: `${t('pos.toastRecorded')}: ${order.orderNumber} (${formatPrice(order.totalAmount)})`,
           type: 'success',
         })
       );
@@ -104,7 +107,7 @@ export const SalesPosPage: React.FC = () => {
     onError: (err: any) => {
       dispatch(
         showToast({
-          message: err.response?.data?.message || 'Failed to record in-store sale.',
+          message: err.response?.data?.message || t('pos.toastFailed'),
           type: 'error',
         })
       );
@@ -122,7 +125,7 @@ export const SalesPosPage: React.FC = () => {
     const variant = getActiveVariant(product);
     const maxStock = variant ? variant.stockQuantity : product.stockQuantity;
     if (maxStock <= 0) {
-      dispatch(showToast({ message: `${product.name} is out of stock.`, type: 'error' }));
+      dispatch(showToast({ message: `${product.name} ${t('pos.toastOutOfStock')}`, type: 'error' }));
       return;
     }
 
@@ -136,7 +139,7 @@ export const SalesPosPage: React.FC = () => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
         if (existing.quantity >= maxStock) {
-          dispatch(showToast({ message: `Only ${maxStock} units available in stock.`, type: 'info' }));
+          dispatch(showToast({ message: t('pos.toastOnlyUnits').replace('{n}', String(maxStock)), type: 'info' }));
           return prev;
         }
         return prev.map((i) => (i.key === key ? { ...i, quantity: i.quantity + 1 } : i));
@@ -168,7 +171,7 @@ export const SalesPosPage: React.FC = () => {
           const nextQty = item.quantity + delta;
           if (nextQty <= 0) return null;
           if (nextQty > item.maxStock) {
-            dispatch(showToast({ message: `Max stock (${item.maxStock}) reached.`, type: 'info' }));
+            dispatch(showToast({ message: t('pos.toastMaxStock').replace('{n}', String(item.maxStock)), type: 'info' }));
             return item;
           }
           return { ...item, quantity: nextQty };
@@ -191,14 +194,14 @@ export const SalesPosPage: React.FC = () => {
       if (res.isValid) {
         setDiscountAmount(res.discountAmount);
         setAppliedCoupon(res.code || couponCode.trim().toUpperCase());
-        dispatch(showToast({ message: `Promo ${res.code} applied!`, type: 'success' }));
+        dispatch(showToast({ message: t('pos.toastPromoApplied').replace('{code}', res.code ?? ''), type: 'success' }));
       } else {
         setDiscountAmount(0);
         setAppliedCoupon(undefined);
         dispatch(showToast({ message: res.message || 'Invalid promo code.', type: 'error' }));
       }
     } catch {
-      dispatch(showToast({ message: 'Could not validate promo code.', type: 'error' }));
+      dispatch(showToast({ message: t('pos.toastPromoError'), type: 'error' }));
     }
   };
 
@@ -240,8 +243,8 @@ export const SalesPosPage: React.FC = () => {
           clientRequestIdRef.current = crypto.randomUUID();
           setIsConfirmModalOpen(false);
         },
-        onError: () => {
-          clientRequestIdRef.current = crypto.randomUUID();
+        onError: (err: any) => {
+          if (shouldRotateRequestId(err)) clientRequestIdRef.current = crypto.randomUUID();
         },
         onSettled: () => {
           isSubmittingRef.current = false;
@@ -254,13 +257,13 @@ export const SalesPosPage: React.FC = () => {
     <div className="space-y-8">
       <div>
         <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-emerald-600 dark:text-emerald-400">
-          In-Store Point of Sale
+          {t('pos.eyebrow')}
         </span>
         <h1 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-          Product Prices &amp; In-Person Sales
+          {t('pos.title')}
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          View current retail prices and stock, and record purchases made in person at the boutique.
+          {t('pos.subtitle')}
         </p>
       </div>
 
@@ -270,11 +273,11 @@ export const SalesPosPage: React.FC = () => {
             <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                Sale Recorded: <span className="font-mono">{lastReceipt.orderNumber}</span>
+                {t('pos.saleRecorded')} <span className="font-mono">{lastReceipt.orderNumber}</span>
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Total: <strong>{formatPrice(lastReceipt.totalAmount)}</strong> • Paid via{' '}
-                {lastReceipt.paymentMethod} • {lastReceipt.items.reduce((s, i) => s + i.quantity, 0)} item(s)
+                {t('pos.total')}: <strong>{formatPrice(lastReceipt.totalAmount)}</strong> • {t('pos.paidWith')}{' '}
+                {lastReceipt.paymentMethod} • {lastReceipt.items.reduce((s, i) => s + i.quantity, 0)} {t('pos.items')}
               </p>
             </div>
           </div>
@@ -282,7 +285,7 @@ export const SalesPosPage: React.FC = () => {
             onClick={() => setLastReceipt(null)}
             className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline self-end sm:self-center"
           >
-            Dismiss
+            {t('pos.dismiss')}
           </button>
         </div>
       )}
@@ -296,7 +299,7 @@ export const SalesPosPage: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search products by name, SKU, or brand..."
+              placeholder={t('pos.searchPlaceholder')}
               className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/10 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
             />
           </div>
@@ -313,7 +316,7 @@ export const SalesPosPage: React.FC = () => {
           ) : products.length === 0 ? (
             <div className="p-10 text-center bg-white dark:bg-[#141418] rounded-2xl border border-slate-200 dark:border-white/10">
               <Package className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-              <p className="text-sm text-slate-500">No matching products found.</p>
+              <p className="text-sm text-slate-500">{t('pos.noProducts')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -358,7 +361,7 @@ export const SalesPosPage: React.FC = () => {
                                   : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             }`}
                           >
-                            {displayStock} in stock
+                            {displayStock} {t('pos.inStock')}
                           </span>
                         </div>
                       </div>
@@ -377,7 +380,7 @@ export const SalesPosPage: React.FC = () => {
                       >
                         {product.variants.filter((v) => v.isActive).map((v) => (
                           <option key={v.id} value={v.id}>
-                            {v.variantName} — {formatPrice(v.price)} ({v.stockQuantity} left)
+                            {v.variantName} — {formatPrice(v.price)} ({v.stockQuantity} {t('pos.left')})
                           </option>
                         ))}
                       </select>
@@ -390,7 +393,7 @@ export const SalesPosPage: React.FC = () => {
                       className="w-full py-2 px-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-emerald-600 dark:hover:bg-emerald-500 dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add to Sale</span>
+                      <span>{t('pos.addToSale')}</span>
                     </button>
                   </div>
                 );
@@ -409,17 +412,17 @@ export const SalesPosPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h2 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-                  Current Sale
+                  {t('pos.currentSale')}
                 </h2>
               </div>
               <span className="text-xs font-semibold text-slate-500">
-                {cart.reduce((s, i) => s + i.quantity, 0)} item(s)
+                {cart.reduce((s, i) => s + i.quantity, 0)} {t('pos.items')}
               </span>
             </div>
 
             {cart.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-8">
-                Select products from the left to start an in-person sale.
+                {t('pos.emptySale')}
               </p>
             ) : (
               <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
@@ -436,7 +439,7 @@ export const SalesPosPage: React.FC = () => {
                         <p className="text-[10px] text-slate-500 truncate">{item.variantName}</p>
                       )}
                       <div className="flex items-center gap-1.5 mt-1">
-                        <label className="text-[10px] text-slate-400">Unit Price:</label>
+                        <label className="text-[10px] text-slate-400">{t('pos.unitPrice')}</label>
                         <input
                           type="number"
                           min={0}
@@ -447,7 +450,7 @@ export const SalesPosPage: React.FC = () => {
                         />
                       </div>
                       <p className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                        Line Total: {formatPrice(item.unitPrice * item.quantity)}
+                        {t('pos.lineTotal')} {formatPrice(item.unitPrice * item.quantity)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
@@ -486,7 +489,7 @@ export const SalesPosPage: React.FC = () => {
                   maxLength={100}
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Buyer name (optional)"
+                  placeholder={t('pos.buyerPlaceholder')}
                   className="px-3 py-2 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
                 />
                 <input
@@ -494,20 +497,20 @@ export const SalesPosPage: React.FC = () => {
                   maxLength={30}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="Phone (optional)"
+                  placeholder={t('pos.phonePlaceholder')}
                   className="px-3 py-2 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
                 />
               </div>
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Payment Method
+                  {t('pos.paymentMethod')}
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'Cash', label: 'Cash', icon: Banknote },
-                    { id: 'Card', label: 'Card', icon: CreditCard },
-                    { id: 'MobileTransfer', label: 'Mobile', icon: Smartphone },
+                    { id: 'Cash', label: t('pos.cash'), icon: Banknote },
+                    { id: 'Card', label: t('pos.card'), icon: CreditCard },
+                    { id: 'MobileTransfer', label: t('pos.mobile'), icon: Smartphone },
                   ].map((pm) => {
                     const Icon = pm.icon;
                     const active = paymentMethod === pm.id;
@@ -532,7 +535,7 @@ export const SalesPosPage: React.FC = () => {
                 {paymentMethod === 'MobileTransfer' && (
                   <div className="mt-2 p-2.5 rounded-xl bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 space-y-2 animate-in fade-in duration-150">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      Select Mobile Provider
+                      {t('pos.selectProvider')}
                     </p>
                     <div className="grid grid-cols-3 gap-1.5">
                       {(['CBE', 'TeleBirr', 'Other'] as const).map((provider) => (
@@ -546,7 +549,7 @@ export const SalesPosPage: React.FC = () => {
                               : 'bg-white dark:bg-[#141418] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-emerald-500/50'
                           }`}
                         >
-                          {provider}
+                          {provider === 'Other' ? t('pos.other') : provider}
                         </button>
                       ))}
                     </div>
@@ -555,7 +558,7 @@ export const SalesPosPage: React.FC = () => {
                         type="text"
                         value={customMobileProvider}
                         onChange={(e) => setCustomMobileProvider(e.target.value)}
-                        placeholder="Specify provider (e.g. Awash, M-Pesa...)"
+                        placeholder={t('pos.providerPlaceholder')}
                         className="w-full px-3 py-1.5 text-xs bg-white dark:bg-[#141418] border border-slate-200 dark:border-white/10 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
                       />
                     )}
@@ -570,7 +573,7 @@ export const SalesPosPage: React.FC = () => {
                     type="text"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Promo code"
+                    placeholder={t('pos.promoPlaceholder')}
                     className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
                   />
                 </div>
@@ -579,7 +582,7 @@ export const SalesPosPage: React.FC = () => {
                   onClick={handleApplyCoupon}
                   className="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5"
                 >
-                  Apply
+                  {t('pos.apply')}
                 </button>
               </div>
 
@@ -587,24 +590,24 @@ export const SalesPosPage: React.FC = () => {
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Sale note (optional)"
+                placeholder={t('pos.notePlaceholder')}
                 className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-xl"
               />
             </div>
 
             <div className="space-y-1.5 pt-3 border-t border-slate-100 dark:border-white/10 text-xs">
               <div className="flex justify-between text-slate-500">
-                <span>Subtotal</span>
+                <span>{t('pos.subtotal')}</span>
                 <span>{formatPrice(subTotal)}</span>
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                  <span>Discount ({appliedCoupon})</span>
+                  <span>{t('pos.discount')} ({appliedCoupon})</span>
                   <span>-{formatPrice(discountAmount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-1">
-                <span>Total</span>
+                <span>{t('pos.total')}</span>
                 <span>{formatPrice(totalAmount)}</span>
               </div>
             </div>
@@ -614,7 +617,7 @@ export const SalesPosPage: React.FC = () => {
               disabled={cart.length === 0 || saleMutation.isPending}
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
             >
-              {saleMutation.isPending ? 'Recording Sale...' : 'Complete In-Store Sale'}
+              {saleMutation.isPending ? t('pos.recording') : t('pos.completeSale')}
             </button>
           </form>
         </div>
@@ -625,13 +628,13 @@ export const SalesPosPage: React.FC = () => {
         <div className="px-5 py-4 border-b border-slate-100 dark:border-white/10 flex items-center gap-2">
           <Receipt className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <h2 className="font-serif text-base font-bold text-slate-900 dark:text-white">
-            Recent In-Store Sales
+            {t('pos.recentSales')}
           </h2>
         </div>
         {/* Mobile Card View for Recent In-Store Sales */}
         <div className="md:hidden divide-y divide-slate-100 dark:divide-white/5">
           {recentSales.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">No in-store sales recorded yet.</p>
+            <p className="py-8 text-center text-xs text-slate-400">{t('pos.noSales')}</p>
           ) : (
             recentSales.map((sale) => (
               <div key={sale.id} className="p-4 space-y-1.5 text-xs">
@@ -661,19 +664,19 @@ export const SalesPosPage: React.FC = () => {
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="py-3 px-4">Sale #</th>
-                <th className="py-3 px-4">Buyer</th>
-                <th className="py-3 px-4">Items</th>
-                <th className="py-3 px-4">Payment</th>
-                <th className="py-3 px-4">Recorded By</th>
-                <th className="py-3 px-4 text-right">Total</th>
+                <th className="py-3 px-4">{t('pos.colSale')}</th>
+                <th className="py-3 px-4">{t('pos.colBuyer')}</th>
+                <th className="py-3 px-4">{t('pos.colItems')}</th>
+                <th className="py-3 px-4">{t('pos.colPayment')}</th>
+                <th className="py-3 px-4">{t('pos.colRecordedBy')}</th>
+                <th className="py-3 px-4 text-right">{t('pos.total')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {recentSales.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-slate-400">
-                    No in-store sales recorded yet.
+                    {t('pos.noSales')}
                   </td>
                 </tr>
               ) : (
@@ -693,7 +696,7 @@ export const SalesPosPage: React.FC = () => {
                         {sale.paymentMethod}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-500">{sale.recordedByName || 'Staff'}</td>
+                    <td className="py-3 px-4 text-slate-500">{sale.recordedByName || t('pos.staff')}</td>
                     <td className="py-3 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">
                       {formatPrice(sale.totalAmount)}
                     </td>
@@ -717,9 +720,9 @@ export const SalesPosPage: React.FC = () => {
           >
             <span className="flex items-center gap-2">
               <ShoppingBag className="w-4 h-4" />
-              <span>{cart.reduce((s, i) => s + i.quantity, 0)} item(s) in sale</span>
+              <span>{cart.reduce((s, i) => s + i.quantity, 0)} {t('pos.itemsInSale')}</span>
             </span>
-            <span>{formatPrice(totalAmount)} • Go to Register</span>
+            <span>{formatPrice(totalAmount)} • {t('pos.goToRegister')}</span>
           </button>
         </div>
       )}
@@ -735,10 +738,10 @@ export const SalesPosPage: React.FC = () => {
             <div className="flex items-start justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div>
                 <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-                  Are you sure you want to complete this sale?
+                  {t('pos.confirmTitle')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Please review the details below before recording the in-store purchase.
+                  {t('pos.confirmDesc')}
                 </p>
               </div>
               <button
@@ -754,32 +757,32 @@ export const SalesPosPage: React.FC = () => {
             {/* Customer & Payment Details */}
             <div className="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-white/5 p-3.5 rounded-xl text-xs">
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-400">Buyer Name</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400">{t('pos.buyerName')}</p>
                 <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
-                  {customerName.trim() || 'Walk-in Customer'}
+                  {customerName.trim() || t('pos.walkIn')}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-400">Phone</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400">{t('pos.phone')}</p>
                 <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                   {customerPhone.trim() || '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-400">Payment Method</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400">{t('pos.paymentMethod')}</p>
                 <p className="font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {resolvedPaymentMethod}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase font-bold text-slate-400">Promo Code</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400">{t('pos.promoCode')}</p>
                 <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
-                  {appliedCoupon || 'None'}
+                  {appliedCoupon || t('pos.none')}
                 </p>
               </div>
               {notes.trim() && (
                 <div className="col-span-2 pt-1 border-t border-slate-200/70 dark:border-white/10">
-                  <p className="text-[10px] uppercase font-bold text-slate-400">Sale Note</p>
+                  <p className="text-[10px] uppercase font-bold text-slate-400">{t('pos.saleNote')}</p>
                   <p className="text-slate-700 dark:text-slate-300 mt-0.5">{notes.trim()}</p>
                 </div>
               )}
@@ -788,7 +791,7 @@ export const SalesPosPage: React.FC = () => {
             {/* Items Summary */}
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               <p className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
-                Items ({cart.reduce((sum, i) => sum + i.quantity, 0)})
+                {t('pos.colItems')} ({cart.reduce((sum, i) => sum + i.quantity, 0)})
               </p>
               {cart.map((item) => (
                 <div
@@ -814,17 +817,17 @@ export const SalesPosPage: React.FC = () => {
             {/* Totals */}
             <div className="space-y-1.5 pt-3 border-t border-slate-100 dark:border-white/10 text-xs">
               <div className="flex justify-between text-slate-500">
-                <span>Subtotal</span>
+                <span>{t('pos.subtotal')}</span>
                 <span>{formatPrice(subTotal)}</span>
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                  <span>Discount ({appliedCoupon})</span>
+                  <span>{t('pos.discount')} ({appliedCoupon})</span>
                   <span>-{formatPrice(discountAmount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-1">
-                <span>Total to Charge</span>
+                <span>{t('pos.totalToCharge')}</span>
                 <span className="text-emerald-600 dark:text-emerald-400">
                   {formatPrice(totalAmount)}
                 </span>
@@ -838,7 +841,7 @@ export const SalesPosPage: React.FC = () => {
                 onClick={() => setIsConfirmModalOpen(false)}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
@@ -846,7 +849,7 @@ export const SalesPosPage: React.FC = () => {
                 onClick={handleConfirmSale}
                 className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
               >
-                {saleMutation.isPending ? 'Recording Sale...' : 'Confirm & Complete Sale'}
+                {saleMutation.isPending ? t('pos.recording') : t('pos.confirmComplete')}
               </button>
             </div>
           </div>

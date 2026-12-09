@@ -105,6 +105,11 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             entity.HasIndex(e => e.OrderNumber).IsUnique();
             // Idempotency key for checkout/POS submits. NULLs are allowed multiple times.
             entity.HasIndex(e => e.ClientRequestId).IsUnique();
+            // Query indexes for admin lists (newest first, by status, by channel) and coupon/customer lookups.
+            entity.HasIndex(e => e.CreatedAt);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => new { e.SalesChannel, e.CreatedAt });
+            entity.HasIndex(e => e.CustomerEmail);
 
             entity.Property(e => e.SubTotal).HasPrecision(18, 2);
             entity.Property(e => e.DiscountAmount).HasPrecision(18, 2);
@@ -141,6 +146,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         modelBuilder.Entity<InventoryTransaction>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.ProductId, e.CreatedAt });
 
             entity.HasOne(e => e.Product)
                 .WithMany(p => p.InventoryTransactions)
@@ -163,6 +169,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             entity.Property(e => e.MaxDiscountAmount).HasPrecision(18, 2);
         });
 
+        // Review
+        modelBuilder.Entity<Review>(entity =>
+        {
+            entity.HasIndex(e => new { e.ProductId, e.IsApproved });
+        });
+
         // WishlistItem
         modelBuilder.Entity<WishlistItem>(entity =>
         {
@@ -174,6 +186,7 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         modelBuilder.Entity<StockVerification>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.Status, e.SubmittedAt });
             entity.Property(e => e.SellingPrice).HasPrecision(18, 2);
 
             entity.HasOne(e => e.Product)

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { trackOrderByNumber } from '@/api/queries';
 import { formatPrice } from '@/utils/cn';
-import { useTranslation } from '@/i18n/translations';
+import { useTranslation, ORDER_STATUS_KEYS } from '@/i18n/translations';
 import {
   Package,
   Truck,
@@ -49,23 +49,23 @@ export const OrderTrackingPage: React.FC = () => {
   const currentStep = order ? (order.status === 4 ? -1 : order.status) : 0;
 
   const steps = [
-    { title: 'Order Confirmed', desc: 'Ritual registered in atelier', icon: Clock },
-    { title: 'Processing', desc: 'Hand-crafted & packed', icon: Package },
-    { title: 'In Transit', desc: 'Express dispatch with carrier', icon: Truck },
-    { title: 'Delivered', desc: 'Unveiled at your destination', icon: CheckCircle2 },
+    { title: t('tracking.step1'), desc: t('tracking.step1Desc'), icon: Clock },
+    { title: t('tracking.step2'), desc: t('tracking.step2Desc'), icon: Package },
+    { title: t('tracking.step3'), desc: t('tracking.step3Desc'), icon: Truck },
+    { title: t('tracking.step4'), desc: t('tracking.step4Desc'), icon: CheckCircle2 },
   ];
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <div className="text-center space-y-2">
         <span className="text-[10px] tracking-[0.25em] uppercase font-bold text-roseGold">
-          Concierge Delivery
+          {t('tracking.eyebrow')}
         </span>
         <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-charcoal-900 dark:text-white">
           {t('tracking.title')}
         </h1>
         <p className="text-xs text-charcoal-500 dark:text-lumina-400 max-w-sm mx-auto">
-          Enter your unique order reference to check hand-packaging status and live courier transit.
+          {t('tracking.subtitle')}
         </p>
 
         {/* Search Bar */}
@@ -114,7 +114,7 @@ export const OrderTrackingPage: React.FC = () => {
             <div>
               <span className="text-[11px] text-charcoal-400 font-mono">Reference: {order.orderNumber}</span>
               <h2 className="font-serif text-xl font-bold text-charcoal-900 dark:text-white mt-0.5">
-                Current Status: <span className="text-roseGold">{order.statusName}</span>
+                {t('tracking.currentStatus')}: <span className="text-roseGold">{t(ORDER_STATUS_KEYS[order.status] ?? 'status.pending')}</span>
               </h2>
             </div>
             <div className="flex items-center space-x-3">

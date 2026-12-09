@@ -253,7 +253,7 @@ public class OrderService : IOrderService
             CustomerPhone = request.CustomerPhone.Trim(),
             ShippingAddressJson = JsonSerializer.Serialize(request.ShippingAddress),
             Status = OrderStatus.Processing,
-            PaymentStatus = PaymentStatus.Paid, // Simulated instant payment
+            PaymentStatus = PaymentStatus.Pending, // No gateway is called; an admin marks the order Paid once money arrives
             PaymentMethod = request.PaymentMethod,
             SubTotal = subTotal,
             DiscountAmount = discountAmount,
@@ -552,6 +552,7 @@ public class OrderService : IOrderService
 
     public async Task<PagedResult<OrderDto>> GetInStoreSalesAsync(int pageIndex = 1, int pageSize = 20)
     {
+        (pageIndex, pageSize) = Paging.Normalize(pageIndex, pageSize);
         var query = _context.Orders
             .Include(o => o.Items)
             .Where(o => o.SalesChannel == "InStore")
@@ -569,6 +570,7 @@ public class OrderService : IOrderService
 
     public async Task<PagedResult<OrderDto>> GetOrdersAsync(int pageIndex = 1, int pageSize = 10, OrderStatus? status = null)
     {
+        (pageIndex, pageSize) = Paging.Normalize(pageIndex, pageSize);
         var query = _context.Orders
             .Include(o => o.Items)
             .AsNoTracking()

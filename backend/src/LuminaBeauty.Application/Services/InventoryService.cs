@@ -190,6 +190,7 @@ public class InventoryService : IInventoryService
 
     public async Task<PagedResult<InventoryTransactionDto>> GetTransactionsAsync(int pageIndex = 1, int pageSize = 20, int? productId = null)
     {
+        (pageIndex, pageSize) = Paging.Normalize(pageIndex, pageSize);
         var query = _context.InventoryTransactions
             .Include(t => t.Product)
             .Include(t => t.ProductVariant)

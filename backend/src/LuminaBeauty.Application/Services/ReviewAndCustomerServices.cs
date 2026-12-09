@@ -45,6 +45,10 @@ public class ReviewService : IReviewService
 
     public async Task<Result<ReviewDto>> AddReviewAsync(CreateReviewRequest request, int? userId = null)
     {
+        // Reviews change the public rating immediately, so only signed-in customers may post them.
+        if (!userId.HasValue)
+            return Result<ReviewDto>.Failure("Please sign in to write a review.");
+
         var product = await _context.Products
             .Include(p => p.Reviews)
             .FirstOrDefaultAsync(p => p.Id == request.ProductId);

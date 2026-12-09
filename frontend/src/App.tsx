@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
+import { useTranslation } from "@/i18n/translations";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { useIsMutating } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
@@ -133,6 +134,8 @@ export const App: React.FC = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
+  const { language } = useSelector((state: RootState) => state.language);
+  const { t } = useTranslation();
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth,
   );
@@ -198,6 +201,11 @@ export const App: React.FC = () => {
       window.removeEventListener("lumina-auth-expired", handleAuthExpired);
     };
   }, [dispatch]);
+
+  // Keep <html lang> in sync so screen readers pronounce Amharic correctly and :lang(am) styles apply
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Synchronize dark mode class on documentElement
   useEffect(() => {
@@ -309,7 +317,7 @@ export const App: React.FC = () => {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-roseGold focus:text-white focus:text-xs focus:font-bold focus:shadow-lg"
       >
-        Skip to main content
+        {t('common.skipToContent')}
       </a>
       {isOffline && (
         <div

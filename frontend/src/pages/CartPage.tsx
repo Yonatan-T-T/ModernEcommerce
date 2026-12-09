@@ -153,6 +153,7 @@ export const CartPage: React.FC = () => {
                           })
                         )
                       }
+                      aria-label="Decrease quantity"
                       className="text-charcoal-500 hover:text-charcoal-900 dark:hover:text-white px-1"
                     >
                       <Minus className="w-3 h-3" />
@@ -169,6 +170,7 @@ export const CartPage: React.FC = () => {
                         )
                       }
                       disabled={item.quantity >= item.maxStock}
+                      aria-label="Increase quantity"
                       className="text-charcoal-500 hover:text-charcoal-900 dark:hover:text-white px-1 disabled:opacity-30"
                     >
                       <Plus className="w-3 h-3" />

@@ -100,7 +100,7 @@ builder.Services.AddAuthentication(options =>
 
     options.Events = new JwtBearerEvents
     {
-        OnTokenValidated = context =>
+        OnTokenValidated = async context =>
         {
             var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
             if (!string.IsNullOrEmpty(jti))
@@ -109,9 +109,19 @@ builder.Services.AddAuthentication(options =>
                 if (revocation.IsTokenRevoked(jti))
                 {
                     context.Fail("Token has been revoked.");
+                    return;
                 }
             }
-            return Task.CompletedTask;
+
+            // Reject tokens of users who were deactivated, deleted, or given another role after login.
+            var userIdClaim = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            var roleClaim = context.Principal?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+            var accessValidator = context.HttpContext.RequestServices.GetRequiredService<UserAccessValidator>();
+            if (!int.TryParse(userIdClaim, out var userId) ||
+                !await accessValidator.IsTokenStillValidAsync(userId, roleClaim))
+            {
+                context.Fail("User account is inactive or its role has changed. Please sign in again.");
+            }
         }
     };
 });

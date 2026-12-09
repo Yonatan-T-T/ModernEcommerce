@@ -91,6 +91,8 @@ public class CreateProductRequest
 
 public class CreateVariantRequest
 {
+    /// <summary>Existing variant id when editing a product. Optional: without it the variant is matched by SKU.</summary>
+    public int? Id { get; set; }
     public string Sku { get; set; } = string.Empty;
     public string VariantName { get; set; } = string.Empty;
     public string? Size { get; set; }
