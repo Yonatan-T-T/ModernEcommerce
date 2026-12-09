@@ -81,16 +81,16 @@ public class InventoryService : IInventoryService
         if (product == null)
             return Result<bool>.Failure("Product not found.");
 
-        int totalStockBefore = product.Variants.Any()
-            ? product.Variants.Sum(v => v.StockQuantity)
-            : product.StockQuantity;
+        // Stock change, audit row and verification entry commit together.
+        await using var dbTransaction = await _context.Database.BeginTransactionAsync();
 
-        int qtyBefore = 0;
-        int qtyAfter = 0;
+        int totalStockBefore = await StockOperations.GetTotalStockAsync(_context, product.Id);
+
         string targetName = product.Name;
         string targetSku = product.Sku;
         decimal sellingPrice = product.Price;
         string? variantName = null;
+        int? variantId = null;
 
         if (request.ProductVariantId.HasValue && request.ProductVariantId.Value > 0)
         {
@@ -98,26 +98,23 @@ public class InventoryService : IInventoryService
             if (variant == null)
                 return Result<bool>.Failure("Variant not found.");
 
-            if (variant.StockQuantity + request.QuantityChange < 0)
-                return Result<bool>.Failure($"Cannot reduce stock below 0. Current stock is {variant.StockQuantity}.");
-
-            qtyBefore = variant.StockQuantity;
-            variant.StockQuantity += request.QuantityChange;
-            qtyAfter = variant.StockQuantity;
+            variantId = variant.Id;
             targetName = $"{product.Name} ({variant.VariantName})";
             targetSku = variant.Sku;
             sellingPrice = variant.Price;
             variantName = variant.VariantName;
         }
-        else
-        {
-            if (product.StockQuantity + request.QuantityChange < 0)
-                return Result<bool>.Failure($"Cannot reduce stock below 0. Current stock is {product.StockQuantity}.");
 
-            qtyBefore = product.StockQuantity;
-            product.StockQuantity += request.QuantityChange;
-            qtyAfter = product.StockQuantity;
+        // Atomic: applied relative to the current DB value, rejected if it would go below zero.
+        var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, product.Id, variantId, request.QuantityChange);
+        if (stockAfter == null)
+        {
+            var current = await StockOperations.GetCurrentStockAsync(_context, product.Id, variantId);
+            return Result<bool>.Failure($"Cannot reduce stock below 0. Current stock is {current}.");
         }
+
+        int qtyAfter = stockAfter.Value;
+        int qtyBefore = qtyAfter - request.QuantityChange;
 
         var reasonText = string.IsNullOrWhiteSpace(request.Reason) ? "Manual adjustment" : request.Reason.Trim();
         var now = DateTime.UtcNow;
@@ -125,7 +122,7 @@ public class InventoryService : IInventoryService
         var transaction = new InventoryTransaction
         {
             ProductId = product.Id,
-            ProductVariantId = request.ProductVariantId,
+            ProductVariantId = variantId,
             TransactionType = request.ReasonType,
             QuantityChange = request.QuantityChange,
             QuantityAfter = qtyAfter,
@@ -144,7 +141,7 @@ public class InventoryService : IInventoryService
             {
                 VerificationType = "Restock",
                 ProductId = product.Id,
-                ProductVariantId = request.ProductVariantId,
+                ProductVariantId = variantId,
                 ProductName = product.Name,
                 VariantName = variantName,
                 Sku = targetSku,
@@ -162,6 +159,7 @@ public class InventoryService : IInventoryService
         }
 
         await _context.SaveChangesAsync();
+        await dbTransaction.CommitAsync();
 
         if (_notificationService != null)
         {
@@ -176,9 +174,7 @@ public class InventoryService : IInventoryService
                     "/sales/verifications");
             }
 
-            int totalStockAfter = product.Variants.Any()
-                ? product.Variants.Sum(v => v.StockQuantity)
-                : product.StockQuantity;
+            int totalStockAfter = await StockOperations.GetTotalStockAsync(_context, product.Id);
 
             await _notificationService.NotifyLowStockAndCustomerInterestsAsync(
                 product.Id,

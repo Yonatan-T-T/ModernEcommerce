@@ -63,6 +63,10 @@ public class OrderService : IOrderService
             return Result<OrderDto>.Failure("Order fields cannot contain HTML or script tags.");
         }
 
+        // Everything below (stock deduction, coupon usage, order insert) commits or rolls back together.
+        // Returning early without committing disposes the transaction, which rolls back any stock already deducted.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
         {
             var existingOrder = await _context.Orders
@@ -74,8 +78,9 @@ public class OrderService : IOrderService
             }
         }
 
-        // Prevent overselling & check stock
+        // Prevent overselling: stock is deducted atomically per line (see StockOperations)
         var orderItems = new List<OrderItem>();
+        var inventorySnapshots = new List<(int ProductId, int? VariantId, int Quantity, int QtyAfter)>();
         decimal subTotal = 0;
         decimal totalCost = 0;
         int totalItems = 0;
@@ -116,28 +121,19 @@ public class OrderService : IOrderService
                     return Result<OrderDto>.Failure($"Selected variant for '{product.Name}' does not exist.");
                 }
 
-                if (variant.StockQuantity < item.Quantity)
-                {
-                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}' ({variant.VariantName}). Available: {variant.StockQuantity}, Requested: {item.Quantity}.");
-                }
-
                 unitPrice = variant.Price;
                 unitCost = variant.CostPrice;
                 variantName = variant.VariantName;
-
-                // Deduct stock from variant
-                variant.StockQuantity -= item.Quantity;
             }
-            else
+
+            var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, product.Id, variant?.Id, -item.Quantity);
+            if (stockAfter == null)
             {
-                if (product.StockQuantity < item.Quantity)
-                {
-                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}'. Available: {product.StockQuantity}, Requested: {item.Quantity}.");
-                }
-
-                // Deduct stock from product
-                product.StockQuantity -= item.Quantity;
+                var available = await StockOperations.GetCurrentStockAsync(_context, product.Id, variant?.Id);
+                var label = variant != null ? $"'{product.Name}' ({variant.VariantName})" : $"'{product.Name}'";
+                return Result<OrderDto>.Failure($"Insufficient stock for {label}. Available: {available}, Requested: {item.Quantity}.");
             }
+            inventorySnapshots.Add((product.Id, variant?.Id, item.Quantity, stockAfter.Value));
 
             subTotal += unitPrice * item.Quantity;
             totalCost += unitCost * item.Quantity;
@@ -254,28 +250,16 @@ public class OrderService : IOrderService
 
         _context.Orders.Add(order);
 
-        // Record Inventory Transactions audit trail
-        foreach (var item in orderItems)
+        // Record Inventory Transactions audit trail (QuantityAfter comes from the atomic update, not a stale read)
+        foreach (var snap in inventorySnapshots)
         {
-            int qtyAfter = 0;
-            if (item.ProductVariantId.HasValue)
-            {
-                var v = await _context.ProductVariants.FindAsync(item.ProductVariantId.Value);
-                qtyAfter = v?.StockQuantity ?? 0;
-            }
-            else
-            {
-                var p = await _context.Products.FindAsync(item.ProductId);
-                qtyAfter = p?.StockQuantity ?? 0;
-            }
-
             order.InventoryTransactions.Add(new InventoryTransaction
             {
-                ProductId = item.ProductId,
-                ProductVariantId = item.ProductVariantId,
+                ProductId = snap.ProductId,
+                ProductVariantId = snap.VariantId,
                 TransactionType = InventoryTransactionType.OrderPlacement,
-                QuantityChange = -item.Quantity,
-                QuantityAfter = qtyAfter,
+                QuantityChange = -snap.Quantity,
+                QuantityAfter = snap.QtyAfter,
                 Reason = $"Order #{orderNumber} placed",
                 PerformedByName = request.CustomerName,
                 CreatedAt = DateTime.UtcNow
@@ -283,6 +267,7 @@ public class OrderService : IOrderService
         }
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         if (_notificationService != null)
         {
@@ -311,6 +296,9 @@ public class OrderService : IOrderService
         {
             return Result<OrderDto>.Failure("Sale fields cannot contain HTML or script tags.");
         }
+
+        // Stock deduction, coupon usage and the sale insert commit or roll back together.
+        await using var transaction = await _context.Database.BeginTransactionAsync();
 
         if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
         {
@@ -353,37 +341,29 @@ public class OrderService : IOrderService
             decimal unitPrice = product.Price;
             decimal unitCost = product.CostPrice;
             string? variantName = null;
-            int qtyAfter;
+            ProductVariant? variant = null;
 
             if (item.ProductVariantId.HasValue && item.ProductVariantId.Value > 0)
             {
-                var variant = product.Variants.FirstOrDefault(v => v.Id == item.ProductVariantId.Value);
+                variant = product.Variants.FirstOrDefault(v => v.Id == item.ProductVariantId.Value);
                 if (variant == null)
                 {
                     return Result<OrderDto>.Failure($"Selected variant for '{product.Name}' does not exist.");
                 }
 
-                if (variant.StockQuantity < item.Quantity)
-                {
-                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}' ({variant.VariantName}). Available: {variant.StockQuantity}, Requested: {item.Quantity}.");
-                }
-
                 unitPrice = variant.Price;
                 unitCost = variant.CostPrice;
                 variantName = variant.VariantName;
-                variant.StockQuantity -= item.Quantity;
-                qtyAfter = variant.StockQuantity;
             }
-            else
-            {
-                if (product.StockQuantity < item.Quantity)
-                {
-                    return Result<OrderDto>.Failure($"Insufficient stock for '{product.Name}'. Available: {product.StockQuantity}, Requested: {item.Quantity}.");
-                }
 
-                product.StockQuantity -= item.Quantity;
-                qtyAfter = product.StockQuantity;
+            var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, product.Id, variant?.Id, -item.Quantity);
+            if (stockAfter == null)
+            {
+                var available = await StockOperations.GetCurrentStockAsync(_context, product.Id, variant?.Id);
+                var label = variant != null ? $"'{product.Name}' ({variant.VariantName})" : $"'{product.Name}'";
+                return Result<OrderDto>.Failure($"Insufficient stock for {label}. Available: {available}, Requested: {item.Quantity}.");
             }
+            int qtyAfter = stockAfter.Value;
 
             if (item.CustomUnitPrice.HasValue)
             {
@@ -513,6 +493,7 @@ public class OrderService : IOrderService
         }
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         if (_notificationService != null)
         {
@@ -614,50 +595,44 @@ public class OrderService : IOrderService
         if (order == null)
             return Result<OrderDto>.Failure("Order not found.");
 
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+        // Work from the current database state, not whatever this context loaded earlier.
+        await _context.Entry(order).ReloadAsync();
+
         // If order is cancelled, return stock to inventory
         if (order.Status != OrderStatus.Cancelled && request.Status == OrderStatus.Cancelled)
         {
+            // Claim the cancellation atomically: if another request cancelled this order in the
+            // meantime, zero rows match and we must not restore stock a second time.
+            var claimed = await _context.Orders
+                .Where(o => o.Id == order.Id && o.Status != OrderStatus.Cancelled)
+                .ExecuteUpdateAsync(s => s.SetProperty(o => o.Status, OrderStatus.Cancelled));
+            if (claimed == 0)
+            {
+                return Result<OrderDto>.Failure("Order was already cancelled by another request.");
+            }
+
             foreach (var item in order.Items)
             {
-                if (item.ProductVariantId.HasValue)
+                var stockAfter = await StockOperations.TryApplyDeltaAsync(_context, item.ProductId, item.ProductVariantId, item.Quantity);
+                if (stockAfter == null)
                 {
-                    var variant = await _context.ProductVariants.FindAsync(item.ProductVariantId.Value);
-                    if (variant != null)
-                    {
-                        variant.StockQuantity += item.Quantity;
-                        _context.InventoryTransactions.Add(new InventoryTransaction
-                        {
-                            ProductId = item.ProductId,
-                            ProductVariantId = item.ProductVariantId,
-                            TransactionType = InventoryTransactionType.ReturnRestock,
-                            QuantityChange = item.Quantity,
-                            QuantityAfter = variant.StockQuantity,
-                            Reason = $"Order #{order.OrderNumber} cancelled",
-                            PerformedByName = "Admin",
-                            OrderId = order.Id,
-                            CreatedAt = DateTime.UtcNow
-                        });
-                    }
+                    continue; // product/variant no longer exists; nothing to restock
                 }
-                else
+
+                _context.InventoryTransactions.Add(new InventoryTransaction
                 {
-                    var product = await _context.Products.FindAsync(item.ProductId);
-                    if (product != null)
-                    {
-                        product.StockQuantity += item.Quantity;
-                        _context.InventoryTransactions.Add(new InventoryTransaction
-                        {
-                            ProductId = item.ProductId,
-                            TransactionType = InventoryTransactionType.ReturnRestock,
-                            QuantityChange = item.Quantity,
-                            QuantityAfter = product.StockQuantity,
-                            Reason = $"Order #{order.OrderNumber} cancelled",
-                            PerformedByName = "Admin",
-                            OrderId = order.Id,
-                            CreatedAt = DateTime.UtcNow
-                        });
-                    }
-                }
+                    ProductId = item.ProductId,
+                    ProductVariantId = item.ProductVariantId,
+                    TransactionType = InventoryTransactionType.ReturnRestock,
+                    QuantityChange = item.Quantity,
+                    QuantityAfter = stockAfter.Value,
+                    Reason = $"Order #{order.OrderNumber} cancelled",
+                    PerformedByName = "Admin",
+                    OrderId = order.Id,
+                    CreatedAt = DateTime.UtcNow
+                });
             }
 
             if (!string.IsNullOrWhiteSpace(order.CouponCode))
@@ -690,6 +665,7 @@ public class OrderService : IOrderService
         order.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         if (_notificationService != null && order.UserId.HasValue)
         {
