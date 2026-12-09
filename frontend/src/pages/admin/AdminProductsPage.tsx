@@ -404,7 +404,7 @@ export const AdminProductsPage: React.FC = () => {
                   const previewCategory =
                     categories.find((c) => c.id === formData.categoryId)?.name || 'Skincare';
                   const previewBrand =
-                    brands.find((b) => b.id === formData.brandId)?.name || 'Lumina Atelier';
+                    brands.find((b) => b.id === formData.brandId)?.name || 'Brand';
                   const previewTitle = formData.name || 'Untitled Formulation';
                   const previewShort =
                     formData.shortDescription || 'Short description will appear here.';

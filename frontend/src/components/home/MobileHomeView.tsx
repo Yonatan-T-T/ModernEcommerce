@@ -258,8 +258,8 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
         </div>
         <div className="p-3 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200/70 dark:border-white/10 text-center space-y-1">
           <ShieldCheck className="w-4 h-4 text-roseGold mx-auto" />
-          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">100% Authentic</p>
-          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">Verified stock</p>
+          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">{t("home.perkTrackTitle")}</p>
+          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">{t("home.perkTrackDesc")}</p>
         </div>
         <div className="p-3 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200/70 dark:border-white/10 text-center space-y-1">
           <Star className="w-4 h-4 text-roseGold mx-auto" />

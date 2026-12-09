@@ -18,7 +18,7 @@ import {
 
 const STATUS_OPTIONS = [
   { value: 0, label: 'Pending (Awaiting fulfillment)' },
-  { value: 1, label: 'Processing (Hand-packaging in Atelier)' },
+  { value: 1, label: 'Processing (being packed)' },
   { value: 2, label: 'Shipped (In transit with courier)' },
   { value: 3, label: 'Delivered (Arrived safely)' },
   { value: 4, label: 'Cancelled (Restores stock to inventory)' },

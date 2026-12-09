@@ -82,7 +82,7 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="text-xs text-charcoal-600 dark:text-lumina-300 leading-relaxed max-w-sm">
-              Crafted in limited small-batch formulations. Lumina Beauty marries cutting-edge multi-peptide cellular science with timeless Parisian couture aesthetics for luminous, immortal skin.
+              {t("footer.aboutDesc")}
             </p>
             <div className="flex space-x-4 pt-2">
               <a href="#" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">

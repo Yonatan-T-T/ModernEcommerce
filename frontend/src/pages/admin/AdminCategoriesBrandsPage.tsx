@@ -125,7 +125,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div>
             <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">Houses</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-              Beauty Houses & Ateliers ({brands.length})
+              Brands ({brands.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Curate the partner brands and luxury houses featured in the catalog.
@@ -237,7 +237,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsBrandModalOpen(false)} />
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
-              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Beauty Brand / Atelier</h3>
+              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Brand</h3>
               <button onClick={() => setIsBrandModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
@@ -250,12 +250,12 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
                   required
-                  placeholder="e.g. Atelier Guerlain"
+                  placeholder="e.g. Guerlain"
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Atelier Bio</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Brand Description</label>
                 <textarea
                   value={brandDesc}
                   onChange={(e) => setBrandDesc(e.target.value)}

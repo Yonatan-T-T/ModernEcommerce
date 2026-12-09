@@ -137,7 +137,7 @@ export const OrderConfirmationPage: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between text-base font-bold text-charcoal-900 dark:text-white pt-2 border-t border-lumina-100 dark:border-charcoal-700">
-              <span>Total Paid</span>
+              <span>{t('checkout.totalAmount')}</span>
               <span className="text-roseGold">
                 {formatPrice(order.totalAmount)}
               </span>
@@ -151,7 +151,7 @@ export const OrderConfirmationPage: React.FC = () => {
           to={`/order-tracking/${orderNumber}`}
           className="w-full sm:w-auto px-8 py-3.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-roseGold transition-colors text-center"
         >
-          Track Live Delivery
+          {t('nav.trackOrder')}
         </Link>
         <Link
           to="/shop"

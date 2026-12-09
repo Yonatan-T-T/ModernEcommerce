@@ -29,8 +29,8 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SeoHead
-        title="Lumina Beauty | Haute Parfumerie & Botanical Skincare"
-        description="Discover pure luxury cosmetics, dermatological peptide serums, and artisanal fragrances at Lumina Beauty."
+        title="Lumina Beauty | Skincare, Makeup & Fragrance"
+        description="Skincare, makeup and fragrance from many brands at Lumina Beauty."
       />
       <MobileHomeView
         categories={categories}
@@ -93,21 +93,6 @@ export const HomePage: React.FC = () => {
               </button>
             </div>
 
-            {/* Micro stats */}
-            <div className="pt-8 grid grid-cols-3 gap-6 border-t border-lumina-200 dark:border-charcoal-800 max-w-md mx-auto lg:mx-0">
-              <div>
-                <p className="font-serif text-2xl font-bold text-charcoal-900 dark:text-white">98%</p>
-                <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">{t('home.statActives')}</p>
-              </div>
-              <div>
-                <p className="font-serif text-2xl font-bold text-charcoal-900 dark:text-white">16hr</p>
-                <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">{t('home.statWear')}</p>
-              </div>
-              <div>
-                <p className="font-serif text-2xl font-bold text-charcoal-900 dark:text-white">100%</p>
-                <p className="text-[11px] text-charcoal-500 dark:text-lumina-400">{t('home.statCruelty')}</p>
-              </div>
-            </div>
           </motion.div>
 
           {/* Hero Visual Showcase */}
@@ -129,7 +114,7 @@ export const HomePage: React.FC = () => {
               <div className="absolute bottom-6 inset-x-6 bg-white/90 dark:bg-charcoal-900/90 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold tracking-wider uppercase text-roseGold">
-                    Award Winner 2026
+                    {t('home.featuredBadge')}
                   </span>
                   <h4 className="font-serif text-sm font-semibold text-charcoal-900 dark:text-white">
                     Celestial Radiance Peptide Serum

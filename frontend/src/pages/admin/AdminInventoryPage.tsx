@@ -452,7 +452,7 @@ export const AdminInventoryPage: React.FC = () => {
                   value={reasonDesc}
                   onChange={(e) => setReasonDesc(e.target.value)}
                   required
-                  placeholder="e.g. Received Paris Atelier freight batch #402"
+                  placeholder="e.g. Received shipment from supplier, invoice #402"
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                 />
               </div>
