@@ -11,6 +11,7 @@ import {
 } from '@/api/queries';
 import { Product } from '@/types';
 import { formatPrice } from '@/utils/cn';
+import { useTranslation } from '@/i18n/translations';
 import {
   Plus,
   Search,
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 
 export const AdminProductsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState('');
@@ -80,7 +82,7 @@ export const AdminProductsPage: React.FC = () => {
     err?.response?.data?.message ||
     err?.response?.data?.errors?.[0] ||
     err?.message ||
-    'Failed to save formulation. Please try again.';
+    t('prod.saveError');
 
   // Queries
   const { data: categories = [] } = useQuery({
@@ -135,7 +137,7 @@ export const AdminProductsPage: React.FC = () => {
       alert(
         err?.response?.data?.message ||
           err?.response?.data?.errors?.[0] ||
-          'Could not delete this product.'
+          t('prod.deleteError')
       );
     },
   });
@@ -213,13 +215,13 @@ export const AdminProductsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
         <div>
           <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">
-            Catalog Administration
+            {t('prod.eyebrow')}
           </span>
           <h1 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            Product & Variant Management
+            {t('prod.title')}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Manage your cosmetic product catalog, pricing, cost of goods, and inventory allocation.
+            {t('prod.subtitle')}
           </p>
         </div>
 
@@ -228,7 +230,7 @@ export const AdminProductsPage: React.FC = () => {
           className="px-5 py-2.5 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-roseGold-dark transition-all flex items-center gap-2 shadow-sm self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Product</span>
+          <span>{t('admin.addNewFormulation')}</span>
         </button>
       </div>
 
@@ -240,7 +242,7 @@ export const AdminProductsPage: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by formulation name or SKU..."
+            placeholder={t('prod.searchPlaceholder')}
             className="w-full pl-9 pr-3 py-2 text-xs bg-white dark:bg-[#16161C] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-roseGold"
           />
         </div>
@@ -250,7 +252,7 @@ export const AdminProductsPage: React.FC = () => {
           onChange={(e) => setSelectedCategory(e.target.value ? Number(e.target.value) : undefined)}
           className="px-3 py-2 text-xs bg-white dark:bg-[#16161C] border border-slate-200 dark:border-white/10 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-none focus:border-roseGold font-medium"
         >
-          <option value="">All Categories</option>
+          <option value="">{t('prod.allCategories')}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
@@ -263,24 +265,24 @@ export const AdminProductsPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4">Product</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Selling Price</th>
-                <th className="py-3 px-4">Cost Price</th>
-                <th className="py-3 px-4">Margin</th>
-                <th className="py-3 px-4">Stock</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">{t('dash.colProduct')}</th>
+                <th className="py-3 px-4">{t('prod.colCategory')}</th>
+                <th className="py-3 px-4">{t('dash.colSellingPrice')}</th>
+                <th className="py-3 px-4">{t('prod.colCostPrice')}</th>
+                <th className="py-3 px-4">{t('dash.colMargin')}</th>
+                <th className="py-3 px-4">{t('prod.colStock')}</th>
+                <th className="py-3 px-4">{t('prod.colStatus')}</th>
+                <th className="py-3 px-4 text-right">{t('prod.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">Loading formulations...</td>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">{t('prod.loading')}</td>
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400">No formulations found.</td>
+                  <td colSpan={8} className="py-12 text-center text-slate-400">{t('prod.none')}</td>
                 </tr>
               ) : (
                 products.map((p) => {
@@ -320,25 +322,27 @@ export const AdminProductsPage: React.FC = () => {
                               : 'bg-slate-200 text-slate-600 dark:bg-white/10 dark:text-slate-400'
                           }`}
                         >
-                          {p.isActive ? 'Active' : 'Inactive'}
+                          {p.isActive ? t('prod.active') : t('prod.inactive')}
                         </button>
                       </td>
                       <td className="py-3.5 px-4 text-right space-x-2">
                         <button
                           onClick={() => openEditModal(p)}
                           className="p-1.5 text-slate-600 hover:text-roseGold dark:text-slate-400 dark:hover:text-roseGold transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-white/5"
-                          title="Edit"
+                          title={t('prod.edit')}
+                          aria-label={t('prod.edit')}
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => {
-                            if (confirm(`Are you sure you want to delete ${p.name}?`)) {
+                            if (confirm(t('prod.confirmDelete').replace('{name}', p.name))) {
                               deleteMutation.mutate(p.id);
                             }
                           }}
                           className="p-1.5 text-slate-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30"
-                          title="Delete"
+                          title={t('prod.delete')}
+                          aria-label={t('prod.delete')}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -362,14 +366,14 @@ export const AdminProductsPage: React.FC = () => {
               <div>
                 <h3 className="font-serif text-xl font-bold text-slate-900 dark:text-white">
                   {isPreviewMode
-                    ? 'Customer Storefront Preview'
+                    ? t('prod.previewTitle')
                     : editingProduct
-                    ? 'Edit Product'
-                    : 'Create New Product'}
+                    ? t('prod.editTitle')
+                    : t('prod.createTitle')}
                 </h3>
                 {isPreviewMode && (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Live preview of how this product will appear to shoppers.
+                    {t('prod.previewDesc')}
                   </p>
                 )}
               </div>
@@ -387,12 +391,12 @@ export const AdminProductsPage: React.FC = () => {
                   {isPreviewMode ? (
                     <>
                       <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Back to Editor</span>
+                      <span>{t('admin.backToEditor')}</span>
                     </>
                   ) : (
                     <>
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Preview</span>
+                      <span>{t('admin.preview')}</span>
                     </>
                   )}
                 </button>
@@ -412,12 +416,12 @@ export const AdminProductsPage: React.FC = () => {
                     formData.imageUrls[0] ||
                     'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800';
                   const previewCategory =
-                    categories.find((c) => c.id === formData.categoryId)?.name || 'Skincare';
+                    categories.find((c) => c.id === formData.categoryId)?.name || t('prod.previewCategory');
                   const previewBrand =
-                    brands.find((b) => b.id === formData.brandId)?.name || 'Brand';
-                  const previewTitle = formData.name || 'Untitled Product';
+                    brands.find((b) => b.id === formData.brandId)?.name || t('prod.previewBrand');
+                  const previewTitle = formData.name || t('prod.previewName');
                   const previewShort =
-                    formData.shortDescription || 'Short description will appear here.';
+                    formData.shortDescription || t('prod.previewShort');
                   const previewPrice = Number(formData.price) || 0;
                   const previewCompare = Number(formData.compareAtPrice) || 0;
 
@@ -426,18 +430,18 @@ export const AdminProductsPage: React.FC = () => {
                       {/* Card Preview (5 cols) */}
                       <div className="md:col-span-5 space-y-2">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Catalog Card View
+                          {t('prod.cardView')}
                         </span>
                         <div className="relative flex flex-col bg-lumina-50 dark:bg-charcoal-800/80 rounded-2xl border border-lumina-200/70 dark:border-white/10 overflow-hidden shadow-md">
                           <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
                             {formData.isBestSeller && (
                               <span className="px-2.5 py-0.5 bg-roseGold text-white text-[10px] font-bold uppercase tracking-wider rounded-full">
-                                Bestseller
+                                {t('product.bestseller')}
                               </span>
                             )}
                             {previewCompare > previewPrice && previewPrice > 0 && (
                               <span className="px-2.5 py-0.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 text-[10px] font-semibold uppercase tracking-wider rounded-full">
-                                Save {Math.round(((previewCompare - previewPrice) / previewCompare) * 100)}%
+                                {t('prod.save')} {Math.round(((previewCompare - previewPrice) / previewCompare) * 100)}%
                               </span>
                             )}
                           </div>
@@ -486,7 +490,7 @@ export const AdminProductsPage: React.FC = () => {
                       {/* Detail Preview (7 cols) */}
                       <div className="md:col-span-7 space-y-2">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          Product Detail Page View
+                          {t('prod.detailView')}
                         </span>
                         <div className="p-5 rounded-2xl bg-lumina-50 dark:bg-charcoal-900 border border-lumina-200/70 dark:border-white/10 space-y-4">
                           <div className="flex items-center justify-between text-[11px]">
@@ -517,20 +521,20 @@ export const AdminProductsPage: React.FC = () => {
                             {formData.stockQuantity > 0 ? (
                               <span className="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-medium">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500 mr-1.5" />
-                                In Stock ({formData.stockQuantity} units available)
+                                {t('prod.inStockUnits').replace('{n}', String(formData.stockQuantity))}
                               </span>
                             ) : (
                               <span className="inline-flex items-center text-red-500 font-medium">
-                                Out of Stock
+                                {t('prod.outOfStock')}
                               </span>
                             )}
                           </div>
                           <div className="pt-2 border-t border-slate-200/60 dark:border-white/10">
                             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
-                              Description
+                              {t('prod.description')}
                             </p>
                             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-4">
-                              {formData.description || 'Full formulation details will appear here.'}
+                              {formData.description || t('prod.previewLong')}
                             </p>
                           </div>
                           <button
@@ -553,7 +557,7 @@ export const AdminProductsPage: React.FC = () => {
                     onClick={() => setIsPreviewMode(false)}
                     className="px-4 py-2 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors text-xs font-medium"
                   >
-                    Continue Editing
+                    {t('prod.continueEditing')}
                   </button>
                   <button
                     type="button"
@@ -561,7 +565,7 @@ export const AdminProductsPage: React.FC = () => {
                     disabled={createMutation.isPending || updateMutation.isPending}
                     className="px-6 py-2 bg-roseGold text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-sm"
                   >
-                    {editingProduct ? 'Save Updates' : 'Create Product'}
+                    {editingProduct ? t('prod.saveUpdates') : t('prod.create')}
                   </button>
                 </div>
               </div>
@@ -575,7 +579,7 @@ export const AdminProductsPage: React.FC = () => {
               )}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Product Name *
+                  {t('prod.name')}
                 </label>
                 <input
                   type="text"
@@ -590,7 +594,7 @@ export const AdminProductsPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    SKU *
+                    {t('prod.sku')}
                   </label>
                   <input
                     type="text"
@@ -607,7 +611,7 @@ export const AdminProductsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    {editingProduct ? 'Stock Quantity' : 'Starting Stock *'}
+                    {editingProduct ? t('prod.stock') : t('prod.startingStock')}
                   </label>
                   <input
                     type="number"
@@ -619,7 +623,7 @@ export const AdminProductsPage: React.FC = () => {
                   />
                   {editingProduct && (
                     <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                      Change stock in Inventory → Adjust, so every change is recorded.
+                      {t('prod.stockHint')}
                     </p>
                   )}
                 </div>
@@ -628,7 +632,7 @@ export const AdminProductsPage: React.FC = () => {
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Selling Price (ETB) *
+                    {t('prod.sellingPrice')}
                   </label>
                   <input
                     type="number"
@@ -641,7 +645,7 @@ export const AdminProductsPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Cost Price (ETB) *
+                    {t('prod.costPrice')}
                   </label>
                   <input
                     type="number"
@@ -654,7 +658,7 @@ export const AdminProductsPage: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Compare At Price (ETB)
+                    {t('prod.compareAt')}
                   </label>
                   <input
                     type="number"
@@ -669,7 +673,7 @@ export const AdminProductsPage: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Category *
+                    {t('prod.category')}
                   </label>
                   <select
                     value={formData.categoryId}
@@ -684,7 +688,7 @@ export const AdminProductsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Brand / House *
+                    {t('prod.brand')}
                   </label>
                   <select
                     value={formData.brandId}
@@ -700,33 +704,33 @@ export const AdminProductsPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Short Description
+                  {t('prod.shortDesc')}
                 </label>
                 <input
                   type="text"
                   value={formData.shortDescription}
                   onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                  placeholder="Elevated anti-aging elixir with triple peptides"
+                  placeholder={t('prod.shortDescPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Full Description
+                  {t('prod.fullDesc')}
                 </label>
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={3}
-                  placeholder="Detailed ritual description, formulation methodology, and benefits..."
+                  placeholder={t('prod.fullDescPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Primary Image URL
+                  {t('prod.imageUrl')}
                 </label>
                 <input
                   type="url"
@@ -745,7 +749,7 @@ export const AdminProductsPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
                     className="rounded text-roseGold focus:ring-roseGold"
                   />
-                  <span>Feature on Homepage</span>
+                  <span>{t('prod.featured')}</span>
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer text-slate-700 dark:text-slate-300">
                   <input
@@ -754,7 +758,7 @@ export const AdminProductsPage: React.FC = () => {
                     onChange={(e) => setFormData({ ...formData, isBestSeller: e.target.checked })}
                     className="rounded text-roseGold focus:ring-roseGold"
                   />
-                  <span>Mark as Bestseller</span>
+                  <span>{t('prod.bestseller')}</span>
                 </label>
               </div>
 
@@ -764,7 +768,7 @@ export const AdminProductsPage: React.FC = () => {
                   onClick={() => setIsModalOpen(false)}
                   className="px-4 py-2 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -772,14 +776,14 @@ export const AdminProductsPage: React.FC = () => {
                   className="px-4 py-2 border border-roseGold/40 text-roseGold rounded-xl hover:bg-roseGold/10 transition-colors flex items-center gap-1.5 font-semibold"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Preview</span>
+                  <span>{t('admin.preview')}</span>
                 </button>
                 <button
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
                   className="px-6 py-2 bg-roseGold text-white rounded-xl font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-sm"
                 >
-                  {editingProduct ? 'Save Updates' : 'Create Product'}
+                  {editingProduct ? t('prod.saveUpdates') : t('prod.create')}
                 </button>
               </div>
             </form>

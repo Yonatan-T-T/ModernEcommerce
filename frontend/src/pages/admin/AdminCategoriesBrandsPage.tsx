@@ -9,8 +9,10 @@ import {
   deleteBrand,
 } from '@/api/queries';
 import { Plus, Trash2, Tags, Award, X } from 'lucide-react';
+import { useTranslation } from '@/i18n/translations';
 
 export const AdminCategoriesBrandsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   // Category Modal State
@@ -75,12 +77,12 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <div>
-            <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">Taxonomy</span>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">{t('cat.eyebrow')}</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-              Categories ({categories.length})
+              {t('cat.title')} ({categories.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Group products into the categories customers browse by.
+              {t('cat.desc')}
             </p>
           </div>
           <button
@@ -88,7 +90,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
             className="px-4 py-2 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold-dark transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Category</span>
+            <span>{t('cat.add')}</span>
           </button>
         </div>
 
@@ -99,7 +101,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <img src={c.imageUrl || 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=100'} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />
                 <div>
                   <h4 className="font-serif font-bold text-sm text-slate-900 dark:text-white">{c.name}</h4>
-                  <p className="text-[11px] text-roseGold font-semibold">{c.productCount} Products</p>
+                  <p className="text-[11px] text-roseGold font-semibold">{c.productCount} {t('cat.products')}</p>
                 </div>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{c.description}</p>
@@ -107,8 +109,9 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <span className="text-slate-400 font-mono">/{c.slug}</span>
                 <button
                   onClick={() => {
-                    if (confirm(`Delete category ${c.name}?`)) deleteCatMutation.mutate(c.id);
+                    if (confirm(t('cat.confirmDelete').replace('{name}', c.name))) deleteCatMutation.mutate(c.id);
                   }}
+                  aria-label={t('cat.delete')}
                   className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -123,12 +126,12 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
       <div className="space-y-4 pt-6 border-t border-slate-200 dark:border-white/10">
         <div className="flex justify-between items-center">
           <div>
-            <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">Houses</span>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">{t('brand.eyebrow')}</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-              Brands ({brands.length})
+              {t('brand.title')} ({brands.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Curate the partner brands and luxury houses featured in the catalog.
+              {t('brand.desc')}
             </p>
           </div>
           <button
@@ -136,7 +139,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
             className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold dark:hover:bg-roseGold dark:hover:text-white transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Brand House</span>
+            <span>{t('brand.add')}</span>
           </button>
         </div>
 
@@ -147,7 +150,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <img src={b.logoUrl || 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=100'} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />
                 <div>
                   <h4 className="font-serif font-bold text-sm text-slate-900 dark:text-white">{b.name}</h4>
-                  <p className="text-[11px] text-roseGold font-semibold">{b.productCount} Products</p>
+                  <p className="text-[11px] text-roseGold font-semibold">{b.productCount} {t('cat.products')}</p>
                 </div>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{b.description}</p>
@@ -155,8 +158,9 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <span className="text-slate-400 font-mono">/{b.slug}</span>
                 <button
                   onClick={() => {
-                    if (confirm(`Delete brand ${b.name}?`)) deleteBrandMutation.mutate(b.id);
+                    if (confirm(t('brand.confirmDelete').replace('{name}', b.name))) deleteBrandMutation.mutate(b.id);
                   }}
+                  aria-label={t('cat.delete')}
                   className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -173,35 +177,35 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsCatModalOpen(false)} />
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
-              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Category</h3>
-              <button onClick={() => setIsCatModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
+              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{t('cat.add')}</h3>
+              <button onClick={() => setIsCatModalOpen(false)} aria-label={t('ord.close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={(e) => { e.preventDefault(); createCatMutation.mutate({ name: catName, description: catDesc, imageUrl: catImage }); }} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Name *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('cat.name')}</label>
                 <input
                   type="text"
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   required
-                  placeholder="e.g. Cleansers & Toners"
+                  placeholder={t('cat.namePlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('cat.description')}</label>
                 <textarea
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
                   rows={2}
-                  placeholder="e.g. Cleansers, serums and moisturizers"
+                  placeholder={t('cat.descPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Image URL</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('cat.imageUrl')}</label>
                 <input
                   type="url"
                   value={catImage}
@@ -216,14 +220,14 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                   onClick={() => setIsCatModalOpen(false)}
                   className="px-4 py-2 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={createCatMutation.isPending}
                   className="px-5 py-2 bg-roseGold text-white rounded-xl font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-xs"
                 >
-                  {createCatMutation.isPending ? 'Creating...' : 'Create'}
+                  {createCatMutation.isPending ? t('cat.creating') : t('cat.create')}
                 </button>
               </div>
             </form>
@@ -237,14 +241,14 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsBrandModalOpen(false)} />
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
-              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Brand</h3>
-              <button onClick={() => setIsBrandModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
+              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{t('brand.add')}</h3>
+              <button onClick={() => setIsBrandModalOpen(false)} aria-label={t('ord.close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={(e) => { e.preventDefault(); createBrandMutation.mutate({ name: brandName, description: brandDesc, logoUrl: brandLogo }); }} className="space-y-3.5 text-xs">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Brand Name *</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('brand.name')}</label>
                 <input
                   type="text"
                   value={brandName}
@@ -255,17 +259,17 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Brand Description</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('brand.description')}</label>
                 <textarea
                   value={brandDesc}
                   onChange={(e) => setBrandDesc(e.target.value)}
                   rows={2}
-                  placeholder="Historic French haute perfumery established in 1828..."
+                  placeholder={t('brand.descPlaceholder')}
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Logo URL</label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">{t('brand.logoUrl')}</label>
                 <input
                   type="url"
                   value={brandLogo}
@@ -280,14 +284,14 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                   onClick={() => setIsBrandModalOpen(false)}
                   className="px-4 py-2 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={createBrandMutation.isPending}
                   className="px-5 py-2 bg-roseGold text-white rounded-xl font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-xs"
                 >
-                  {createBrandMutation.isPending ? 'Creating...' : 'Create'}
+                  {createBrandMutation.isPending ? t('cat.creating') : t('cat.create')}
                 </button>
               </div>
             </form>
