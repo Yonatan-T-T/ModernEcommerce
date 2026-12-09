@@ -32,6 +32,32 @@ public class DbInitializerTests : IDisposable
         Assert.True(IndexExists("IX_Orders_ClientRequestId"));
     }
 
+    public static readonly string[] QueryIndexes =
+    {
+        "IX_Orders_CreatedAt", "IX_Orders_Status", "IX_Orders_SalesChannel_CreatedAt", "IX_Orders_CustomerEmail",
+        "IX_InventoryTransactions_ProductId_CreatedAt", "IX_Reviews_ProductId_IsApproved",
+        "IX_StockVerifications_Status_SubmittedAt"
+    };
+
+    [Fact]
+    public void NewDatabase_HasQueryIndexes()
+    {
+        Assert.All(QueryIndexes, name => Assert.True(IndexExists(name), name));
+    }
+
+    [Fact]
+    public async Task Seed_AddsQueryIndexes_ToLegacyDatabase()
+    {
+        using (var ctx = _db.CreateContext())
+            foreach (var name in QueryIndexes)
+                ctx.Database.ExecuteSqlRaw($"DROP INDEX IF EXISTS \"{name}\";");
+
+        using (var ctx = _db.CreateContext())
+            await DbInitializer.SeedAsync(ctx, new PasswordHasher(), options: new DbSeedOptions { SeedDemoData = false });
+
+        Assert.All(QueryIndexes, name => Assert.True(IndexExists(name), name));
+    }
+
     [Fact]
     public async Task Seed_WithDuplicateLegacyKeys_DoesNotFailStartup()
     {

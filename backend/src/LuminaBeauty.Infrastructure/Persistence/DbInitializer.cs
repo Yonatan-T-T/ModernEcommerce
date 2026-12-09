@@ -105,6 +105,15 @@ public static class DbInitializer
             );
         ");
 
+        // Query indexes (also in the EF model) for databases created before they existed.
+        await EnsureIndexAsync(context, "IX_Orders_CreatedAt", "Orders", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Orders_Status", "Orders", "Status");
+        await EnsureIndexAsync(context, "IX_Orders_SalesChannel_CreatedAt", "Orders", "SalesChannel", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Orders_CustomerEmail", "Orders", "CustomerEmail");
+        await EnsureIndexAsync(context, "IX_InventoryTransactions_ProductId_CreatedAt", "InventoryTransactions", "ProductId", "CreatedAt");
+        await EnsureIndexAsync(context, "IX_Reviews_ProductId_IsApproved", "Reviews", "ProductId", "IsApproved");
+        await EnsureIndexAsync(context, "IX_StockVerifications_Status_SubmittedAt", "StockVerifications", "Status", "SubmittedAt");
+
         if (!options.SeedDemoData)
         {
             await EnsureBootstrapAdminAsync(context, passwordHasher, logger, options);
@@ -805,6 +814,20 @@ public static class DbInitializer
                 "Demo accounts with publicly documented passwords are active in this database: {Emails}. " +
                 "Deactivate them or change their passwords.", string.Join(", ", present));
         }
+    }
+
+    /// <summary>Adds a (non-unique) index to databases created before the index existed in the model.</summary>
+    private static async Task EnsureIndexAsync(ApplicationDbContext context, string indexName, string tableName, params string[] columns)
+    {
+        foreach (var identifier in columns.Append(indexName).Append(tableName))
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(identifier, "^[A-Za-z_][A-Za-z0-9_]*$"))
+                throw new ArgumentException("Invalid SQL identifier.");
+        }
+
+        var columnList = string.Join(", ", columns.Select(c => $"\"{c}\""));
+        await context.Database.ExecuteSqlRawAsync(
+            $"CREATE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" ({columnList});");
     }
 
     /// <summary>
