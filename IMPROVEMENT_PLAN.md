@@ -226,6 +226,8 @@ Each as a separate commit, with build + tests run after each.
 6. **Payments (B5):** Should `CashOnDelivery` orders start as `PaymentStatus.Pending`?
 7. **JWT secret (C1):** The committed secret should be considered compromised. If this is deployed anywhere, rotate it; I'll move it to user-secrets / env var `JwtSettings__Secret`.
 
+**Decisions taken (2026-12-09):** Q1 xUnit (default, batch 1) · Q2 kept the `DbInitializer` idempotent-DDL convention, no migrations yet (default) · Q3 Shipped orders cannot be cancelled (default) · Q4 **yes**, stock only via Inventory → Adjust (owner) · Q5 **require login** (owner) · Q6 **yes**, new online orders start payment Pending (owner) · Q7 secret moved to configuration (done; rotation is the owner's action).
+
 ---
 
 ## 5. Progress log
@@ -250,14 +252,14 @@ Manual run against a scratch DB: Production without secret refuses to start ✅;
 
 **API behaviour changes (contracts unchanged, new 400s):** `PUT /api/orders/{id}/status` rejects invalid transitions; `POST /api/orders` and `/api/orders/in-store` reject inactive/missing variants and reused request ids from a different caller.
 
-### Status of P0 list
-1 ✅ · 2 ✅ · 3 ✅ · 4 ✅ · 5 ✅ · 6 ⏳ (A2/A3, needs Q4) · 7 ✅ · 8 ⏳ (C3) · 9 ⏳ (C4/C5, needs Q5) · 10 ⏳ (A4) · 11 ⏳ (NuGet patch bumps)
+### Status of P0 list (updated after batch 3)
+1 ✅ · 2 ✅ · 3 ✅ · 4 ✅ · 5 ✅ · 6 ✅ · 7 ✅ · 8 ✅ · 9 ✅ · 10 ✅ · 11 ✅ · 12 ✅ · 13 ✅ — **all P0 items done.**
 
 ### New follow-ups found during batch 1
-- **Checkout/POS regenerate the idempotency key on *any* error**, including network timeouts, so a retry after a timeout can still create a second order. Should only rotate on a definitive 4xx. ([CheckoutPage.tsx:112](frontend/src/pages/CheckoutPage.tsx:112), [SalesPosPage.tsx:243](frontend/src/pages/sales/SalesPosPage.tsx:243)) — S
-- SQLite serialises writers; under heavy parallel checkout requests queue on the write lock (the 12-buyer test takes several seconds). Fine at current scale; revisit if moving to a server DB (the conditional updates are already portable). 
-- A product whose variants are *all* inactive still shows on the storefront; add-to-cart now fails at checkout with a clear message. Consider hiding such products. — S
-- `ProductService.UpdateProductAsync` still writes `StockQuantity` directly (A2) — the remaining path that can overwrite live stock.
+- ✅ *(batch 3)* Checkout/POS regenerated the idempotency key on any error; now only after a definite 4xx.
+- SQLite serialises writers; under heavy parallel checkout requests queue on the write lock (the 12-buyer test takes several seconds). Fine at current scale; revisit if moving to a server DB (the conditional updates are already portable).
+- A product whose variants are *all* inactive still shows on the storefront; add-to-cart then fails at checkout with a clear message. Consider hiding such products. — S
+- ✅ *(batch 3)* `ProductService.UpdateProductAsync` no longer writes `StockQuantity` (A2).
 
 ### Batch 2 — branch `fix/ui-copy-reseller` (2026-12-09, based on `main` after PR #1 was merged)
 
@@ -269,8 +271,45 @@ Manual run against a scratch DB: Production without secret refuses to start ✅;
 
 **Verification:** `tsc` ✅ · `vite build` ✅ · no frontend test runner exists (adding one would be a new framework; not done). Browser check against a scratch DB in EN and AM: home, footer, checkout, confirmation render the new copy; a test order placed through the form saved `state: "Kirkos, Woreda 08"`, empty postal code, no pre-filled values.
 
-**Still open from I-section**
-- Demo **database content** still says "Lumina Atelier" (brand), "dermatologically formulated" (category description) and "Bulgarian Damask roses" (a product). It is seeded in Development only; production content is entered by admins. Update `DbInitializer` demo data if the demo should reflect a reseller.
-- Backend still marks every online order `PaymentStatus = Paid` (B5); admin screens therefore show unpaid orders as paid. Needs a payment-logic decision.
-- I4 remainder, I5 (staff screens, plus untranslated "Recipient/Status/Subtotal" on the confirmation page), I6, I7 (style words: "Formulations", "Elixir", "Ritual", "Add to Bag"), I8.
-- COD panel text "same-day courier delivery across Addis Ababa (Bole, Kazanchis, …)" and footer "Express Delivery" are operational promises I can't verify — confirm or adjust.
+**Still open from I-section** (updated after batch 3)
+- Demo **database content** still says "Lumina Atelier" (brand), "dermatologically formulated" (category description), "Bulgarian Damask roses" (a product), and the demo coupons describe discounts in `$`. It is seeded in Development only; production content is entered by admins. Update `DbInitializer` demo data if the demo should reflect a reseller.
+- ✅ B5 payment status, I5, I6, I7, I8 — done in batch 3.
+- COD panel text "same-day courier delivery across Addis Ababa (Bole, Kazanchis, …)", footer "Express Delivery", and the product page's "30-Day Luxury Guarantee" are operational promises I can't verify — confirm or adjust.
+
+### Batch 3 — same branch `fix/ui-copy-reseller` (2026-12-09)
+
+Owner decisions applied: Q4 stock via Adjust only, Q5 reviews need login, Q6 online orders start payment Pending.
+
+| Commit | Item | What changed | Tests |
+|---|---|---|---|
+| `457e710` | **B5** | Online orders start `PaymentStatus.Pending` (in-store stays Paid); admin order list shows payment status and the dialog can set it | 5 |
+| `afe5e27` | **A2, A3, A4** | Product edit never writes stock; variants updated in place (optional `CreateVariantRequest.Id`, else SKU match); removed variants with history deactivated; delete refused for products with order/stock history; admin form shows stock read-only | 9 |
+| `3c0a7f9` | **C4, C5** | Reviews require sign-in (401 when anonymous) + "strict" rate limit; coupon validation rate-limited; product page opens sign-in instead of the review form | 2 |
+| `cc18b02` | **C3** | `UserAccessValidator`: token rejected if user deleted, inactive or role changed (60 s cache) | 4 |
+| `90ad35b` | **D5** | `Paging.Normalize`: pageSize 1..100, pageIndex ≥ 1 on all paged endpoints | 5 |
+| `da511ba` | **D2** | Indexes on Orders (CreatedAt, Status, SalesChannel+CreatedAt, CustomerEmail), InventoryTransactions (ProductId+CreatedAt), Reviews (ProductId+IsApproved), StockVerifications (Status+SubmittedAt); model + `DbInitializer` | 2 |
+| `a577987` | **F5** | Unique-constraint and concurrency errors → 409 with a "reload and retry" message | 3 |
+| `d1368d2` | **C10 (NuGet)** | EF Core / SQLite / Relational / JwtBearer 8.0.8 → 8.0.34; `--vulnerable --include-transitive` reports none | — |
+| `e347b9b` | batch-1 follow-up | Checkout/POS keep the idempotency key after timeouts, network errors, 5xx and 409 | — |
+| `d02e0dd` | **I6** | Demo logins only in dev builds (or `VITE_SHOW_DEMO_LOGINS=true`); demo passwords no longer in the production bundle; `vite-env.d.ts` | — |
+| `1ee8eef`, `a3158e8` | **I7** | Plain wording EN + AM (Cart/ጋሪ, Product, How to use, Shop by category …); newsletter text no longer promises things the form doesn't do | — |
+| `5253014` | **I8** | Noto Sans Ethiopic, `<html lang>` follows language, 9–11px text → 12px in Amharic only, unnamed buttons/links named | — |
+| `5353883`, `2782233` | **I5** | Sales screens, customer leftovers and the whole admin console translated (664 keys per language); translated order/payment/stock-event statuses | — |
+
+**Verification:** `dotnet test` ✅ **79/79** · `dotnet build` ✅ 0 warnings · `tsc` ✅ · `vite build` ✅ · no vulnerable NuGet packages. Browser checks against scratch databases: Amharic mode on storefront, Sales and every admin page and dialog shows no English UI text (only data such as product and customer names); `lang`, font and text size checked; accessible-name scan of storefront pages (desktop + mobile) clean.
+Correction to section I8: the earlier figure "~6 of 181 buttons have an aria-label" came from a crude text search; in the real pages most buttons were already named by visible text or `title`. The browser scan found the few that weren't.
+
+**API behaviour changes in batch 3 (no breaking request/response shape changes):** anonymous `POST /api/reviews` → 401; `UpdateProductRequest.StockQuantity` ignored for existing products; `CreateVariantRequest.Id` added (optional); `DELETE /api/products/{id}` → 400 when the product has history; page sizes capped at 100; conflicts → 409.
+
+### Remaining work (not started; each needs a decision or is a feature)
+- **D1** EF Core migrations (schema still evolves through `DbInitializer`). — M, needs OK
+- **D3 / A10** explicit FK behaviours and a `CHECK (StockQuantity >= 0)` — easiest after D1.
+- **D6** paginate my-orders and the customer list; **E1** analytics computed in SQL / date-bounded. — S/M
+- **C7** request validation (DataAnnotations); **C8 / C11** forwarded headers, HTTPS redirect, CSP. — S/M
+- **B6** refunds / partial refunds; **A7** what a denied restock check should do to stock. — product decisions
+- **G2** CI workflow (build + tests) and ESLint (new dev dependency). — S, needs OK for ESLint
+- **C10 (npm)** react-router 7 / zod 4 major upgrades. — M, breaking
+- **F1 / B4** shared order-line/coupon logic between online and POS orders. — M refactor
+- **H1–H6** reorder points, CSV import/export, reports, review moderation. — features
+- **I2 follow-up** per-product `CountryOfOrigin` / brand-claim fields. — M, schema change
+- Newsletter form never stores the email (decide: build a subscriber list or remove the form). `SalesHistoryPage` is not routed anywhere (dead code). An Amharic speaker should review all Amharic text.
