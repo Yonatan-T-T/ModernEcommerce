@@ -6,6 +6,8 @@ import { closeAuthModal, setAuthModalTab, setCredentials } from '@/store/slices/
 import { useTranslation } from '@/i18n/translations';
 import api from '@/api/client';
 import { X, Lock, Mail, User as UserIcon, Phone, ShieldCheck, Sparkles } from 'lucide-react';
+// Demo accounts are only seeded by the API in Development; set VITE_SHOW_DEMO_LOGINS=true for a public demo build.
+const SHOW_DEMO_LOGINS = import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_LOGINS === 'true';
 
 export const AuthModal: React.FC = () => {
   const dispatch = useDispatch();
@@ -137,7 +139,8 @@ export const AuthModal: React.FC = () => {
             </button>
           </div>
 
-          {/* Quick Demo Login Bar */}
+          {/* Quick Demo Login Bar: demo accounts only exist in Development (see DbInitializer) */}
+          {SHOW_DEMO_LOGINS && (
           <div className="mb-6 p-3 rounded-xl bg-lumina-100 dark:bg-charcoal-800 border border-lumina-200 dark:border-charcoal-700">
             <p className="text-[11px] font-semibold text-charcoal-600 dark:text-lumina-300 mb-2 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-roseGold" />
@@ -170,6 +173,7 @@ export const AuthModal: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
 
           {/* Tabs */}
           <div className="flex border-b border-lumina-200 dark:border-charcoal-700 mb-6">
