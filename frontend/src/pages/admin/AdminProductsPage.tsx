@@ -59,6 +59,7 @@ export const AdminProductsPage: React.FC = () => {
     imageUrls: ['https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800'],
     variants: [
       {
+        id: undefined as number | undefined,
         sku: '',
         variantName: 'Default Size (50ml)',
         size: '50ml',
@@ -129,6 +130,14 @@ export const AdminProductsPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
+    onError: (err: any) => {
+      // e.g. products with sales or stock history can't be deleted, only deactivated
+      alert(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0] ||
+          'Could not delete this product.'
+      );
+    },
   });
 
   const toggleActiveMutation = useMutation({
@@ -173,6 +182,7 @@ export const AdminProductsPage: React.FC = () => {
       isBestSeller: p.isBestSeller,
       imageUrls: p.images?.map((i) => i.imageUrl) || ['https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800'],
       variants: p.variants?.map((v) => ({
+        id: v.id as number | undefined,
         sku: v.sku,
         variantName: v.variantName,
         size: v.size || '',
@@ -597,15 +607,21 @@ export const AdminProductsPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Stock Quantity *
+                    {editingProduct ? 'Stock Quantity' : 'Starting Stock *'}
                   </label>
                   <input
                     type="number"
                     value={formData.stockQuantity}
                     onChange={(e) => setFormData({ ...formData, stockQuantity: Number(e.target.value) })}
-                    required
-                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl"
+                    required={!editingProduct}
+                    disabled={!!editingProduct}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl disabled:opacity-60 disabled:cursor-not-allowed"
                   />
+                  {editingProduct && (
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      Change stock in Inventory → Adjust, so every change is recorded.
+                    </p>
+                  )}
                 </div>
               </div>
 
