@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { trackOrderByNumber } from "@/api/queries";
 import { formatPrice } from "@/utils/cn";
-import { useTranslation } from "@/i18n/translations";
+import { useTranslation, ORDER_STATUS_KEYS } from "@/i18n/translations";
 import {
   CheckCircle2,
   Package,
@@ -62,7 +62,7 @@ export const OrderConfirmationPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row justify-between pb-4 border-b border-lumina-100 dark:border-charcoal-700 gap-2">
             <div>
               <p className="text-[11px] text-charcoal-500 uppercase font-semibold">
-                Recipient
+                {t("confirm.recipient")}
               </p>
               <p className="text-xs font-bold text-charcoal-900 dark:text-white">
                 {order.customerName}
@@ -71,10 +71,10 @@ export const OrderConfirmationPage: React.FC = () => {
             </div>
             <div>
               <p className="text-[11px] text-charcoal-500 uppercase font-semibold">
-                Status
+                {t("confirm.status")}
               </p>
               <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
-                {order.statusName}
+                {t(ORDER_STATUS_KEYS[order.status] ?? "status.pending")}
               </span>
             </div>
           </div>
@@ -105,7 +105,7 @@ export const OrderConfirmationPage: React.FC = () => {
                       </p>
                     )}
                     <p className="text-[11px] text-charcoal-500">
-                      Qty: {item.quantity}
+                      {t("common.qty")}: {item.quantity}
                     </p>
                   </div>
                 </div>
@@ -119,17 +119,17 @@ export const OrderConfirmationPage: React.FC = () => {
           {/* Order Financials */}
           <div className="border-t border-lumina-200 dark:border-charcoal-700 pt-4 space-y-1.5 text-xs text-charcoal-600 dark:text-lumina-300">
             <div className="flex justify-between">
-              <span>Subtotal</span>
+              <span>{t("confirm.subtotal")}</span>
               <span>{formatPrice(order.subTotal)}</span>
             </div>
             {order.discountAmount > 0 && (
               <div className="flex justify-between text-emerald-600">
-                <span>Discount ({order.couponCode})</span>
+                <span>{t("confirm.discount")} ({order.couponCode})</span>
                 <span>-{formatPrice(order.discountAmount)}</span>
               </div>
             )}
             <div className="flex justify-between">
-              <span>Shipping</span>
+              <span>{t("confirm.shipping")}</span>
               <span>
                 {order.shippingFee === 0
                   ? "Complimentary"
@@ -157,7 +157,7 @@ export const OrderConfirmationPage: React.FC = () => {
           to="/shop"
           className="w-full sm:w-auto px-8 py-3.5 border border-lumina-300 dark:border-charcoal-700 text-charcoal-800 dark:text-lumina-200 rounded-full text-xs font-semibold uppercase tracking-widest hover:bg-lumina-100 dark:hover:bg-charcoal-800 transition-colors text-center"
         >
-          Continue Shopping
+          {t("confirm.continueShopping")}
         </Link>
       </div>
     </div>

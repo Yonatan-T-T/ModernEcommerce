@@ -10,9 +10,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { useQuery } from "@tanstack/react-query";
 import { RootState } from "@/store/store";
 import { logout } from "@/store/slices/authSlice";
-import { toggleTheme } from "@/store/slices/themeAndConfigSlices";
+import { toggleTheme, toggleLanguage } from "@/store/slices/themeAndConfigSlices";
 import { fetchStockVerifications } from "@/api/queries";
 import { NotificationBell } from "@/components/common/NotificationBell";
+import { useTranslation } from "@/i18n/translations";
 import {
   ShoppingBag,
   ClipboardCheck,
@@ -33,6 +34,7 @@ export const SalesLayout: React.FC = () => {
   );
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const dispatch = useDispatch();
+  const { t, language } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -53,21 +55,21 @@ export const SalesLayout: React.FC = () => {
         <div className="max-w-md w-full bg-white dark:bg-charcoal-800 p-8 rounded-3xl border border-lumina-200 dark:border-charcoal-700 text-center space-y-4 shadow-xl">
           <BadgeDollarSign className="w-12 h-12 text-emerald-500 mx-auto" />
           <h2 className="font-serif text-2xl font-bold text-charcoal-900 dark:text-white">
-            Sales Associate Access Required
+            {t("sales.accessTitle")}
           </h2>
           <p className="text-xs text-charcoal-500 dark:text-lumina-400">
-            This POS &amp; verification console is reserved for store sales
-            staff and administrators. Please sign in with a Sales account (Demo:{" "}
+            {t("sales.accessDesc")}
+            {import.meta.env.DEV && (<>{" "}(Demo:{" "}
             <code className="bg-lumina-100 dark:bg-charcoal-900 px-1.5 py-0.5 rounded font-mono text-emerald-600 dark:text-emerald-400">
               sales@luminabeauty.com
             </code>
-            ).
+            )</>)}
           </p>
           <Link
             to="/"
             className="inline-block px-6 py-2.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-roseGold transition-colors"
           >
-            Return to Storefront
+            {t("sales.backToStore")}
           </Link>
         </div>
       </div>
@@ -77,14 +79,14 @@ export const SalesLayout: React.FC = () => {
   const navItems = [
     {
       to: "/sales",
-      label: "In-Store POS & Prices",
+      label: t("sales.navPos"),
       icon: ShoppingBag,
       end: true,
       badge: 0,
     },
     {
       to: "/sales/verifications",
-      label: "Stock Verifications",
+      label: t("sales.navVerifications"),
       icon: ClipboardCheck,
       end: false,
       badge: pendingVerifications.length,
@@ -124,7 +126,7 @@ export const SalesLayout: React.FC = () => {
                   LUMINA
                 </p>
                 <span className="text-[10px] tracking-[0.2em] uppercase text-emerald-600 dark:text-emerald-400 font-bold block mt-0.5">
-                  Sales &amp; POS
+                  {t("sales.consoleShort")}
                 </span>
               </div>
             </Link>
@@ -138,7 +140,7 @@ export const SalesLayout: React.FC = () => {
 
           <nav className="flex-1 px-3 py-5 space-y-1">
             <p className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-              Boutique Operations
+              {t("sales.navHeading")}
             </p>
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -176,7 +178,7 @@ export const SalesLayout: React.FC = () => {
                   className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium text-roseGold hover:bg-roseGold/10 transition-colors"
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>Switch to Admin Console</span>
+                  <span>{t("sales.toAdmin")}</span>
                 </Link>
               </div>
             )}
@@ -187,7 +189,7 @@ export const SalesLayout: React.FC = () => {
               to="/"
               className="flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
             >
-              <span>View Storefront</span>
+              <span>{t("sales.viewStore")}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
             <button
@@ -198,7 +200,7 @@ export const SalesLayout: React.FC = () => {
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-red-500 hover:bg-red-500/10 transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
+              <span>{t("nav.signOut")}</span>
             </button>
           </div>
         </div>
@@ -209,13 +211,14 @@ export const SalesLayout: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsMobileNavOpen(true)}
+              aria-label={t("sales.menu")}
               className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="text-xs text-slate-400 flex items-center gap-2">
               <span className="font-semibold text-slate-800 dark:text-white">
-                Sales
+                {t("sales.title")}
               </span>
               <span>/</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-medium">
@@ -225,6 +228,13 @@ export const SalesLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => dispatch(toggleLanguage())}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+              aria-label={t("common.switchLanguage")}
+            >
+              {language === "en" ? "አማ" : "EN"}
+            </button>
             <button
               onClick={() => dispatch(toggleTheme())}
               className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
@@ -246,7 +256,7 @@ export const SalesLayout: React.FC = () => {
                   {user?.fullName}
                 </p>
                 <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
-                  {user?.role === "Admin" ? "Administrator" : "Sales Associate"}
+                  {user?.role === "Admin" ? t("sales.roleAdmin") : t("sales.roleSales")}
                 </p>
               </div>
               <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-bold">
@@ -278,7 +288,7 @@ export const SalesLayout: React.FC = () => {
               }
             >
               <ShoppingBag className="w-4 h-4" />
-              <span className="text-[10px] font-semibold">POS &amp; Prices</span>
+              <span className="text-[10px] font-semibold">{t("sales.navPosShort")}</span>
             </NavLink>
             <NavLink
               to="/sales/verifications"
@@ -298,7 +308,7 @@ export const SalesLayout: React.FC = () => {
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-semibold">Verifications</span>
+              <span className="text-[10px] font-semibold">{t("sales.navVerificationsShort")}</span>
             </NavLink>
             <button
               type="button"
@@ -306,7 +316,7 @@ export const SalesLayout: React.FC = () => {
               className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-500 dark:text-slate-400"
             >
               <Menu className="w-4 h-4" />
-              <span className="text-[10px] font-semibold">Menu</span>
+              <span className="text-[10px] font-semibold">{t("sales.menu")}</span>
             </button>
           </div>
         </nav>

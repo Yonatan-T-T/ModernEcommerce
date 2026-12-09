@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchMyOrders, fetchProducts } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
 import { updateUser, logout, openAuthModal } from '@/store/slices/authSlice';
-import { useTranslation } from '@/i18n/translations';
+import { useTranslation, ORDER_STATUS_KEYS } from '@/i18n/translations';
 import api from '@/api/client';
 import { formatPrice } from '@/utils/cn';
 import {
@@ -224,7 +224,7 @@ export const AccountPage: React.FC = () => {
 
                     <div className="flex items-center space-x-3">
                       <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-lumina-100 dark:bg-charcoal-700 text-charcoal-800 dark:text-lumina-200">
-                        {order.statusName}
+                        {t(ORDER_STATUS_KEYS[order.status] ?? 'status.pending')}
                       </span>
                       <Link
                         to={`/order-tracking/${order.orderNumber}`}
@@ -248,7 +248,7 @@ export const AccountPage: React.FC = () => {
                           <div>
                             <span className="font-medium text-charcoal-900 dark:text-white">{item.productName}</span>
                             {item.variantName && <p className="text-[10px] text-roseGold">{item.variantName}</p>}
-                            <p className="text-[10px] text-charcoal-400">Qty: {item.quantity}</p>
+                            <p className="text-[10px] text-charcoal-400">{t('common.qty')}: {item.quantity}</p>
                           </div>
                         </div>
                         <span className="font-bold text-charcoal-900 dark:text-white">{formatPrice(item.subTotal)}</span>

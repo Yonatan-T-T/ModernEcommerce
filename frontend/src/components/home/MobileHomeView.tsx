@@ -52,7 +52,7 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search serums, lipsticks, skincare..."
+              placeholder={t("mobileHome.searchPlaceholder")}
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200 dark:border-white/10 text-xs text-charcoal-900 dark:text-white placeholder:text-charcoal-400 shadow-xs focus:outline-none focus:ring-1 focus:ring-roseGold"
             />
           </div>
@@ -77,7 +77,7 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
               <Sparkles className="w-5 h-5" />
             </div>
             <span className="text-[10px] font-semibold text-charcoal-800 dark:text-lumina-200 text-center truncate w-full">
-              All
+              {t("mobileHome.all")}
             </span>
           </Link>
 
@@ -130,14 +130,14 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
                 to="/shop"
                 className="px-4 py-2 rounded-full bg-white text-charcoal-900 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm"
               >
-                <span>Shop Now</span>
+                <span>{t("mobileHome.shopNow")}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 to="/shop?isBestSeller=true"
                 className="px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[11px] font-semibold uppercase tracking-wider"
               >
-                Bestsellers
+                {t("mobileHome.bestsellers")}
               </Link>
             </div>
           </div>
@@ -159,7 +159,7 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
             to="/shop?isFeatured=true"
             className="text-[11px] font-semibold text-roseGold flex items-center gap-1"
           >
-            <span>See All</span>
+            <span>{t("mobileHome.seeAll")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -217,14 +217,14 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
           <div className="flex items-center gap-1.5">
             <Flame className="w-4 h-4 text-roseGold" />
             <h2 className="font-serif text-lg font-bold text-charcoal-900 dark:text-white">
-              Best Sellers
+              {t("mobileHome.bestsellers")}
             </h2>
           </div>
           <Link
             to="/shop?isBestSeller=true"
             className="text-[11px] font-semibold text-roseGold flex items-center gap-1"
           >
-            <span>See All</span>
+            <span>{t("mobileHome.seeAll")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -253,8 +253,8 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
       <div className="px-4 grid grid-cols-3 gap-2.5">
         <div className="p-3 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200/70 dark:border-white/10 text-center space-y-1">
           <Truck className="w-4 h-4 text-roseGold mx-auto" />
-          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">Fast Delivery</p>
-          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">Doorstep &amp; POS</p>
+          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">{t("mobileHome.deliveryTitle")}</p>
+          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">{t("mobileHome.deliveryDesc")}</p>
         </div>
         <div className="p-3 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200/70 dark:border-white/10 text-center space-y-1">
           <ShieldCheck className="w-4 h-4 text-roseGold mx-auto" />
@@ -263,8 +263,8 @@ export const MobileHomeView: React.FC<MobileHomeViewProps> = ({
         </div>
         <div className="p-3 rounded-2xl bg-white dark:bg-charcoal-800 border border-lumina-200/70 dark:border-white/10 text-center space-y-1">
           <Star className="w-4 h-4 text-roseGold mx-auto" />
-          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">Top Rated</p>
-          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">4.9★ reviews</p>
+          <p className="text-[10px] font-bold text-charcoal-900 dark:text-white">{t("mobileHome.brandsTitle")}</p>
+          <p className="text-[9px] text-charcoal-500 dark:text-lumina-400">{t("mobileHome.brandsDesc")}</p>
         </div>
       </div>
     </div>

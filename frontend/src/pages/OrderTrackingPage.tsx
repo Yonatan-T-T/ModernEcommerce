@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { trackOrderByNumber } from '@/api/queries';
 import { formatPrice } from '@/utils/cn';
-import { useTranslation } from '@/i18n/translations';
+import { useTranslation, ORDER_STATUS_KEYS } from '@/i18n/translations';
 import {
   Package,
   Truck,
@@ -114,7 +114,7 @@ export const OrderTrackingPage: React.FC = () => {
             <div>
               <span className="text-[11px] text-charcoal-400 font-mono">Reference: {order.orderNumber}</span>
               <h2 className="font-serif text-xl font-bold text-charcoal-900 dark:text-white mt-0.5">
-                Current Status: <span className="text-roseGold">{order.statusName}</span>
+                {t('tracking.currentStatus')}: <span className="text-roseGold">{t(ORDER_STATUS_KEYS[order.status] ?? 'status.pending')}</span>
               </h2>
             </div>
             <div className="flex items-center space-x-3">

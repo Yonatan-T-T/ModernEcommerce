@@ -133,6 +133,7 @@ export const AuthModal: React.FC = () => {
             </div>
             <button
               onClick={() => dispatch(closeAuthModal())}
+              aria-label={t('common.close')}
               className="text-charcoal-400 hover:text-charcoal-900 dark:hover:text-white transition-colors p-1"
             >
               <X className="w-5 h-5" />
