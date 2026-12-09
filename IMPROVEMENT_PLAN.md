@@ -124,6 +124,48 @@ Priority: **P0** bugs / security / data integrity · **P1** performance / reliab
 | H5 | Review moderation queue (pairs with C4). | S |
 | H6 | Accessibility not audited (icon-only buttons, modal focus traps) — worth a pass. | M |
 
+### I. UI/UX and wording (added 2026-12-09)
+
+Lumina Beauty is a **reseller**: it sells products from many brands made in different countries. Much of the copy is written as if Lumina makes its own products in Paris. Those claims can't be true for every product, and some (certifications, dermatologist testing) are factual claims about third-party goods.
+
+| # | Finding | Location | Impact | Effort |
+|---|---|---|---|---|
+| I1 | **Checkout starts pre-filled with a fake Bole address** and, for users without a saved phone, wallet number `+251 91 123 4567`. A rushed customer can submit an order to that address. | [CheckoutPage.tsx:41-49](frontend/src/pages/CheckoutPage.tsx:41) | **High**: wrong deliveries | S |
+| I2 | **Copy describes Lumina as the maker** (Grasse/Paris formulation, Parisian dermatologists, "Lumina formulas", ateliers, hand-crafted small batches) and makes site-wide certification claims (Leaping Bunny cruelty-free, dermatologist tested, hypoallergenic, 100% authentic). None of these can be guaranteed for every resold product. See I2 table below. | translations.ts, Footer.tsx, MobileHomeView.tsx, OrderTrackingPage.tsx, HomePage.tsx, index.html, AiGuidedQuiz.tsx, admin pages | **High**: misleading claims to customers | S (copy) + M (per-product fields) |
+| I3 | Checkout says "A Telebirr PIN prompt will be pushed to your phone", but no payment provider is called (see B5). | [CheckoutPage.tsx:395](frontend/src/pages/CheckoutPage.tsx:395) | High: false promise | S |
+| I4 | Address form uses US placeholders ("742 Evergreen Terrace", "Beverly Hills", "CA 90210") and requires a postal code. Addis Ababa addresses work by sub-city, woreda and landmark. | [CheckoutPage.tsx:227-270](frontend/src/pages/CheckoutPage.tsx:227) | Medium | S |
+| I5 | Staff screens (POS, sales history, all admin pages, 404) don't use translations; English only. | pages/sales, pages/admin | Medium | M |
+| I6 | Demo-login buttons always shown in the sign-in dialog, even though the backend now seeds demo accounts in Development only. | [AuthModal.tsx:140](frontend/src/components/common/AuthModal.tsx:140) | Medium | S |
+| I7 | Luxury jargon in English labels ("Formulation" 27×, "Atelier", "Ritual", "Haute", "Add to Bag"); Amharic uses ቦርሳ (handbag) for the cart. | translations.ts, pages | Medium: harder for second-language readers | S |
+| I8 | Readability: 136 uses of 9–10px text; no Ethiopic web font loaded (Amharic falls back to the device font); `<html lang>` stays `en` in Amharic mode; ~6 of 181 buttons have `aria-label`. | index.html, components | Medium | M |
+
+**I2 replacements** (store-level copy describes what the *store* does; product-level facts move to each product):
+
+| Key / place | Now | English | Amharic |
+|---|---|---|---|
+| `home.heroBadge` | Haute Parfumerie & Botanical Alchemy | Skincare, makeup and fragrance from brands you know | ከታወቁ ብራንዶች የቆዳ እንክብካቤ፣ ሜካፕ እና ሽቶዎች |
+| `home.heroSubtitle` | Formulated in Grasse and Paris with … | Shop skincare, makeup and fragrance from international brands, delivered in Addis Ababa. | ከዓለም አቀፍ ብራንዶች የቆዳ እንክብካቤ፣ ሜካፕ እና ሽቶ ይግዙ፤ አዲስ አበባ ውስጥ እናደርሳለን። |
+| `home.disciplineSubtitle` | Each category represents years of clinical formulation … | Browse by product type. | በምርት አይነት ይፈልጉ። |
+| `home.ritualTitle` | The Lumina Four-Step Cellular Ritual | A simple 4-step skincare routine | ቀላል ባለ 4 ደረጃ የቆዳ እንክብካቤ |
+| `home.ritualSubtitle` | Developed in collaboration with Parisian dermatologists … | A common order for using skincare products. Check each product's label for directions. | የቆዳ እንክብካቤ ምርቶችን የመጠቀሚያ የተለመደ ቅደም ተከተል። ለትክክለኛ አጠቃቀም የእያንዳንዱን ምርት መለያ ይመልከቱ። |
+| `home.statCruelty`, `footer.pillar4*` | Cruelty-Free / 100% Leaping Bunny certified | Remove site-wide; show per product only where the brand states it | ከድረ-ገጹ ያስወግዱ፤ ብራንዱ ባረጋገጠበት ምርት ላይ ብቻ ያሳዩ |
+| `footer.pillar1*` | Active Molecular Purity / Clinical actives & rare botanical oils | Many brands, one place / Skincare, makeup and fragrance | ብዙ ብራንዶች በአንድ ቦታ / የቆዳ እንክብካቤ፣ ሜካፕ እና ሽቶ |
+| `footer.pillar3*` | Dermatologist Tested / Hypoallergenic … | Ingredients listed / Full ingredient list on every product page | ንጥረ ነገሮች ተዘርዝረዋል / በእያንዳንዱ ምርት ገጽ ሙሉ ዝርዝር |
+| `product.authentic`, MobileHomeView "100% Authentic" | 100% Authentic & Dermatologist Tested | Only if true: "Bought from authorized distributors" (ከተፈቀደላቸው አከፋፋዮች የተገዛ). Otherwise remove. **Needs owner confirmation.** | |
+| `footer.aboutDesc` | Crafted in limited small-batch formulations … Parisian couture … | Lumina Beauty sells skincare, makeup and fragrance from international brands in Ethiopia. | ሉሚና ቢዩቲ የዓለም አቀፍ ብራንዶችን የቆዳ እንክብካቤ፣ ሜካፕ እና ሽቶ ምርቶች በኢትዮጵያ ይሸጣል። |
+| `catalog.subtitle`-type line 153 | … cellular peptide elixirs and Parisian pigments | Browse all products by brand, category and skin type. | ሁሉንም ምርቶች በብራንድ፣ በምድብ እና በቆዳ አይነት ይመልከቱ። |
+| `tracking.step1Desc` / `step2Desc` (+ hard-coded in OrderTrackingPage.tsx:52-53, 68) | Ritual registered in atelier / Hand-crafted & packed | Order received / Being packed | ትዕዛዙ ደርሷል / በመታሸግ ላይ |
+| `skinAi.subtitle` (line 311) | … dermatologist-tested Lumina formulas … | Get matched to products from the brands we stock, with a short reason for each. | ካሉን ብራንዶች ለቆዳዎ የሚስማሙ ምርቶችን ከአጭር ምክንያት ጋር ያግኙ። |
+| `catalog.brand`, admin "Beauty Houses & Ateliers", "Atelier Bio", AdminProductsPage fallback `'Lumina Atelier'` | Brand / Atelier | Brand | ብራንድ |
+| AdminOrdersPage status label | Processing (Hand-packaging in Atelier) | Processing (being packed) | በዝግጅት ላይ |
+| AdminInventoryPage placeholder | Received Paris Atelier freight batch #402 | e.g. Received shipment from supplier, invoice #402 | ለምሳሌ ከአቅራቢ የደረሰ ጭነት፣ ደረሰኝ #402 |
+| index.html + HomePage SEO description | … dermatological peptide serums, and artisanal fragrances | Skincare, makeup and fragrance from international brands, delivered in Ethiopia. | |
+| AiGuidedQuiz budget option | Luxury Atelier (ETB 150+) | Premium (ETB 150+) | ከፍተኛ ዋጋ (ETB 150+) |
+
+**Product-level follow-up (M):** add optional `CountryOfOrigin` (የተመረተበት አገር) and a free-text `BrandClaims` field (e.g. "Cruelty-free per brand") to `Product`, editable in the admin form and shown on the product page. Origin and certification claims then live with the product they're true for. Needs a schema change (see D1/Q2).
+
+**Other wording (I7):** Add to Bag → Add to cart (ወደ ጋሪ ጨምር); Bag → Cart (ጋሪ); Quick Add → Add (ጨምር); Explore Haute Collection → Shop now (አሁን ይግዙ); Featured Formulations → Featured products (ተመራጭ ምርቶች); Explore by Discipline → Shop by category (በምድብ ይግዙ); Description & Formulation → Details (ዝርዝር መረጃ); Application Ritual → How to use (አጠቃቀም); Complete Your Ritual → Goes well with (አብረው የሚሄዱ). Order statuses everywhere: በመጠባበቅ ላይ / በዝግጅት ላይ / ተልኳል / ደርሷል / ተሰርዟል. All Amharic needs a native-speaker review before release.
+
 ---
 
 ## 3. Prioritised plan (Phase 3)
@@ -140,6 +182,8 @@ Priority: **P0** bugs / security / data integrity · **P1** performance / reliab
 9. **C4 + C5** Rate-limit reviews and coupon validation; require auth for reviews (⚠️ API behaviour change).
 10. **A4** Stop cascading audit-trail deletes (Restrict / soft delete).
 11. **C10 (NuGet part)** Bump EF Core / JWT packages to latest 8.0.x patch.
+12. **I1** Empty checkout address and wallet fields (remove the pre-filled fake address).
+13. **I2 + I3** Replace maker/origin/certification claims with reseller-accurate copy (EN + AM); stop promising a Telebirr PIN prompt until payments are real.
 
 ### P1 — performance, reliability
 12. **D1** Adopt EF Core migrations with a baseline (needs your OK — see questions).
@@ -156,6 +200,8 @@ Priority: **P0** bugs / security / data integrity · **P1** performance / reliab
 21. **B5 / B6** Payment status for COD, refund flow (needs your decisions).
 22. **C10 (npm)** react-router 7 / zod 4 upgrades.
 23. **H1–H6** Reorder points, CSV import/export, reports, moderation, a11y.
+24. **I4–I8** Ethiopian address fields, translated staff screens, dev-only demo logins, plain wording, readability (Ethiopic font, `lang`, sizes, aria-labels).
+25. **I2 follow-up** Per-product `CountryOfOrigin` and brand-claim fields.
 
 ### Proposed first batch (on branch `fix/inventory-integrity`)
 0. Add test project `backend/tests/LuminaBeauty.Application.Tests` (xUnit + SQLite in-memory) and wire into the `.sln`.
@@ -212,3 +258,19 @@ Manual run against a scratch DB: Production without secret refuses to start ✅;
 - SQLite serialises writers; under heavy parallel checkout requests queue on the write lock (the 12-buyer test takes several seconds). Fine at current scale; revisit if moving to a server DB (the conditional updates are already portable). 
 - A product whose variants are *all* inactive still shows on the storefront; add-to-cart now fails at checkout with a clear message. Consider hiding such products. — S
 - `ProductService.UpdateProductAsync` still writes `StockQuantity` directly (A2) — the remaining path that can overwrite live stock.
+
+### Batch 2 — branch `fix/ui-copy-reseller` (2026-12-09, based on `main` after PR #1 was merged)
+
+| Item | What changed |
+|---|---|
+| **I1** | Checkout address and wallet fields start empty (city stays "Addis Ababa", country "Ethiopia"). **Also fixed:** the form had no input for `state`, so every order was saved with the hidden default "Bole Sub-City"; the third field is now a required "Sub-city / Woreda" input bound to `state`. Postal code removed from the form (sent empty). Wallet number is optional (it was never sent to the API). Ethiopian placeholders; contact and address labels now translated. |
+| **I2** | Replaced maker/origin/certification copy in EN and AM: hero, routine section (generic steps), footer about + pillars, product-page badge, tracking steps, AI banner/results, cart-empty text, confirmation text, SEO title/description, `index.html` meta, admin "Atelier" labels, quiz budget label. Removed the home-page stats (98% / 16hr / 100% cruelty-free) and the "Award Winner 2026" label. "100% Authentic" removed (owner didn't confirm authorized-distributor sourcing). |
+| **I3** | Gateway panels no longer promise a Telebirr PIN prompt or instant CBE verification; they say payment is not taken on the website. "Tracking will be emailed" (no email is sent) → track by order number. Confirmation page "Total Paid" → "Total Amount", "Track Live Delivery" → "Track Order". |
+
+**Verification:** `tsc` ✅ · `vite build` ✅ · no frontend test runner exists (adding one would be a new framework; not done). Browser check against a scratch DB in EN and AM: home, footer, checkout, confirmation render the new copy; a test order placed through the form saved `state: "Kirkos, Woreda 08"`, empty postal code, no pre-filled values.
+
+**Still open from I-section**
+- Demo **database content** still says "Lumina Atelier" (brand), "dermatologically formulated" (category description) and "Bulgarian Damask roses" (a product). It is seeded in Development only; production content is entered by admins. Update `DbInitializer` demo data if the demo should reflect a reseller.
+- Backend still marks every online order `PaymentStatus = Paid` (B5); admin screens therefore show unpaid orders as paid. Needs a payment-logic decision.
+- I4 remainder, I5 (staff screens, plus untranslated "Recipient/Status/Subtotal" on the confirmation page), I6, I7 (style words: "Formulations", "Elixir", "Ritual", "Add to Bag"), I8.
+- COD panel text "same-day courier delivery across Addis Ababa (Bole, Kazanchis, …)" and footer "Express Delivery" are operational promises I can't verify — confirm or adjust.
