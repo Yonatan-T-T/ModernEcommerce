@@ -185,6 +185,7 @@ public class OrderService : IOrderService
             }
 
             var coupon = await _context.Coupons
+                .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Code.ToUpper() == normalizedCouponCode && c.IsActive);
 
             if (coupon == null)
@@ -220,7 +221,10 @@ public class OrderService : IOrderService
                 discountAmount = Math.Min(coupon.DiscountValue, subTotal);
             }
 
-            coupon.TimesUsed += 1;
+            if (!await TryConsumeCouponUseAsync(coupon.Id))
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has reached its maximum usage limit.");
+            }
             appliedCouponCode = coupon.Code;
         }
 
@@ -411,6 +415,7 @@ public class OrderService : IOrderService
         {
             var normalizedCouponCode = request.CouponCode.Trim().ToUpperInvariant();
             var coupon = await _context.Coupons
+                .AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Code.ToUpper() == normalizedCouponCode && c.IsActive);
 
             if (coupon == null)
@@ -435,7 +440,10 @@ public class OrderService : IOrderService
                 discountAmount = Math.Min(coupon.DiscountValue, subTotal);
             }
 
-            coupon.TimesUsed += 1;
+            if (!await TryConsumeCouponUseAsync(coupon.Id))
+            {
+                return Result<OrderDto>.Failure($"Promo code '{normalizedCouponCode}' has reached its maximum usage limit.");
+            }
             appliedCouponCode = coupon.Code;
         }
 
@@ -653,12 +661,10 @@ public class OrderService : IOrderService
 
             if (!string.IsNullOrWhiteSpace(order.CouponCode))
             {
-                var coupon = await _context.Coupons
-                    .FirstOrDefaultAsync(c => c.Code.ToUpper() == order.CouponCode.ToUpper());
-                if (coupon != null && coupon.TimesUsed > 0)
-                {
-                    coupon.TimesUsed -= 1;
-                }
+                var code = order.CouponCode.ToUpper();
+                await _context.Coupons
+                    .Where(c => c.Code.ToUpper() == code && c.TimesUsed > 0)
+                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.TimesUsed, c => c.TimesUsed - 1));
             }
         }
 
@@ -698,6 +704,18 @@ public class OrderService : IOrderService
         }
 
         return Result<OrderDto>.Success(MapToDto(order), "Order updated successfully");
+    }
+
+    /// <summary>
+    /// Atomically records one use of a coupon, only if it is still under its usage limit.
+    /// Returns false (and changes nothing) when the limit has been reached concurrently.
+    /// </summary>
+    private async Task<bool> TryConsumeCouponUseAsync(int couponId)
+    {
+        var rows = await _context.Coupons
+            .Where(c => c.Id == couponId && (c.UsageLimit == null || c.TimesUsed < c.UsageLimit))
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.TimesUsed, c => c.TimesUsed + 1));
+        return rows > 0;
     }
 
     private async Task NotifyLowStockForOrderItemsAsync(IEnumerable<OrderItem> items)
