@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { shouldRotateRequestId } from '@/utils/requestId';
 import { useNavigate, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store/store';
@@ -110,7 +111,7 @@ export const CheckoutPage: React.FC = () => {
       dispatch(clearCart());
       navigate(`/order-confirmation/${order.orderNumber}`);
     } catch (err: any) {
-      clientRequestIdRef.current = crypto.randomUUID();
+      if (shouldRotateRequestId(err)) clientRequestIdRef.current = crypto.randomUUID();
       setError(
         err.response?.data?.message ||
         err.response?.data?.errors?.[0] ||

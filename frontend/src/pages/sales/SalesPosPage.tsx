@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { shouldRotateRequestId } from '@/utils/requestId';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useDispatch } from 'react-redux';
 import {
@@ -240,8 +241,8 @@ export const SalesPosPage: React.FC = () => {
           clientRequestIdRef.current = crypto.randomUUID();
           setIsConfirmModalOpen(false);
         },
-        onError: () => {
-          clientRequestIdRef.current = crypto.randomUUID();
+        onError: (err: any) => {
+          if (shouldRotateRequestId(err)) clientRequestIdRef.current = crypto.randomUUID();
         },
         onSettled: () => {
           isSubmittingRef.current = false;
