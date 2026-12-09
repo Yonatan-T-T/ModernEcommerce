@@ -114,7 +114,7 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 py-24 text-center space-y-4">
         <AlertCircle className="w-12 h-12 text-roseGold mx-auto" />
-        <h2 className="font-serif text-2xl font-semibold">Formulation not found</h2>
+        <h2 className="font-serif text-2xl font-semibold">{t("product.notFound")}</h2>
         <p className="text-xs text-charcoal-500">The product you are looking for may have been archived.</p>
         <Link to="/shop" className="inline-block mt-4 px-6 py-2.5 bg-charcoal-900 text-white rounded-full text-xs font-semibold uppercase tracking-wider">
           Return to Shop
@@ -151,7 +151,7 @@ export const ProductDetailPage: React.FC = () => {
       })
     );
 
-    dispatch(showToast({ message: `Added ${product.name} to your bag` }));
+    dispatch(showToast({ message: `Added ${product.name} to your cart` }));
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 2000);
   };
@@ -466,7 +466,7 @@ export const ProductDetailPage: React.FC = () => {
                 onClick={() => toggleAccordion('desc')}
                 className="w-full flex justify-between items-center text-xs font-bold uppercase tracking-wider text-charcoal-900 dark:text-white text-left"
               >
-                <span>The Formulation & Science</span>
+                <span>{t("product.description")}</span>
                 {activeAccordion === 'desc' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
               {activeAccordion === 'desc' && (
@@ -501,7 +501,7 @@ export const ProductDetailPage: React.FC = () => {
                   onClick={() => toggleAccordion('use')}
                   className="w-full flex justify-between items-center text-xs font-bold uppercase tracking-wider text-charcoal-900 dark:text-white text-left"
                 >
-                  <span>The Application Ritual</span>
+                  <span>{t("product.howToUse")}</span>
                   {activeAccordion === 'use' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
                 {activeAccordion === 'use' && (
@@ -675,10 +675,10 @@ export const ProductDetailPage: React.FC = () => {
       <section className="border-t border-lumina-200 dark:border-charcoal-800 pt-16 pb-16 md:pb-0">
         <div className="text-center space-y-2 mb-10">
           <span className="text-xs font-bold tracking-[0.25em] uppercase text-roseGold">
-            Synergistic Formulations
+            {t("product.synergistic")}
           </span>
           <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-charcoal-900 dark:text-white">
-            Complete Your Ritual
+            {t("product.completeRitual")}
           </h3>
         </div>
 

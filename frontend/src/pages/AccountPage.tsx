@@ -276,7 +276,7 @@ export const AccountPage: React.FC = () => {
               <Heart className="w-8 h-8 text-charcoal-400 mx-auto" />
               <p className="text-xs text-charcoal-500">Your wishlist is currently empty.</p>
               <Link to="/shop" className="inline-block mt-2 text-xs font-bold text-roseGold uppercase tracking-wider">
-                Discover Formulations to Save →
+                Discover Products to Save →
               </Link>
             </div>
           ) : (

@@ -64,7 +64,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
       }),
     );
 
-    dispatch(showToast({ message: `Added ${product.name} to your bag` }));
+    dispatch(showToast({ message: `Added ${product.name} to your cart` }));
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1500);
   };

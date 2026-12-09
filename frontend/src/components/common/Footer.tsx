@@ -17,7 +17,7 @@ export const Footer: React.FC = () => {
     if (!newsletterEmail.trim()) return;
     dispatch(
       showToast({
-        message: 'Welcome to Lumina Society! Use code LUMINA15 for 15% off.',
+        message: 'Your discount code: LUMINA15 (15% off).',
         type: 'success',
       })
     );
@@ -105,7 +105,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-xs text-charcoal-600 dark:text-lumina-300">
               <li><Link to="/shop?categoryId=1" className="hover:text-roseGold transition-colors">Peptide Skincare</Link></li>
               <li><Link to="/shop?categoryId=2" className="hover:text-roseGold transition-colors">Silk Foundations</Link></li>
-              <li><Link to="/shop?categoryId=3" className="hover:text-roseGold transition-colors">Haute Parfumerie</Link></li>
+              <li><Link to="/shop?categoryId=3" className="hover:text-roseGold transition-colors">Fragrance</Link></li>
               <li><Link to="/shop?categoryId=4" className="hover:text-roseGold transition-colors">Botanical Body Elixirs</Link></li>
               <li><Link to="/shop?isBestSeller=true" className="hover:text-roseGold transition-colors">The Bestsellers</Link></li>
             </ul>
@@ -120,7 +120,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/order-tracking" className="hover:text-roseGold transition-colors">Track Your Order</Link></li>
               <li><Link to="/account" className="hover:text-roseGold transition-colors">My Beauty Account</Link></li>
               <li><Link to="/wishlist" className="hover:text-roseGold transition-colors">Curated Wishlist</Link></li>
-              <li><Link to="/cart" className="hover:text-roseGold transition-colors">Shopping Bag</Link></li>
+              <li><Link to="/cart" className="hover:text-roseGold transition-colors">Shopping Cart</Link></li>
               <li><span className="text-charcoal-400 dark:text-charcoal-500 cursor-not-allowed">Complimentary Consultation</span></li>
             </ul>
           </div>
@@ -128,10 +128,10 @@ export const Footer: React.FC = () => {
           {/* VIP Newsletter */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-charcoal-900 dark:text-white mb-4">
-              The Lumina Society
+              {t('footer.society')}
             </h4>
             <p className="text-xs text-charcoal-600 dark:text-lumina-300 mb-3">
-              Receive private invitations, seasonal formulations, and 15% off your inaugural ritual.
+              {t('footer.societyDesc')}
             </p>
             <form onSubmit={handleSubscribe} className="space-y-2">
               <input

@@ -167,7 +167,7 @@ export const HomePage: React.FC = () => {
 
               <div className="absolute bottom-6 inset-x-6 text-white space-y-1.5">
                 <span className="text-[10px] tracking-widest uppercase font-semibold text-roseGold-light">
-                  {category.productCount} Formulations
+                  {category.productCount} Products
                 </span>
                 <h3 className="font-serif text-2xl font-bold tracking-wide">
                   {category.name}
@@ -312,7 +312,7 @@ export const HomePage: React.FC = () => {
               <div className="relative aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-4 border-white/60 dark:border-charcoal-800">
                 <img
                   src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&q=80&w=1000"
-                  alt="The Lumina Ritual"
+                  alt="Skincare routine"
                   className="w-full h-full object-cover object-center"
                 />
               </div>

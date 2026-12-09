@@ -99,7 +99,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <img src={c.imageUrl || 'https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=100'} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />
                 <div>
                   <h4 className="font-serif font-bold text-sm text-slate-900 dark:text-white">{c.name}</h4>
-                  <p className="text-[11px] text-roseGold font-semibold">{c.productCount} Formulations</p>
+                  <p className="text-[11px] text-roseGold font-semibold">{c.productCount} Products</p>
                 </div>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{c.description}</p>
@@ -147,7 +147,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <img src={b.logoUrl || 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=100'} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-white/10" />
                 <div>
                   <h4 className="font-serif font-bold text-sm text-slate-900 dark:text-white">{b.name}</h4>
-                  <p className="text-[11px] text-roseGold font-semibold">{b.productCount} Formulations</p>
+                  <p className="text-[11px] text-roseGold font-semibold">{b.productCount} Products</p>
                 </div>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{b.description}</p>
@@ -196,7 +196,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
                   rows={2}
-                  placeholder="Formulations designed to balance skin microbiota..."
+                  placeholder="e.g. Cleansers, serums and moisturizers"
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:border-roseGold"
                 />
               </div>

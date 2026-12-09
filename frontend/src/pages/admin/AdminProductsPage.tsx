@@ -216,7 +216,7 @@ export const AdminProductsPage: React.FC = () => {
             Catalog Administration
           </span>
           <h1 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-            Formulation & Variant Management
+            Product & Variant Management
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Manage your cosmetic product catalog, pricing, cost of goods, and inventory allocation.
@@ -228,7 +228,7 @@ export const AdminProductsPage: React.FC = () => {
           className="px-5 py-2.5 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-roseGold-dark transition-all flex items-center gap-2 shadow-sm self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Formulation</span>
+          <span>Add New Product</span>
         </button>
       </div>
 
@@ -263,7 +263,7 @@ export const AdminProductsPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4">Formulation</th>
+                <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Selling Price</th>
                 <th className="py-3 px-4">Cost Price</th>
@@ -364,8 +364,8 @@ export const AdminProductsPage: React.FC = () => {
                   {isPreviewMode
                     ? 'Customer Storefront Preview'
                     : editingProduct
-                    ? 'Edit Formulation'
-                    : 'Create New Formulation'}
+                    ? 'Edit Product'
+                    : 'Create New Product'}
                 </h3>
                 {isPreviewMode && (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -415,7 +415,7 @@ export const AdminProductsPage: React.FC = () => {
                     categories.find((c) => c.id === formData.categoryId)?.name || 'Skincare';
                   const previewBrand =
                     brands.find((b) => b.id === formData.brandId)?.name || 'Brand';
-                  const previewTitle = formData.name || 'Untitled Formulation';
+                  const previewTitle = formData.name || 'Untitled Product';
                   const previewShort =
                     formData.shortDescription || 'Short description will appear here.';
                   const previewPrice = Number(formData.price) || 0;
@@ -561,7 +561,7 @@ export const AdminProductsPage: React.FC = () => {
                     disabled={createMutation.isPending || updateMutation.isPending}
                     className="px-6 py-2 bg-roseGold text-white rounded-xl text-xs font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-sm"
                   >
-                    {editingProduct ? 'Save Updates' : 'Create Formulation'}
+                    {editingProduct ? 'Save Updates' : 'Create Product'}
                   </button>
                 </div>
               </div>
@@ -575,7 +575,7 @@ export const AdminProductsPage: React.FC = () => {
               )}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Formulation Name *
+                  Product Name *
                 </label>
                 <input
                   type="text"
@@ -779,7 +779,7 @@ export const AdminProductsPage: React.FC = () => {
                   disabled={createMutation.isPending || updateMutation.isPending}
                   className="px-6 py-2 bg-roseGold text-white rounded-xl font-semibold uppercase tracking-wider hover:bg-roseGold-dark disabled:opacity-50 transition-colors shadow-sm"
                 >
-                  {editingProduct ? 'Save Updates' : 'Create Formulation'}
+                  {editingProduct ? 'Save Updates' : 'Create Product'}
                 </button>
               </div>
             </form>

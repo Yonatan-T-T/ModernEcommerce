@@ -265,7 +265,7 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="p-6 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-4">
         <div>
           <h3 className="font-serif text-base font-bold text-slate-900 dark:text-white">
-            High-Margin & Top Selling Formulations
+            High-Margin & Top Selling Products
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Per-product profit contribution breakdown
@@ -276,7 +276,7 @@ export const AdminDashboardPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-white/5 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="py-2.5 px-3 rounded-l-lg">Formulation</th>
+                <th className="py-2.5 px-3 rounded-l-lg">Product</th>
                 <th className="py-2.5 px-3">Selling Price</th>
                 <th className="py-2.5 px-3">Unit Cost</th>
                 <th className="py-2.5 px-3">Units Sold</th>

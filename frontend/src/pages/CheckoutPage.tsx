@@ -62,7 +62,7 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="max-w-xl mx-auto px-4 py-24 text-center space-y-4">
         <h2 className="font-serif text-2xl font-semibold text-charcoal-900 dark:text-white">Your bag is empty</h2>
-        <p className="text-xs text-charcoal-500 dark:text-lumina-400">Please add products to your bag before checking out.</p>
+        <p className="text-xs text-charcoal-500 dark:text-lumina-400">Please add products to your cart before checking out.</p>
         <Link to="/shop" className="inline-block mt-4 px-6 py-2.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 rounded-full text-xs font-semibold uppercase hover:bg-roseGold transition-colors">
           Go to Shop
         </Link>

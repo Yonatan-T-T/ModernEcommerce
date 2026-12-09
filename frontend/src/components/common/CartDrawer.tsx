@@ -95,7 +95,7 @@ export const CartDrawer: React.FC = () => {
                 <button
                   onClick={() => dispatch(setCartDrawer(false))}
                   className="p-2 rounded-full text-charcoal-400 hover:bg-lumina-100 dark:hover:bg-white/5 hover:text-charcoal-900 dark:hover:text-white transition-colors"
-                  aria-label="Close bag"
+                  aria-label="Close cart"
                 >
                   <X className="w-5 h-5" />
                 </button>

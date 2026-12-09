@@ -162,7 +162,7 @@ export const AiBeautyAssistant: React.FC<AiBeautyAssistantProps> = ({
       })
     );
 
-    dispatch(showToast({ message: `Added ${product.name} to your bag` }));
+    dispatch(showToast({ message: `Added ${product.name} to your cart` }));
     setAddedIds((prev) => ({ ...prev, [product.id]: true }));
     setTimeout(() => {
       setAddedIds((prev) => ({ ...prev, [product.id]: false }));

@@ -240,7 +240,7 @@ export const AdminOrdersPage: React.FC = () => {
                 </p>
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 uppercase font-semibold">Formulation Cost (COGS)</span>
+                <span className="text-[10px] text-slate-500 uppercase font-semibold">Product Cost (COGS)</span>
                 <p className="font-serif text-base font-bold text-slate-500 mt-0.5">
                   {formatPrice(selectedOrder.totalCost)}
                 </p>
@@ -256,7 +256,7 @@ export const AdminOrdersPage: React.FC = () => {
             {/* Items with Profit per item */}
             <div className="space-y-3">
               <h4 className="font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Purchased Formulations & Unit Economics
+                Purchased Products & Unit Economics
               </h4>
               <div className="divide-y divide-slate-100 dark:divide-white/5 border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">
                 {selectedOrder.items.map((i) => (

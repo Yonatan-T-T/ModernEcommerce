@@ -136,7 +136,7 @@ export const AdminInventoryPage: React.FC = () => {
             Warehouse Stock Levels
           </h3>
           <span className="text-xs text-slate-400">
-            {inventory.length} Active Formulations Tracked
+            {inventory.length} Active Products Tracked
           </span>
         </div>
 
@@ -144,7 +144,7 @@ export const AdminInventoryPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
-                <th className="py-3 px-4">Formulation</th>
+                <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Discipline</th>
                 <th className="py-3 px-4">Cost Price</th>
                 <th className="py-3 px-4">Retail Value</th>
@@ -232,7 +232,7 @@ export const AdminInventoryPage: React.FC = () => {
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
                 <th className="py-3 px-4">Date & Time</th>
-                <th className="py-3 px-4">Formulation</th>
+                <th className="py-3 px-4">Product</th>
                 <th className="py-3 px-4">Event Type</th>
                 <th className="py-3 px-4">Adjustment</th>
                 <th className="py-3 px-4">Stock After</th>
@@ -369,7 +369,7 @@ export const AdminInventoryPage: React.FC = () => {
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 z-10 space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-white/10 pb-4">
               <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
-                Adjust Formulation Stock
+                Adjust Product Stock
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
