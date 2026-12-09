@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using LuminaBeauty.Application.DTOs.Common;
 using LuminaBeauty.Application.Services;
 
@@ -40,6 +41,7 @@ public class CouponsController : BaseApiController
         return Ok(result);
     }
 
+    [EnableRateLimiting("strict")]
     [HttpPost("validate")]
     public async Task<IActionResult> ValidateCoupon([FromBody] ValidateCouponRequest request)
     {

@@ -6,6 +6,7 @@ import { RootState } from '@/store/store';
 import { addToCart } from '@/store/slices/cartSlice';
 import { toggleWishlist } from '@/store/slices/wishlistSlice';
 import { showToast } from '@/store/slices/toastSlice';
+import { openAuthModal } from '@/store/slices/authSlice';
 import { useTranslation } from '@/i18n/translations';
 import { fetchProductBySlug, fetchReviews, submitReview, fetchFeaturedProducts } from '@/api/queries';
 import { ProductCard } from '@/components/common/ProductCard';
@@ -526,7 +527,15 @@ export const ProductDetailPage: React.FC = () => {
             </h3>
           </div>
           <button
-            onClick={() => setIsReviewFormOpen(!isReviewFormOpen)}
+            onClick={() => {
+              // The API only accepts reviews from signed-in customers.
+              if (!user) {
+                dispatch(showToast({ message: 'Please sign in to write a review.', type: 'info' }));
+                dispatch(openAuthModal('login'));
+                return;
+              }
+              setIsReviewFormOpen(!isReviewFormOpen);
+            }}
             className="px-6 py-2.5 bg-charcoal-900 dark:bg-lumina-100 text-white dark:text-charcoal-900 rounded-full text-xs font-semibold uppercase tracking-wider hover:bg-roseGold transition-colors flex items-center gap-2 self-start sm:self-auto"
           >
             <MessageSquare className="w-3.5 h-3.5" />

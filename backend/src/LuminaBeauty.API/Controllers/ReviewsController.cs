@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using LuminaBeauty.Application.DTOs.Common;
 using LuminaBeauty.Application.Services;
 
@@ -20,6 +22,8 @@ public class ReviewsController : BaseApiController
         return Ok(reviews);
     }
 
+    [Authorize]
+    [EnableRateLimiting("strict")]
     [HttpPost]
     public async Task<IActionResult> AddReview([FromBody] CreateReviewRequest request)
     {
