@@ -11,7 +11,20 @@
 
   body {
     overflow-x: hidden;
-    overflow-wrap: anywhere;
+    /* `break-word`, not `anywhere`: both break an over-long word (emails, SKUs)
+       rather than overflow, but `anywhere` also shrinks every element's
+       min-content width to a single letter, so on phones flex items and table
+       columns collapsed to one character per line ("Ad/min", "Hom/e"). */
+    overflow-wrap: break-word;
+  }
+
+  /* Tables sit inside overflow-x-auto wrappers: keep words whole so narrow
+     screens scroll the table instead of squeezing its columns. */
+  table {
+    overflow-wrap: normal;
+  }
+  th {
+    white-space: nowrap;
   }
 
   :focus-visible {

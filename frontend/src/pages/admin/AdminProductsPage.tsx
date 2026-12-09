@@ -429,7 +429,7 @@ export const AdminProductsPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
 
-          <div className="relative w-full max-w-3xl bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 max-h-[90vh] overflow-y-auto z-10 space-y-6">
+          <div className="relative w-full max-w-3xl bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 max-h-[90dvh] overflow-y-auto z-10 space-y-6">
             <div className="flex justify-between items-center border-b border-slate-100 dark:border-white/10 pb-4 gap-3">
               <div>
                 <h3 className="font-serif text-xl font-bold text-slate-900 dark:text-white">
@@ -727,7 +727,7 @@ export const AdminProductsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     {t('prod.sellingPrice')}

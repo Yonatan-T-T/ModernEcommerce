@@ -76,14 +76,14 @@ export const AdminCouponsPage: React.FC = () => {
             key={c.id}
             className="p-6 bg-white dark:bg-[#141418] rounded-2xl border border-slate-200 dark:border-white/10 shadow-xs space-y-4 relative overflow-hidden"
           >
-            <div className="flex justify-between items-start">
-              <div>
+            <div className="flex justify-between items-start gap-3">
+              <div className="min-w-0">
                 <span className="font-mono text-base font-bold text-slate-900 dark:text-white tracking-wider">
                   {c.code}
                 </span>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{c.description}</p>
               </div>
-              <span className="px-2.5 py-1 rounded-xl text-xs font-bold bg-roseGold/15 text-roseGold">
+              <span className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-xl text-xs font-bold bg-roseGold/15 text-roseGold">
                 {c.discountType === 0 ? `${c.discountValue}% ${t('coup.off')}` : `ETB ${c.discountValue} ${t('coup.off')}`}
               </span>
             </div>
@@ -112,7 +112,7 @@ export const AdminCouponsPage: React.FC = () => {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
               <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{t('coup.create')}</h3>
               <button onClick={() => setIsModalOpen(false)} aria-label={t('ord.close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">

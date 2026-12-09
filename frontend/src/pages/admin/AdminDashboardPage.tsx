@@ -159,13 +159,13 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* Responsive Bar Chart */}
-        <div className="h-56 w-full flex items-end gap-2 pt-4 border-b border-slate-100 dark:border-white/5">
+        <div className="h-56 w-full flex items-end gap-1 sm:gap-2 pt-4 border-b border-slate-100 dark:border-white/5">
           {analytics.salesTrend.map((dp, idx) => {
             const revHeight = Math.max(6, (dp.revenue / maxRevenueInTrend) * 180);
             const profHeight = Math.max(4, (dp.profit / maxRevenueInTrend) * 180);
 
             return (
-              <div key={idx} className="flex-1 flex flex-col items-center justify-end h-full group relative">
+              <div key={idx} className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group relative">
                 {/* Tooltip on hover */}
                 <div className="absolute -top-16 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 dark:bg-black text-white text-[10px] p-2 rounded-lg pointer-events-none whitespace-nowrap z-20 shadow-lg border border-white/10">
                   <p className="font-bold">{dp.date}</p>
@@ -187,7 +187,12 @@ export const AdminDashboardPage: React.FC = () => {
                 </div>
 
                 {/* Date Label */}
-                <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-2 truncate w-full text-center">
+                <span
+                  className={`text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 mt-2 w-full text-center whitespace-nowrap overflow-visible sm:truncate ${
+                    // Phones only have room for every other date label.
+                    (analytics.salesTrend.length - 1 - idx) % 2 === 1 ? 'invisible sm:visible' : ''
+                  }`}
+                >
                   {dp.date}
                 </span>
               </div>

@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[4rem] md:min-h-[5rem] py-1.5">
           {/* Mobile menu button */}
-          <div className="flex items-center md:hidden">
+          <div className="flex items-center lg:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 -ml-2 rounded-xl text-charcoal-800 dark:text-lumina-100 hover:bg-lumina-200/40 dark:hover:bg-white/5 hover:text-roseGold transition-colors"
@@ -93,7 +93,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Left Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center space-x-7 text-sm font-medium tracking-wide">
+          <nav className="hidden lg:flex items-center space-x-7 text-sm font-medium tracking-wide">
             <Link
               to="/shop"
               className="text-charcoal-700 dark:text-lumina-200 hover:text-roseGold dark:hover:text-roseGold transition-colors"
@@ -359,7 +359,7 @@ export const Navbar: React.FC = () => {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22 }}
-            className="md:hidden overflow-hidden border-t border-lumina-200 dark:border-white/10 bg-lumina-50/95 dark:bg-charcoal-900/95 backdrop-blur-xl"
+            className="lg:hidden overflow-hidden border-t border-lumina-200 dark:border-white/10 bg-lumina-50/95 dark:bg-charcoal-900/95 backdrop-blur-xl"
           >
             <div className="px-4 pt-3 pb-5 space-y-3">
               {/* Mobile Search Bar */}

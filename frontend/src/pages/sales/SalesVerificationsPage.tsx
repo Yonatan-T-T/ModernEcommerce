@@ -269,7 +269,7 @@ export const SalesVerificationsPage: React.FC = () => {
           />
           <form
             onSubmit={handleAcceptSubmit}
-            className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
+            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
           >
             <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">
               {t('ver.acceptTitle')}
@@ -314,7 +314,7 @@ export const SalesVerificationsPage: React.FC = () => {
           />
           <form
             onSubmit={handleDenySubmit}
-            className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
+            className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4 shadow-2xl"
           >
             <h3 className="font-serif text-lg font-bold text-red-600 dark:text-red-400">
               {t('ver.denyTitle')}

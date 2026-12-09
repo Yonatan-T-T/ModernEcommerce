@@ -734,7 +734,7 @@ export const SalesPosPage: React.FC = () => {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => !saleMutation.isPending && setIsConfirmModalOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95">
+          <div className="relative z-10 w-full max-w-lg max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 shadow-2xl p-5 sm:p-6 space-y-5 animate-in fade-in zoom-in-95">
             <div className="flex items-start justify-between border-b border-slate-100 dark:border-white/10 pb-3">
               <div>
                 <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">

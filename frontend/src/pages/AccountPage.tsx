@@ -251,7 +251,7 @@ export const AccountPage: React.FC = () => {
                             <p className="text-[10px] text-charcoal-400">{t('common.qty')}: {item.quantity}</p>
                           </div>
                         </div>
-                        <span className="font-bold text-charcoal-900 dark:text-white">{formatPrice(item.subTotal)}</span>
+                        <span className="shrink-0 whitespace-nowrap font-bold text-charcoal-900 dark:text-white">{formatPrice(item.subTotal)}</span>
                       </div>
                     ))}
                   </div>

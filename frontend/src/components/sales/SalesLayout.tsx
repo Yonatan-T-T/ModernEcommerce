@@ -207,30 +207,30 @@ export const SalesLayout: React.FC = () => {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white/80 dark:bg-[#141418]/80 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header className="h-16 bg-white/80 dark:bg-[#141418]/80 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 px-3 sm:px-8 flex items-center justify-between gap-2 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setIsMobileNavOpen(true)}
               aria-label={t("sales.menu")}
-              className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
+              className="lg:hidden p-2 -ml-1 shrink-0 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-xs text-slate-400 flex items-center gap-2">
-              <span className="font-semibold text-slate-800 dark:text-white">
+            <div className="text-xs text-slate-400 flex items-center gap-2 min-w-0 whitespace-nowrap">
+              <span className="hidden sm:inline font-semibold text-slate-800 dark:text-white">
                 {t("sales.title")}
               </span>
-              <span>/</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="hidden sm:inline">/</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold sm:font-medium truncate">
                 {currentItem?.label || "POS"}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             <button
               onClick={() => dispatch(toggleLanguage())}
-              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+              className="px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap text-slate-500 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
               aria-label={t("common.switchLanguage")}
             >
               {language === "en" ? "አማ" : "EN"}

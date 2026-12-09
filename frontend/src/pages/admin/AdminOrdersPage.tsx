@@ -223,7 +223,7 @@ export const AdminOrdersPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsDetailsOpen(false)} />
 
-          <div className="relative w-full max-w-2xl bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 max-h-[90vh] overflow-y-auto z-10 space-y-6">
+          <div className="relative w-full max-w-2xl bg-white dark:bg-[#16161C] rounded-2xl shadow-2xl border border-slate-200 dark:border-white/10 p-6 sm:p-8 max-h-[90dvh] overflow-y-auto z-10 space-y-6">
             <div className="flex justify-between items-start border-b border-slate-100 dark:border-white/10 pb-4">
               <div>
                 <span className="text-[10px] tracking-widest uppercase font-bold text-roseGold">{t('ord.details')}</span>
@@ -242,7 +242,7 @@ export const AdminOrdersPage: React.FC = () => {
             </div>
 
             {/* Profit & Financial Breakdown Box */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 grid grid-cols-3 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs">
               <div>
                 <span className="text-[10px] text-slate-500 uppercase font-semibold">{t('ord.revenue')}</span>
                 <p className="font-serif text-base font-bold text-slate-900 dark:text-white mt-0.5">

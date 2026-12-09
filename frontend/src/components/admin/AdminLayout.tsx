@@ -203,30 +203,30 @@ export const AdminLayout: React.FC = () => {
       {/* Main Container */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
-        <header className="h-16 bg-white dark:bg-[#141418] border-b border-slate-200/80 dark:border-white/10 px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
-          <div className="flex items-center space-x-3">
+        <header className="h-16 bg-white dark:bg-[#141418] border-b border-slate-200/80 dark:border-white/10 px-3 sm:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setIsMobileNavOpen(true)}
               aria-label={t("sales.menu")}
-              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
+              className="lg:hidden p-2 -ml-1 shrink-0 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-white">{t("admin.adminTitle")}</span>
-              <span>/</span>
-              <span className="text-roseGold font-medium">{currentSection?.label || t('adm.navDashboard')}</span>
+            <div className="flex items-center gap-2 min-w-0 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <span className="hidden sm:inline font-semibold text-slate-800 dark:text-white">{t("admin.adminTitle")}</span>
+              <span className="hidden sm:inline">/</span>
+              <span className="text-roseGold font-semibold sm:font-medium truncate">{currentSection?.label || t('adm.navDashboard')}</span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Language Toggle */}
             <button
               onClick={() => dispatch(toggleLanguage())}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors flex items-center gap-1 text-xs font-bold"
+              className="px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors flex items-center gap-1 text-xs font-bold whitespace-nowrap"
               title={language === 'en' ? 'Switch to Amharic' : 'Switch to English'}
             >
-              <Languages className="w-3.5 h-3.5 text-roseGold" />
+              <Languages className="hidden sm:block w-3.5 h-3.5 text-roseGold" />
               <span>{language === 'en' ? 'አማ' : 'EN'}</span>
             </button>
 
@@ -243,7 +243,7 @@ export const AdminLayout: React.FC = () => {
             <NotificationBell buttonClassName="p-2 rounded-xl border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors" />
 
             {/* User Pill */}
-            <div className="flex items-center space-x-2.5 pl-3 border-l border-slate-200 dark:border-white/10">
+            <div className="flex items-center gap-2.5 sm:pl-3 sm:border-l border-slate-200 dark:border-white/10">
               {user.avatarUrl ? (
                 <img
                   src={user.avatarUrl}

@@ -75,7 +75,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
     <div className="space-y-12">
       {/* Categories Section */}
       <div className="space-y-4">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-start sm:items-center gap-3">
           <div>
             <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">{t('cat.eyebrow')}</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -87,7 +87,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           </div>
           <button
             onClick={() => setIsCatModalOpen(true)}
-            className="px-4 py-2 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold-dark transition-colors shadow-xs"
+            className="shrink-0 whitespace-nowrap px-4 py-2 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold-dark transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>{t('cat.add')}</span>
@@ -124,7 +124,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
 
       {/* Brands Section */}
       <div className="space-y-4 pt-6 border-t border-slate-200 dark:border-white/10">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-start sm:items-center gap-3">
           <div>
             <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">{t('brand.eyebrow')}</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
@@ -136,7 +136,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           </div>
           <button
             onClick={() => setIsBrandModalOpen(true)}
-            className="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold dark:hover:bg-roseGold dark:hover:text-white transition-colors shadow-xs"
+            className="shrink-0 whitespace-nowrap px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold dark:hover:bg-roseGold dark:hover:text-white transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>{t('brand.add')}</span>
@@ -175,7 +175,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
       {isCatModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsCatModalOpen(false)} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
               <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{t('cat.add')}</h3>
               <button onClick={() => setIsCatModalOpen(false)} aria-label={t('ord.close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
@@ -239,7 +239,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
       {isBrandModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsBrandModalOpen(false)} />
-          <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
+          <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
               <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">{t('brand.add')}</h3>
               <button onClick={() => setIsBrandModalOpen(false)} aria-label={t('ord.close')} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
