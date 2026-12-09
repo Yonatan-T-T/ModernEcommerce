@@ -5,6 +5,7 @@ import wishlistReducer, { setWishlist } from './slices/wishlistSlice';
 import toastReducer from './slices/toastSlice';
 import { themeSlice, configSlice, languageSlice } from './slices/themeAndConfigSlices';
 import { syncUserCartApi, toggleWishlistApi } from '@/api/queries';
+import { API_ORIGIN } from '@/api/client';
 
 const userSyncMiddleware: Middleware = (storeApi) => (next) => (action: any) => {
   // Capture token before auth/logout clears localStorage
@@ -18,7 +19,7 @@ const userSyncMiddleware: Middleware = (storeApi) => (next) => (action: any) => 
   // and clear local cart & wishlist on logout
   if (action.type === 'auth/logout') {
     if (tokenBeforeAction) {
-      fetch('/api/auth/logout', {
+      fetch(`${API_ORIGIN}/api/auth/logout`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${tokenBeforeAction}`,

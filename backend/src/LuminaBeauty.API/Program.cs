@@ -261,4 +261,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Lightweight check that the API is up (also handy to wake a sleeping free-tier instance).
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", time = DateTime.UtcNow }))
+   .AllowAnonymous();
+
 app.Run();

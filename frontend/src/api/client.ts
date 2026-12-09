@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+/** Backend origin (e.g. the Azure app). Empty in development, where Vite proxies /api. */
+export const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${API_ORIGIN}/api`,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
