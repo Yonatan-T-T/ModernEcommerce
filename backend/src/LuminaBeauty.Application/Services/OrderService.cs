@@ -600,6 +600,11 @@ public class OrderService : IOrderService
         // Work from the current database state, not whatever this context loaded earlier.
         await _context.Entry(order).ReloadAsync();
 
+        if (!OrderStatusTransitions.CanTransition(order.Status, request.Status))
+        {
+            return Result<OrderDto>.Failure($"Cannot change order status from {order.Status} to {request.Status}.");
+        }
+
         // If order is cancelled, return stock to inventory
         if (order.Status != OrderStatus.Cancelled && request.Status == OrderStatus.Cancelled)
         {
