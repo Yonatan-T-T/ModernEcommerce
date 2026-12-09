@@ -112,9 +112,10 @@ export const SalesPosPage: React.FC = () => {
   });
 
   const getActiveVariant = (product: Product): ProductVariant | undefined => {
-    if (!product.variants || product.variants.length === 0) return undefined;
+    const active = (product.variants || []).filter((v) => v.isActive);
+    if (active.length === 0) return undefined;
     const chosenId = selectedVariantByProduct[product.id];
-    return product.variants.find((v) => v.id === chosenId) || product.variants[0];
+    return active.find((v) => v.id === chosenId) || active[0];
   };
 
   const addToCart = (product: Product) => {
@@ -363,7 +364,7 @@ export const SalesPosPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {product.variants && product.variants.length > 0 && (
+                    {product.variants && product.variants.some((v) => v.isActive) && (
                       <select
                         value={activeVariant?.id}
                         onChange={(e) =>
@@ -374,7 +375,7 @@ export const SalesPosPage: React.FC = () => {
                         }
                         className="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 rounded-lg text-slate-800 dark:text-slate-200"
                       >
-                        {product.variants.map((v) => (
+                        {product.variants.filter((v) => v.isActive).map((v) => (
                           <option key={v.id} value={v.id}>
                             {v.variantName} — {formatPrice(v.price)} ({v.stockQuantity} left)
                           </option>

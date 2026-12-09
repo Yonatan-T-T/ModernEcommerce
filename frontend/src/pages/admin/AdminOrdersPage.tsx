@@ -16,6 +16,26 @@ import {
   TrendingUp,
 } from 'lucide-react';
 
+const STATUS_OPTIONS = [
+  { value: 0, label: 'Pending (Awaiting fulfillment)' },
+  { value: 1, label: 'Processing (Hand-packaging in Atelier)' },
+  { value: 2, label: 'Shipped (In transit with courier)' },
+  { value: 3, label: 'Delivered (Arrived safely)' },
+  { value: 4, label: 'Cancelled (Restores stock to inventory)' },
+];
+
+// Mirrors OrderStatusTransitions on the API (the server is the source of truth).
+const ALLOWED_TRANSITIONS: Record<number, number[]> = {
+  0: [1, 4], // Pending -> Processing, Cancelled
+  1: [2, 3, 4], // Processing -> Shipped, Delivered, Cancelled
+  2: [3], // Shipped -> Delivered
+  3: [], // Delivered is final
+  4: [], // Cancelled is final
+};
+
+const canTransition = (from: number, to: number) =>
+  from === to || (ALLOWED_TRANSITIONS[from] ?? []).includes(to);
+
 export const AdminOrdersPage: React.FC = () => {
   const queryClient = useQueryClient();
 
@@ -35,6 +55,8 @@ export const AdminOrdersPage: React.FC = () => {
 
   const orders = ordersData?.items || [];
 
+  const [statusError, setStatusError] = useState<string | null>(null);
+
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: number; data: any }) => updateOrderStatus(id, data),
     onSuccess: () => {
@@ -43,9 +65,18 @@ export const AdminOrdersPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-inventory-overview'] });
       setIsDetailsOpen(false);
     },
+    onError: (err: any) => {
+      setStatusError(
+        err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0] ||
+          err?.message ||
+          'Failed to update order status. Please try again.'
+      );
+    },
   });
 
   const openOrderDetails = (order: Order) => {
+    setStatusError(null);
     setSelectedOrder(order);
     setNewStatus(order.status);
     setNewTracking(order.trackingNumber || '');
@@ -261,11 +292,15 @@ export const AdminOrdersPage: React.FC = () => {
                     onChange={(e) => setNewStatus(Number(e.target.value))}
                     className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#1C1C22] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-xl font-semibold"
                   >
-                    <option value={0}>Pending (Awaiting fulfillment)</option>
-                    <option value={1}>Processing (Hand-packaging in Atelier)</option>
-                    <option value={2}>Shipped (In transit with courier)</option>
-                    <option value={3}>Delivered (Arrived safely)</option>
-                    <option value={4}>Cancelled (Restores stock to inventory)</option>
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option
+                        key={opt.value}
+                        value={opt.value}
+                        disabled={!canTransition(selectedOrder.status, opt.value)}
+                      >
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -282,6 +317,15 @@ export const AdminOrdersPage: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {statusError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300 text-xs"
+                >
+                  {statusError}
+                </div>
+              )}
 
               <div className="flex justify-end space-x-3 pt-2">
                 <button

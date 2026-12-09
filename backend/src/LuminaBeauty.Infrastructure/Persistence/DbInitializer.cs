@@ -3,13 +3,36 @@ using LuminaBeauty.Domain.Entities;
 using LuminaBeauty.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 
 namespace LuminaBeauty.Infrastructure.Persistence;
 
+/// <summary>Controls what <see cref="DbInitializer"/> creates besides the schema.</summary>
+public sealed record DbSeedOptions
+{
+    /// <summary>
+    /// Seed the demo catalog and demo accounts (with publicly documented passwords).
+    /// Must only be enabled for local development / demos.
+    /// </summary>
+    public bool SeedDemoData { get; init; } = true;
+
+    /// <summary>When demo data is off and no Admin exists yet, create this admin (first-run bootstrap).</summary>
+    public string? BootstrapAdminEmail { get; init; }
+    public string? BootstrapAdminPassword { get; init; }
+}
+
 public static class DbInitializer
 {
-    public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher)
+    private static readonly string[] DemoAccountEmails =
     {
+        "admin@luminabeauty.com", "sales@luminabeauty.com", "sarah.j@example.com", "camille.l@example.com"
+    };
+
+    public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher, ILogger? logger = null, DbSeedOptions? options = null)
+    {
+        options ??= new DbSeedOptions();
+
         await context.Database.EnsureCreatedAsync();
 
         // Ensure CartItems table exists even on previously created SQLite databases
@@ -34,6 +57,7 @@ public static class DbInitializer
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByUserId", "INTEGER NULL");
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByName", "TEXT NULL");
         await EnsureColumnExistsAsync(context, "Orders", "ClientRequestId", "TEXT NULL");
+        await EnsureUniqueIndexAsync(context, logger, "IX_Orders_ClientRequestId", "Orders", "ClientRequestId");
 
         await context.Database.ExecuteSqlRawAsync(@"
             CREATE TABLE IF NOT EXISTS ""StockVerifications"" (
@@ -80,6 +104,13 @@ public static class DbInitializer
                 CONSTRAINT ""FK_Notifications_Users_UserId"" FOREIGN KEY (""UserId"") REFERENCES ""Users"" (""Id"") ON DELETE CASCADE
             );
         ");
+
+        if (!options.SeedDemoData)
+        {
+            await EnsureBootstrapAdminAsync(context, passwordHasher, logger, options);
+            await WarnAboutDemoAccountsAsync(context, logger);
+            return;
+        }
 
         if (context.Users.Any())
         {
@@ -734,5 +765,70 @@ public static class DbInitializer
         using var alterCommand = connection.CreateCommand();
         alterCommand.CommandText = $"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnDefinition};";
         await alterCommand.ExecuteNonQueryAsync();
+    }
+
+    private static async Task EnsureBootstrapAdminAsync(ApplicationDbContext context, IPasswordHasher passwordHasher, ILogger? logger, DbSeedOptions options)
+    {
+        if (await context.Users.AnyAsync(u => u.Role == "Admin"))
+            return;
+
+        if (string.IsNullOrWhiteSpace(options.BootstrapAdminEmail) || string.IsNullOrWhiteSpace(options.BootstrapAdminPassword))
+        {
+            logger?.LogWarning(
+                "No Admin account exists. Set Seed__BootstrapAdminEmail and Seed__BootstrapAdminPassword to create one on startup.");
+            return;
+        }
+
+        context.Users.Add(new User
+        {
+            FullName = "Administrator",
+            Email = options.BootstrapAdminEmail.Trim().ToLowerInvariant(),
+            PasswordHash = passwordHasher.HashPassword(options.BootstrapAdminPassword),
+            Role = "Admin",
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        });
+        await context.SaveChangesAsync();
+        logger?.LogInformation("Created bootstrap Admin account {Email}. Remove the bootstrap password from configuration.",
+            options.BootstrapAdminEmail.Trim().ToLowerInvariant());
+    }
+
+    private static async Task WarnAboutDemoAccountsAsync(ApplicationDbContext context, ILogger? logger)
+    {
+        var present = await context.Users
+            .Where(u => DemoAccountEmails.Contains(u.Email) && u.IsActive)
+            .Select(u => u.Email)
+            .ToListAsync();
+        if (present.Count > 0)
+        {
+            logger?.LogWarning(
+                "Demo accounts with publicly documented passwords are active in this database: {Emails}. " +
+                "Deactivate them or change their passwords.", string.Join(", ", present));
+        }
+    }
+
+    /// <summary>
+    /// Adds a unique index to databases created before the index existed in the model.
+    /// If existing rows already violate it, the index is skipped with a warning (no data is changed).
+    /// </summary>
+    private static async Task EnsureUniqueIndexAsync(ApplicationDbContext context, ILogger? logger, string indexName, string tableName, string columnName)
+    {
+        foreach (var identifier in new[] { indexName, tableName, columnName })
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(identifier, "^[A-Za-z_][A-Za-z0-9_]*$"))
+                throw new ArgumentException("Invalid SQL identifier.");
+        }
+
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");");
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // SQLITE_CONSTRAINT: duplicates already present
+        {
+            logger?.LogWarning(ex,
+                "Could not create unique index {Index}: table {Table} already contains duplicate {Column} values. " +
+                "Resolve the duplicates manually and restart to enable the constraint.", indexName, tableName, columnName);
+        }
     }
 }

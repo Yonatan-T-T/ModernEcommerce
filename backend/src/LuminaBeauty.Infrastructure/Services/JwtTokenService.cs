@@ -19,7 +19,10 @@ public class JwtTokenService : IJwtTokenService
 
     public string GenerateToken(User user)
     {
-        var secretKey = _config["JwtSettings:Secret"] ?? "LuminaBeautyUltraSecretLuxuryCosmeticsKey2026!#ExpertEdition";
+        // Resolved and validated once at startup (Program.cs); never fall back to a hard-coded key.
+        var secretKey = _config["JwtSettings:Secret"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+            throw new InvalidOperationException("JwtSettings:Secret is not configured.");
         var issuer = _config["JwtSettings:Issuer"] ?? "LuminaBeautyAPI";
         var audience = _config["JwtSettings:Audience"] ?? "LuminaBeautyClient";
         var expiryMinutes = int.TryParse(_config["JwtSettings:ExpiryMinutes"], out var exp) ? exp : 1440; // 24 hours

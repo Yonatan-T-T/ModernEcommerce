@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using LuminaBeauty.Domain.Entities;
 
 namespace LuminaBeauty.Application.Common.Interfaces;
@@ -21,6 +23,11 @@ public interface IApplicationDbContext
     DbSet<CartItem> CartItems { get; }
     DbSet<StockVerification> StockVerifications { get; }
     DbSet<Notification> Notifications { get; }
+
+    /// <summary>Exposed so application services can run multi-step writes in a transaction.</summary>
+    DatabaseFacade Database { get; }
+
+    EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -33,7 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
 
   const secondaryImage = product.images?.[1]?.imageUrl || primaryImage;
 
-  const shades = product.variants?.filter((v) => v.shadeColorHex);
+  const shades = product.variants?.filter((v) => v.isActive && v.shadeColorHex);
 
   const handleCardClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
@@ -47,7 +47,7 @@ export const ProductCard: React.FC<ProductCardProps> = React.memo(({ product }) 
     e.preventDefault();
     e.stopPropagation();
 
-    const selectedVariant = product.variants?.[0];
+    const selectedVariant = product.variants?.find((v) => v.isActive);
 
     dispatch(
       addToCart({

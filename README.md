@@ -49,9 +49,32 @@ cd backend
 dotnet run --project src/LuminaBeauty.API/LuminaBeauty.API.csproj
 ```
 
-- The API starts on **`http://localhost:5000`**
+- The API starts on **`http://localhost:5000`** in the `Development` environment (see `Properties/launchSettings.json`)
 - Swagger UI interactive documentation is available at **`http://localhost:5000/swagger`**
-- The database is automatically created and seeded with luxury formulations, shades, categories, brands, coupons, reviews, and test accounts on first boot.
+- In Development, the database is automatically created and seeded with luxury formulations, shades, categories, brands, coupons, reviews, and test accounts on first boot.
+- Without a configured JWT secret, Development uses a random key per run (you'll be logged out on restart). To keep a stable one:
+
+```powershell
+cd backend/src/LuminaBeauty.API
+dotnet user-secrets set "JwtSettings:Secret" "<any random string of 32+ characters>"
+```
+
+### Running tests
+
+```powershell
+cd backend
+dotnet test
+```
+
+### Production configuration
+
+Outside `Development` the API **refuses to start** without a strong JWT secret, and demo data / demo accounts are **not** seeded. Set these environment variables:
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `JwtSettings__Secret` | Yes | JWT signing key, at least 32 bytes, random. |
+| `Seed__BootstrapAdminEmail` / `Seed__BootstrapAdminPassword` | First run only | Creates the first Admin account if none exists. Remove the password afterwards. |
+| `Seed__DemoData` | No | `true` forces the demo catalog and demo accounts (never in production). |
 
 ---
 
@@ -75,7 +98,7 @@ npm run dev
 
 ---
 
-## 🔑 Demo Credentials
+## 🔑 Demo Credentials (Development only)
 
 | Role | Email | Password | Access Level |
 |---|---|---|---|

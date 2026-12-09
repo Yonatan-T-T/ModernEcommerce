@@ -10,6 +10,7 @@ using LuminaBeauty.API.Middleware;
 using LuminaBeauty.Application.Common.Interfaces;
 using LuminaBeauty.Infrastructure;
 using LuminaBeauty.Infrastructure.Persistence;
+using LuminaBeauty.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,7 +69,13 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
 // 4. JWT Authentication
-var secretKey = builder.Configuration["JwtSettings:Secret"] ?? "LuminaBeautyUltraSecretLuxuryCosmeticsKey2026!#ExpertEditionVeryLongAndSecureKey";
+// The signing key must come from configuration (env var JwtSettings__Secret or user-secrets).
+// Outside Development the app refuses to start without a strong key; in Development an
+// ephemeral random key is used if none is configured.
+var isDevelopment = builder.Environment.IsDevelopment();
+var usingEphemeralJwtKey = string.IsNullOrWhiteSpace(builder.Configuration["JwtSettings:Secret"]);
+var secretKey = JwtSecret.Resolve(builder.Configuration["JwtSettings:Secret"], isDevelopment);
+builder.Configuration["JwtSettings:Secret"] = secretKey; // JwtTokenService signs with the same validated key
 var issuer = builder.Configuration["JwtSettings:Issuer"] ?? "LuminaBeautyAPI";
 var audience = builder.Configuration["JwtSettings:Audience"] ?? "LuminaBeautyClient";
 
@@ -178,7 +185,23 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+if (usingEphemeralJwtKey)
+{
+    app.Logger.LogWarning(
+        "JwtSettings:Secret is not configured; using a random key for this run. Logins will not survive a restart. " +
+        "Run `dotnet user-secrets set \"JwtSettings:Secret\" \"<random 32+ chars>\"` in src/LuminaBeauty.API to persist one.");
+}
+
 // 7. Seed Database on startup
+// Demo catalog + demo accounts (with publicly documented passwords) only in Development unless
+// explicitly overridden with Seed__DemoData. Production can bootstrap its first admin from config.
+var seedOptions = new DbSeedOptions
+{
+    SeedDemoData = builder.Configuration.GetValue<bool?>("Seed:DemoData") ?? isDevelopment,
+    BootstrapAdminEmail = builder.Configuration["Seed:BootstrapAdminEmail"],
+    BootstrapAdminPassword = builder.Configuration["Seed:BootstrapAdminPassword"]
+};
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -186,7 +209,7 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         var passwordHasher = services.GetRequiredService<IPasswordHasher>();
-        await DbInitializer.SeedAsync(context, passwordHasher);
+        await DbInitializer.SeedAsync(context, passwordHasher, services.GetRequiredService<ILogger<Program>>(), seedOptions);
     }
     catch (Exception ex)
     {
