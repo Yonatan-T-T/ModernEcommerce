@@ -145,7 +145,7 @@ export const AdminInventoryPage: React.FC = () => {
             <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-100 dark:border-white/10">
               <tr>
                 <th className="py-3 px-4">Product</th>
-                <th className="py-3 px-4">Discipline</th>
+                <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Cost Price</th>
                 <th className="py-3 px-4">Retail Value</th>
                 <th className="py-3 px-4">Current Stock</th>

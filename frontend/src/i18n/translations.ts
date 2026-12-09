@@ -36,7 +36,7 @@ export const translations = {
     "home.viewBestsellers": "View Bestsellers",
     "home.discover": "Discover",
     "home.curated": "Our picks",
-    "home.exploreDiscipline": "Explore by Discipline",
+    "home.exploreDiscipline": "Shop by Category",
     "home.disciplineSubtitle": "Browse by product type.",
     "home.exploreLink": "Explore Collection",
     "home.editorsSelection": "Editor's Selection",

@@ -237,7 +237,7 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="lg:col-span-2 p-6 bg-white dark:bg-[#18181D] rounded-2xl border border-slate-200/80 dark:border-white/10 shadow-xs space-y-4">
           <h3 className="font-serif text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Layers className="w-4 h-4 text-roseGold" />
-            Revenue by Discipline
+            Revenue by Category
           </h3>
 
           <div className="space-y-4 pt-1">

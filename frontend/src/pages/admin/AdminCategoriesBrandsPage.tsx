@@ -77,10 +77,10 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div>
             <span className="text-[10px] tracking-[0.2em] uppercase font-bold text-roseGold">Taxonomy</span>
             <h2 className="font-serif text-2xl font-bold text-slate-900 dark:text-white mt-0.5">
-              Disciplines & Categories ({categories.length})
+              Categories ({categories.length})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Structure your beauty collections into intuitive customer navigation disciplines.
+              Group products into the categories customers browse by.
             </p>
           </div>
           <button
@@ -88,7 +88,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
             className="px-4 py-2 bg-roseGold text-white rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 hover:bg-roseGold-dark transition-colors shadow-xs"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Discipline</span>
+            <span>Add Category</span>
           </button>
         </div>
 
@@ -107,7 +107,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
                 <span className="text-slate-400 font-mono">/{c.slug}</span>
                 <button
                   onClick={() => {
-                    if (confirm(`Delete discipline ${c.name}?`)) deleteCatMutation.mutate(c.id);
+                    if (confirm(`Delete category ${c.name}?`)) deleteCatMutation.mutate(c.id);
                   }}
                   className="text-slate-400 hover:text-red-500 p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
                 >
@@ -173,7 +173,7 @@ export const AdminCategoriesBrandsPage: React.FC = () => {
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setIsCatModalOpen(false)} />
           <div className="relative w-full max-w-md bg-white dark:bg-[#16161C] rounded-2xl border border-slate-200 dark:border-white/10 p-6 z-10 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-white/10">
-              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Discipline / Category</h3>
+              <h3 className="font-serif text-lg font-bold text-slate-900 dark:text-white">Add Category</h3>
               <button onClick={() => setIsCatModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
                 <X className="w-5 h-5" />
               </button>
