@@ -47,8 +47,8 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Cormorant Garamond', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        serif: ['"Playfair Display"', '"Noto Sans Ethiopic"', 'Cormorant Garamond', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '"Noto Sans Ethiopic"', 'Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'luxury': '0 20px 40px -15px rgba(0, 0, 0, 0.05), 0 0 1px 1px rgba(0,0,0,0.03)',

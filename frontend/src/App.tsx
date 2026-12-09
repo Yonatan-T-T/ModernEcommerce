@@ -133,6 +133,7 @@ export const App: React.FC = () => {
   const dispatch = useDispatch();
   const location = useLocation();
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
+  const { language } = useSelector((state: RootState) => state.language);
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth,
   );
@@ -198,6 +199,11 @@ export const App: React.FC = () => {
       window.removeEventListener("lumina-auth-expired", handleAuthExpired);
     };
   }, [dispatch]);
+
+  // Keep <html lang> in sync so screen readers pronounce Amharic correctly and :lang(am) styles apply
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   // Synchronize dark mode class on documentElement
   useEffect(() => {

@@ -85,13 +85,13 @@ export const Footer: React.FC = () => {
               {t("footer.aboutDesc")}
             </p>
             <div className="flex space-x-4 pt-2">
-              <a href="#" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
+              <a href="#" aria-label="Instagram" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
                 <Instagram className="w-4 h-4" />
               </a>
-              <a href="#" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
+              <a href="#" aria-label="Facebook" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
                 <Facebook className="w-4 h-4" />
               </a>
-              <a href="#" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
+              <a href="#" aria-label="Twitter" className="p-2 rounded-full bg-lumina-200/50 dark:bg-charcoal-800 text-charcoal-600 dark:text-lumina-300 hover:text-roseGold hover:bg-white transition-all">
                 <Twitter className="w-4 h-4" />
               </a>
             </div>
