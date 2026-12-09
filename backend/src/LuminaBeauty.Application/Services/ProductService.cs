@@ -110,8 +110,7 @@ public class ProductService : IProductService
             _ => query.OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt)
         };
 
-        var pageIndex = Math.Max(1, filter.PageIndex);
-        var pageSize = Math.Max(1, filter.PageSize);
+        var (pageIndex, pageSize) = Paging.Normalize(filter.PageIndex, filter.PageSize);
 
         var totalCount = await query.CountAsync();
         var items = await query
