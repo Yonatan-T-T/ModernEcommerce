@@ -3,12 +3,14 @@ using LuminaBeauty.Domain.Entities;
 using LuminaBeauty.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
 
 namespace LuminaBeauty.Infrastructure.Persistence;
 
 public static class DbInitializer
 {
-    public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher)
+    public static async Task SeedAsync(ApplicationDbContext context, IPasswordHasher passwordHasher, ILogger? logger = null)
     {
         await context.Database.EnsureCreatedAsync();
 
@@ -34,6 +36,7 @@ public static class DbInitializer
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByUserId", "INTEGER NULL");
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByName", "TEXT NULL");
         await EnsureColumnExistsAsync(context, "Orders", "ClientRequestId", "TEXT NULL");
+        await EnsureUniqueIndexAsync(context, logger, "IX_Orders_ClientRequestId", "Orders", "ClientRequestId");
 
         await context.Database.ExecuteSqlRawAsync(@"
             CREATE TABLE IF NOT EXISTS ""StockVerifications"" (
@@ -734,5 +737,30 @@ public static class DbInitializer
         using var alterCommand = connection.CreateCommand();
         alterCommand.CommandText = $"ALTER TABLE \"{tableName}\" ADD COLUMN \"{columnName}\" {columnDefinition};";
         await alterCommand.ExecuteNonQueryAsync();
+    }
+
+    /// <summary>
+    /// Adds a unique index to databases created before the index existed in the model.
+    /// If existing rows already violate it, the index is skipped with a warning (no data is changed).
+    /// </summary>
+    private static async Task EnsureUniqueIndexAsync(ApplicationDbContext context, ILogger? logger, string indexName, string tableName, string columnName)
+    {
+        foreach (var identifier in new[] { indexName, tableName, columnName })
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(identifier, "^[A-Za-z_][A-Za-z0-9_]*$"))
+                throw new ArgumentException("Invalid SQL identifier.");
+        }
+
+        try
+        {
+            await context.Database.ExecuteSqlRawAsync(
+                $"CREATE UNIQUE INDEX IF NOT EXISTS \"{indexName}\" ON \"{tableName}\" (\"{columnName}\");");
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19) // SQLITE_CONSTRAINT: duplicates already present
+        {
+            logger?.LogWarning(ex,
+                "Could not create unique index {Index}: table {Table} already contains duplicate {Column} values. " +
+                "Resolve the duplicates manually and restart to enable the constraint.", indexName, tableName, columnName);
+        }
     }
 }

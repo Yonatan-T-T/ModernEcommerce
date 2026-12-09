@@ -103,6 +103,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         {
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => e.OrderNumber).IsUnique();
+            // Idempotency key for checkout/POS submits. NULLs are allowed multiple times.
+            entity.HasIndex(e => e.ClientRequestId).IsUnique();
 
             entity.Property(e => e.SubTotal).HasPrecision(18, 2);
             entity.Property(e => e.DiscountAmount).HasPrecision(18, 2);

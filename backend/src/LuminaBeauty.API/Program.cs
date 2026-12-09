@@ -186,7 +186,7 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         var passwordHasher = services.GetRequiredService<IPasswordHasher>();
-        await DbInitializer.SeedAsync(context, passwordHasher);
+        await DbInitializer.SeedAsync(context, passwordHasher, services.GetRequiredService<ILogger<Program>>());
     }
     catch (Exception ex)
     {

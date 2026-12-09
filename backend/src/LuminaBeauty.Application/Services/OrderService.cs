@@ -67,13 +67,19 @@ public class OrderService : IOrderService
         // Returning early without committing disposes the transaction, which rolls back any stock already deducted.
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+        var clientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim();
+        if (clientRequestId != null)
         {
             var existingOrder = await _context.Orders
                 .Include(o => o.Items)
-                .FirstOrDefaultAsync(o => o.ClientRequestId == request.ClientRequestId);
+                .FirstOrDefaultAsync(o => o.ClientRequestId == clientRequestId);
             if (existingOrder != null)
             {
+                // Only replay the original result to the same caller; never hand one customer's order to another.
+                if (existingOrder.SalesChannel != "Online" || existingOrder.UserId != userId)
+                {
+                    return Result<OrderDto>.Failure("This checkout request id has already been used. Please refresh and try again.");
+                }
                 return Result<OrderDto>.Success(MapToDto(existingOrder), "Order already processed.");
             }
         }
@@ -243,7 +249,7 @@ public class OrderService : IOrderService
             TotalCost = totalCost,
             NetProfit = netProfit,
             Notes = request.Notes,
-            ClientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim(),
+            ClientRequestId = clientRequestId,
             CreatedAt = DateTime.UtcNow,
             Items = orderItems
         };
@@ -300,13 +306,18 @@ public class OrderService : IOrderService
         // Stock deduction, coupon usage and the sale insert commit or roll back together.
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
-        if (!string.IsNullOrWhiteSpace(request.ClientRequestId))
+        var clientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim();
+        if (clientRequestId != null)
         {
             var existingOrder = await _context.Orders
                 .Include(o => o.Items)
-                .FirstOrDefaultAsync(o => o.ClientRequestId == request.ClientRequestId);
+                .FirstOrDefaultAsync(o => o.ClientRequestId == clientRequestId);
             if (existingOrder != null)
             {
+                if (existingOrder.SalesChannel != "InStore" || existingOrder.RecordedByUserId != recordedByUserId)
+                {
+                    return Result<OrderDto>.Failure("This sale request id has already been used. Please refresh and try again.");
+                }
                 return Result<OrderDto>.Success(MapToDto(existingOrder), "In-store sale already processed.");
             }
         }
@@ -468,7 +479,7 @@ public class OrderService : IOrderService
             SalesChannel = "InStore",
             RecordedByUserId = recordedByUserId,
             RecordedByName = recordedByName,
-            ClientRequestId = string.IsNullOrWhiteSpace(request.ClientRequestId) ? null : request.ClientRequestId.Trim(),
+            ClientRequestId = clientRequestId,
             DeliveredAt = now,
             CreatedAt = now,
             Items = orderItems
