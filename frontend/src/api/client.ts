@@ -47,7 +47,8 @@ api.interceptors.response.use(
     } else if (error.response?.status === 401) {
       const isAuthUrl =
         error.config?.url?.includes('/auth/login') ||
-        error.config?.url?.includes('/auth/register');
+        error.config?.url?.includes('/auth/register') ||
+        error.config?.url?.includes('/auth/telegram');
       if (!isAuthUrl && localStorage.getItem('lumina_token')) {
         localStorage.removeItem('lumina_token');
         localStorage.removeItem('lumina_user');

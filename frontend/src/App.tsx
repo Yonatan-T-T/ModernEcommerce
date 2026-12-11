@@ -25,6 +25,7 @@ import { AuthModal } from "@/components/common/AuthModal";
 import { MobileBottomNav } from "@/components/common/MobileBottomNav";
 import { ToastContainer } from "@/components/common/ToastContainer";
 import { AiConciergeDrawer } from "@/components/skin-ai/AiConciergeDrawer";
+import { TelegramBridge } from "@/telegram/TelegramBridge";
 
 // Storefront Pages (HomePage eager for fast LCP; secondary routes lazy-loaded)
 import { HomePage } from "@/pages/HomePage";
@@ -387,6 +388,7 @@ export const App: React.FC = () => {
       <CartDrawer />
       <AuthModal />
       <ToastContainer />
+      <TelegramBridge />
       <AiConciergeDrawer
         isOpen={isAiDrawerOpen}
         onOpen={() => setIsAiDrawerOpen(true)}

@@ -59,6 +59,8 @@ public static class DbInitializer
         await EnsureColumnExistsAsync(context, "Orders", "RecordedByName", "TEXT NULL");
         await EnsureColumnExistsAsync(context, "Orders", "ClientRequestId", "TEXT NULL");
         await EnsureUniqueIndexAsync(context, logger, "IX_Orders_ClientRequestId", "Orders", "ClientRequestId");
+        await EnsureColumnExistsAsync(context, "Users", "TelegramUserId", "INTEGER NULL");
+        await EnsureUniqueIndexAsync(context, logger, "IX_Users_TelegramUserId", "Users", "TelegramUserId");
 
         await context.Database.ExecuteSqlRawAsync(@"
             CREATE TABLE IF NOT EXISTS ""StockVerifications"" (

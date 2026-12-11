@@ -19,6 +19,13 @@ public class RegisterRequest
     public string? PhoneNumber { get; set; }
 }
 
+public class TelegramLoginRequest
+{
+    /// <summary>The raw <c>Telegram.WebApp.initData</c> string, exactly as Telegram passed it to the Mini App.</summary>
+    [MaxLength(8192)]
+    public string InitData { get; set; } = string.Empty;
+}
+
 public class AuthResponse
 {
     public string Token { get; set; } = string.Empty;

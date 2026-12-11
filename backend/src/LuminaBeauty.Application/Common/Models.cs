@@ -38,6 +38,15 @@ public class PagedResult<T>
     public PagedResult() { }
 }
 
+/// <summary>Telegram Mini App settings. Sign-in through Telegram stays off while BotToken is empty.</summary>
+public class TelegramSettings
+{
+    public string BotToken { get; set; } = string.Empty;
+
+    /// <summary>How old Telegram's signed launch data may be before it is refused.</summary>
+    public TimeSpan MaxAuthAge { get; set; } = TimeSpan.FromHours(24);
+}
+
 public class StoreShippingSettings
 {
     public decimal FreeShippingThreshold { get; set; } = 10000m;

@@ -98,6 +98,26 @@ npm run dev
 
 ---
 
+## ✈️ Telegram Mini App
+
+The same storefront runs inside Telegram as a Mini App. On the normal website nothing changes: the Telegram SDK is only loaded when the page is opened from Telegram.
+
+**What it does inside Telegram**
+- Uses Telegram's back button and light/dark mode, and matches Telegram's header to the store theme.
+- Shows a **Proceed to Checkout** button at the bottom of Telegram on the cart page.
+- Signs the customer in with their Telegram account. The browser sends Telegram's signed launch data (`initData`) to `POST /api/auth/telegram`; the API checks the signature with the bot token (HMAC-SHA256, as Telegram documents) and returns the usual JWT. The first visit creates a Customer account linked by Telegram id. Email/password sign-in is unchanged.
+- Checkout and payment options (Telebirr, Chapa, banks, cash on delivery) are the same as on the website.
+
+**Setup**
+1. In Telegram, open **@BotFather**, send `/newbot` and follow the steps. Keep the bot token private.
+2. On the API (Azure → Environment variables), add `TelegramSettings__BotToken` with that token and restart. Without it, Telegram sign-in stays off and customers can still shop as guests or with email.
+3. In @BotFather, send `/newapp` (or `/mybots` → your bot → **Bot Settings → Menu Button**) and set the URL to your Vercel address, e.g. `https://your-store.vercel.app`.
+4. Create your Telegram channel in the Telegram app, add the bot as an administrator, and post a link to the Mini App (for example `https://t.me/<your_bot>/<app_short_name>`) so followers can open the shop.
+
+Optional: `TelegramSettings__MaxAuthAgeHours` (default `24`) sets how long Telegram's launch data is accepted.
+
+---
+
 ## 🔑 Demo Credentials (Development only)
 
 | Role | Email | Password | Access Level |
