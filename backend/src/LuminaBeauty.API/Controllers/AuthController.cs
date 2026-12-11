@@ -12,11 +12,16 @@ public class AuthController : BaseApiController
 {
     private readonly IAuthService _authService;
     private readonly ITokenRevocationService _tokenRevocationService;
+    private readonly ITelegramAuthService _telegramAuthService;
 
-    public AuthController(IAuthService authService, ITokenRevocationService tokenRevocationService)
+    public AuthController(
+        IAuthService authService,
+        ITokenRevocationService tokenRevocationService,
+        ITelegramAuthService telegramAuthService)
     {
         _authService = authService;
         _tokenRevocationService = tokenRevocationService;
+        _telegramAuthService = telegramAuthService;
     }
 
     [EnableRateLimiting("auth")]
@@ -33,6 +38,16 @@ public class AuthController : BaseApiController
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         var result = await _authService.LoginAsync(request);
+        if (!result.Succeeded) return BadRequest(result);
+        return Ok(result);
+    }
+
+    /// <summary>Signs in from the Telegram Mini App using Telegram's signed launch data (initData).</summary>
+    [EnableRateLimiting("auth")]
+    [HttpPost("telegram")]
+    public async Task<IActionResult> TelegramLogin([FromBody] TelegramLoginRequest request)
+    {
+        var result = await _telegramAuthService.LoginAsync(request);
         if (!result.Succeeded) return BadRequest(result);
         return Ok(result);
     }

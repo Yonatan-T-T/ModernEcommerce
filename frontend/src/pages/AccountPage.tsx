@@ -19,6 +19,7 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
+import { displayEmail } from '@/telegram/telegram';
 
 export const AccountPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -113,7 +114,7 @@ export const AccountPage: React.FC = () => {
                 {user.role}
               </span>
             </div>
-            <p className="text-xs text-charcoal-500 dark:text-lumina-400 mt-0.5">{user.email}</p>
+            <p className="text-xs text-charcoal-500 dark:text-lumina-400 mt-0.5">{displayEmail(user.email)}</p>
           </div>
         </div>
 
@@ -320,7 +321,7 @@ export const AccountPage: React.FC = () => {
             </label>
             <input
               type="email"
-              value={user.email}
+              value={displayEmail(user.email)}
               disabled
               className="w-full px-3.5 py-2 text-xs bg-lumina-100 dark:bg-charcoal-800 border border-lumina-200 dark:border-charcoal-700 text-charcoal-700 dark:text-lumina-300 rounded-xl opacity-60 cursor-not-allowed"
             />

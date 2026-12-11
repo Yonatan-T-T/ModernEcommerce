@@ -21,6 +21,7 @@ import {
   Wallet,
   Banknote,
 } from 'lucide-react';
+import { contactEmail } from '@/telegram/telegram';
 
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ export const CheckoutPage: React.FC = () => {
   // Form State
   const [formData, setFormData] = useState({
     customerName: user?.fullName || '',
-    customerEmail: user?.email || '',
+    customerEmail: contactEmail(user?.email),
     customerPhone: user?.phoneNumber || '',
     // Address fields start empty: pre-filled sample values could be submitted as a real delivery address.
     streetAddress: '',

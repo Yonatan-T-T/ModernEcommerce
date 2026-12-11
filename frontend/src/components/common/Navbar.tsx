@@ -26,6 +26,7 @@ import {
   Sparkles,
   Languages,
 } from "lucide-react";
+import { displayEmail } from '@/telegram/telegram';
 
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
@@ -257,7 +258,7 @@ export const Navbar: React.FC = () => {
                         {user.fullName}
                       </p>
                       <p className="text-[11px] text-charcoal-500 dark:text-lumina-400 truncate">
-                        {user.email}
+                        {displayEmail(user.email)}
                       </p>
                       <span className="inline-block mt-1.5 px-2 py-0.5 text-[9px] uppercase font-bold tracking-wider rounded-full bg-roseGold/15 text-roseGold">
                         {user.role}

@@ -96,6 +96,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
         {
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => e.Email).IsUnique();
+            // NULLs are allowed many times, so only Telegram-linked accounts are constrained.
+            entity.HasIndex(e => e.TelegramUserId).IsUnique();
         });
 
         // Order

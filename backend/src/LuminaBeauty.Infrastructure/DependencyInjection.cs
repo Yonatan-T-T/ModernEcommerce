@@ -56,8 +56,19 @@ public static class DependencyInjection
                 : 400m
         });
 
+        services.AddSingleton(new TelegramSettings
+        {
+            BotToken = (configuration["TelegramSettings:BotToken"] ?? string.Empty).Trim(),
+            MaxAuthAge = TimeSpan.FromHours(
+                double.TryParse(configuration["TelegramSettings:MaxAuthAgeHours"], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var hours) && hours > 0 ? hours : 24)
+        });
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<TelegramInitDataValidator>();
+
         // Application Services
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ITelegramAuthService, TelegramAuthService>();
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IInventoryService, InventoryService>();
