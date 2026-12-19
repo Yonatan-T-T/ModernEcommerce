@@ -110,7 +110,10 @@ export const CheckoutPage: React.FC = () => {
 
       const order = await createOrder(orderPayload);
       dispatch(clearCart());
-      navigate(`/order-confirmation/${order.orderNumber}`);
+      // Guests are not recognised as the order's owner, so the API hides the name on later lookups.
+      navigate(`/order-confirmation/${order.orderNumber}`, {
+        state: { recipientName: order.customerName },
+      });
     } catch (err: any) {
       if (shouldRotateRequestId(err)) clientRequestIdRef.current = crypto.randomUUID();
       setError(
