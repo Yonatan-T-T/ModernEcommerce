@@ -1,5 +1,5 @@
 import React from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useLocation, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { trackOrderByNumber } from "@/api/queries";
 import { formatPrice } from "@/utils/cn";
@@ -14,6 +14,7 @@ import {
 
 export const OrderConfirmationPage: React.FC = () => {
   const { orderNumber } = useParams<{ orderNumber: string }>();
+  const location = useLocation();
   const { t } = useTranslation();
 
   const { data: order, isLoading } = useQuery({
@@ -21,6 +22,10 @@ export const OrderConfirmationPage: React.FC = () => {
     queryFn: () => trackOrderByNumber(orderNumber!),
     enabled: !!orderNumber,
   });
+
+  const recipientName =
+    order?.customerName ||
+    (location.state as { recipientName?: string } | null)?.recipientName;
 
   if (isLoading) {
     return (
@@ -60,15 +65,17 @@ export const OrderConfirmationPage: React.FC = () => {
       {order && (
         <div className="bg-white dark:bg-charcoal-800/70 rounded-3xl border border-lumina-200 dark:border-charcoal-700 p-6 sm:p-8 space-y-6 shadow-sm">
           <div className="flex flex-col sm:flex-row justify-between pb-4 border-b border-lumina-100 dark:border-charcoal-700 gap-2">
-            <div>
-              <p className="text-[11px] text-charcoal-500 uppercase font-semibold">
-                {t("confirm.recipient")}
-              </p>
-              <p className="text-xs font-bold text-charcoal-900 dark:text-white">
-                {order.customerName}
-              </p>
-              <p className="text-xs text-charcoal-500">{order.customerEmail}</p>
-            </div>
+            {recipientName && (
+              <div>
+                <p className="text-[11px] text-charcoal-500 uppercase font-semibold">
+                  {t("confirm.recipient")}
+                </p>
+                <p className="text-xs font-bold text-charcoal-900 dark:text-white">
+                  {recipientName}
+                </p>
+                <p className="text-xs text-charcoal-500">{order.customerEmail}</p>
+              </div>
+            )}
             <div>
               <p className="text-[11px] text-charcoal-500 uppercase font-semibold">
                 {t("confirm.status")}

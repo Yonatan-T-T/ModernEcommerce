@@ -223,6 +223,7 @@ export const translations = {
     "tracking.step3Desc": "On the way",
     "tracking.step4": "Delivered",
     "tracking.step4Desc": "Delivered to you",
+    "tracking.detailsHidden": "Delivery details are hidden to protect customer privacy.",
     "confirm.badge": "Order Confirmed",
     "confirm.title": "Thank you for choosing Lumina",
     "confirm.subtitle":
@@ -926,6 +927,7 @@ export const translations = {
     "tracking.step3Desc": "በመንገድ ላይ",
     "tracking.step4": "ደርሷል",
     "tracking.step4Desc": "ደርሶዎታል",
+    "tracking.detailsHidden": "የደንበኛን ግላዊነት ለመጠበቅ የማድረሻ ዝርዝሮች ተደብቀዋል።",
     "confirm.badge": "ትዕዛዝ ተረጋግጧል",
     "confirm.title": "ሉሚናን ስለመረጡ እናመሰግናለን",
     "confirm.subtitle": "ትዕዛዝዎ ደርሶናል። ለማድረስ እናዘጋጀዋለን።",

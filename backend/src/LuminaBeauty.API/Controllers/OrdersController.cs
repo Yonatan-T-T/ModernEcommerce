@@ -99,10 +99,7 @@ public class OrdersController : BaseApiController
             // Prevent PII leakage on anonymous/non-owner tracking lookups
             if (!IsAdmin && !isOwner)
             {
-                result.Data.CustomerEmail = string.Empty;
-                result.Data.CustomerPhone = string.Empty;
-                result.Data.ShippingAddressJson = string.Empty;
-                result.Data.Notes = null;
+                RedactPersonalDetails(result.Data);
             }
         }
 
@@ -144,6 +141,20 @@ public class OrdersController : BaseApiController
         var result = await _orderService.UpdateOrderStatusAsync(id, request);
         if (!result.Succeeded) return BadRequest(result);
         return Ok(result);
+    }
+
+    private static void RedactPersonalDetails(OrderDto order)
+    {
+        order.UserId = null;
+        order.CustomerName = string.Empty;
+        order.CustomerEmail = string.Empty;
+        order.CustomerPhone = string.Empty;
+        // The address is exposed twice: as raw JSON and as the parsed object. Clear both.
+        order.ShippingAddressJson = string.Empty;
+        order.ShippingAddress = null;
+        order.Notes = null;
+        order.RecordedByUserId = null;
+        order.RecordedByName = null;
     }
 
     private static void RedactAdminFinancials(OrderDto order)

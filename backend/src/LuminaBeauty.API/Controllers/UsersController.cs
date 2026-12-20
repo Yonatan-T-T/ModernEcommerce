@@ -44,6 +44,7 @@ public class UsersController : BaseApiController
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
         var items = await _customerService.GetUserCartAsync(CurrentUserId.Value);
+        if (!IsAdmin) RedactCostPrices(items);
         return Ok(items);
     }
 
@@ -52,6 +53,15 @@ public class UsersController : BaseApiController
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
         var synced = await _customerService.SyncUserCartAsync(CurrentUserId.Value, items);
+        if (!IsAdmin) RedactCostPrices(synced);
         return Ok(synced);
+    }
+
+    private static void RedactCostPrices(List<CartItemDto> items)
+    {
+        foreach (var item in items)
+        {
+            item.CostPrice = 0;
+        }
     }
 }

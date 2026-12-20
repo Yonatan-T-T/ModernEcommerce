@@ -172,6 +172,9 @@ export const OrderTrackingPage: React.FC = () => {
                 Shipping Destination
               </h4>
               <p className="text-charcoal-600 dark:text-lumina-300 font-medium">{order.customerName}</p>
+              {!order.shippingAddress && (
+                <p className="text-charcoal-500">{t('tracking.detailsHidden')}</p>
+              )}
               {order.shippingAddress && (
                 <p className="text-charcoal-500 leading-relaxed">
                   {order.shippingAddress.streetAddress} {order.shippingAddress.apartment}<br />
